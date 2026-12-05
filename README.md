@@ -1,0 +1,26 @@
+# Blackjack Coach
+
+A single-page blackjack trainer. Play hands and get instant feedback on every decision against basic strategy.
+
+## Features
+
+- **Strategy feedback** on every hit, stand, double, split or surrender, with an explanation of the best play and why
+- **Instant animations**: a green stamp and chip burst for correct plays, a shake and red stamp naming the best play for mistakes
+- **Hints** that describe the situation (dealer bust odds, your bust risk, soft/pair considerations) without giving away the answer
+- **Session stats**: accuracy, streaks, and accuracy by hard totals, soft hands and pairs
+- **Mistake report** that finds your weakest spots and habits and gives targeted advice, with one-click drills
+- **Practice modes** for hard totals, soft hands or pairs
+- **Hi-Lo card counting**: running and true count in the table corner, with +1 / +0 / −1 tags that fly from each card to the count (can be hidden)
+- **Basic strategy chart** with your last decision highlighted
+
+## Table rules
+
+6 decks, dealer stands on soft 17, double on any two cards (including after a split), late surrender, split up to 4 hands (split aces get one card), blackjack pays 3 to 2.
+
+## Keyboard
+
+H hit, S stand, D double, P split, R surrender, ? hint, C show/hide count, Enter deal.
+
+## Running it
+
+It's one self-contained file: open `index.html` in a browser. Stats are saved in your browser's local storage.

@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blackjack Coach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday practice tool: focused, tactile, a little bit of casino
+   IDEA a printed green blackjack felt, with the coach's note card beside it
+   PICTURE the live table itself: dealer and your hands as real cards on felt under the printed arc
+   COLOUR felt green #0e5a3a, white / near-black ground, chip red #d7263d, verdict green and red
+   TYPE Big Shoulders Display for titles and big numbers + Figtree for text
+   LAYOUT laptop: table wide left, coach panel right, strategy chart below; phone: table, actions, verdict, stats, chart */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b120e);--ink:light-dark(#13201a,#e6eee8);--mute:light-dark(#53625a,#9fb0a6);--panel:light-dark(#f2f6f3,#131d17);--line:light-dark(#d6e0d9,#25342b);--felt:#0e5a3a;--felt2:#08402a;--rail:#2a1a10;--red:#d7263d;--good:light-dark(#178a4c,#45d184);--bad:light-dark(#c4233a,#ff7083);--cH:light-dark(#ffffff,#18221d);--cS:light-dark(#ffd9d6,#4d2328);--cD:light-dark(#cdeed8,#164a2e);--cP:light-dark(#d8e4ff,#1f2e5a);--cR:light-dark(#e4e4e0,#3a3a36)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Big Shoulders Display",Impact,sans-serif;letter-spacing:-.01em;line-height:1.05}
+h1{font-size:clamp(34px,5vw,48px);margin:0}
+h2{font-size:30px;margin:0 0 8px}
+.top{padding:22px max(4vw,16px) 14px;max-width:1300px;margin:auto}
+.top p{margin:6px 0 0;color:var(--mute);max-width:70ch}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:20px;max-width:1300px;margin:auto;padding:0 max(4vw,16px)}
+.felt{background:radial-gradient(ellipse at 50% 35%,#16754c,var(--felt) 55%,var(--felt2));border-radius:26px 26px 0 0;padding:22px 18px 18px;color:#f4f1e8;display:grid;gap:8px;min-height:430px;align-content:space-between;box-shadow:inset 0 0 0 2px rgba(255,255,255,.08)}
+.zone{display:grid;justify-items:center;gap:8px}
+.lbl{font-size:14px;color:rgba(244,241,232,.8)}
+.lbl b{color:#fff;font-size:16px}
+.print{width:100%;max-width:560px;height:70px;justify-self:center;display:block}
+.print text{fill:rgba(255,255,255,.5);font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:700}
+.msg{min-height:26px;text-align:center;font-weight:700;font-size:18px}
+.hands{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 22px}
+.hand{display:grid;justify-items:center;gap:6px;padding:10px 12px;border-radius:16px;border:2px solid transparent}
+.hand.on{border-color:rgba(255,255,255,.55);background:rgba(0,0,0,.12)}
+.cards{display:flex;padding-left:34px}
+.card{width:clamp(54px,9vw,76px);aspect-ratio:5/7;margin-left:-34px;border-radius:8px;background:#fdfcf8;color:#141414;box-shadow:0 2px 0 rgba(0,0,0,.25),0 6px 14px rgba(0,0,0,.25);position:relative;font-weight:700;font-variant-emoji:text}
+.card.red{color:#c8102e}
+.card .ix{position:absolute;top:4px;left:6px;font-size:clamp(14px,2.2vw,18px);line-height:1;display:grid;justify-items:center}
+.card .ix i{font-style:normal;font-size:.85em}
+.card .pip{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(24px,4.4vw,36px)}
+.card.back{background:repeating-linear-gradient(45deg,#b31d33 0 5px,#8f1427 5px 10px);border:4px solid #fdfcf8}
+.card.new{animation:slide .28s ease-out}
+@keyframes slide{from{transform:translateY(-26px) rotate(-4deg);opacity:0}}
+.meta{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center}
+.tot{background:rgba(0,0,0,.35);padding:2px 10px;border-radius:99px;font-weight:700;white-space:nowrap}
+.chip{background:var(--red);color:#fff;border:2px dashed rgba(255,255,255,.7);border-radius:99px;padding:1px 8px;font-size:14px;font-weight:700;white-space:nowrap}
+.res{padding:2px 10px;border-radius:99px;font-weight:700;font-size:14px;background:#fdfcf8;color:#13201a}
+.res.w{background:#45d184}.res.l{background:#ff8a98}
+.rail{background:var(--rail);border-radius:0 0 26px 26px;padding:14px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.rail button{min-height:52px;min-width:96px;flex:1 1 96px;max-width:170px;border-radius:14px;border:2px solid rgba(255,255,255,.25);background:#3b281a;color:#fff;font:700 17px Figtree,sans-serif;cursor:pointer}
+.rail button kbd{display:block;font:600 13px Figtree,sans-serif;opacity:.6}
+.rail button:hover:not(:disabled){background:#4d3524;border-color:rgba(255,255,255,.5)}
+.rail button:disabled{opacity:.35;cursor:not-allowed}
+.rail button.hb{background:transparent;border-style:dashed}
+.hintbox{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 18px}
+.hintbox b{font-family:"Big Shoulders Display",Impact,sans-serif;font-size:24px}
+.hintbox ul{margin:6px 0 0;padding-left:20px}
+.hintbox li{margin:4px 0}
+.rail button.go{background:var(--red);border-color:#fff;max-width:280px}
+button:focus-visible{outline:3px solid #6fb3ff;outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;padding:14px 2px}
+.seg{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.seg span{font-weight:600;margin-right:6px;font-size:15px}
+.seg button,.btn{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 15px Figtree,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg button:disabled{opacity:.45}
+.bank{font-weight:700;white-space:nowrap}
+.side{display:grid;gap:16px;align-content:start}
+.pane{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+.verdict{font-size:34px;margin:0}
+.verdict.ok{color:var(--good)}.verdict.no{color:var(--bad)}
+.fbline{font-weight:600;margin:6px 0}
+.fbline b{white-space:nowrap}
+.pane p{margin:8px 0 0}
+.acc{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.acc .big{font-size:clamp(56px,7vw,72px);font-weight:800}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 14px}
+.nums div{border-top:2px solid var(--line);padding-top:4px}
+.nums b{display:block;font-size:24px;font-family:"Big Shoulders Display",sans-serif}
+.nums span{font-size:13px;color:var(--mute)}
+.row{display:grid;grid-template-columns:5.5em minmax(0,1fr) 5.5em;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.row .tr{height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+.row .tr i{display:block;height:100%;background:var(--good);border-radius:99px}
+.row em{font-style:normal;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.miss{list-style:none;padding:0;margin:8px 0 0;font-size:14px}
+.miss li{padding:6px 0;border-top:1px solid var(--line)}
+.miss b{color:var(--bad)}
+.reset{margin-top:14px;width:100%}
+.reset.arm{background:var(--red);color:#fff;border-color:var(--red)}
+.mute{color:var(--mute);font-size:14px}
+.chartband{max-width:1300px;margin:28px auto 40px;padding:0 max(4vw,16px)}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:10px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+caption{text-align:left;font-weight:700;padding:4px 0 6px}
+th,td{padding:5px 2px;text-align:center;border:1px solid var(--line);white-space:nowrap}
+th{font-weight:600;color:var(--mute)}
+td.H{background:var(--cH)}td.S{background:var(--cS)}td.D,td.Ds{background:var(--cD)}td.P{background:var(--cP)}td.R{background:var(--cR)}
+td.hit{outline:3px solid var(--red);outline-offset:-3px;font-weight:800}
+th.hit{color:var(--red)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-top:12px}
+.legend i{display:inline-block;width:14px;height:14px;border:1px solid var(--line);vertical-align:-2px;margin-right:6px}
+.report{max-width:1300px;margin:28px auto 0;padding:0 max(4vw,16px)}
+.rhead{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;justify-content:space-between}
+.rsum{font-size:19px;font-weight:600;max-width:70ch;margin:4px 0 0}
+.leaks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
+.leak{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:8px;align-content:start}
+.leak h3{margin:0;font-size:19px}
+.leak .rate{display:flex;align-items:baseline;gap:10px}
+.leak .rate .big{font-size:40px;font-weight:800;color:var(--bad)}
+.leak p{margin:0}
+.leak .ex{font-size:14px;color:var(--mute)}
+.leak .btn{justify-self:start}
+.tend{margin-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:10px 24px}
+.tend div{border-top:2px solid var(--line);padding-top:8px}
+.tend b{display:block}
+.solid{margin-top:14px;font-size:15px}
+.solid b{color:var(--good)}
+@media(max-width:960px){.leaks{grid-template-columns:minmax(0,1fr)}.wrap{grid-template-columns:minmax(0,1fr)}.charts{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.felt{min-height:360px;padding:16px 8px}.rail button{min-width:0;flex-basis:28%}.print{height:52px}}
+.felt{position:relative}
+.count{position:absolute;top:12px;left:14px;z-index:2;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:6px 12px 7px;line-height:1.15;color:#fff}
+.count b{display:block;font-family:"Big Shoulders Display",Impact,sans-serif;font-size:36px;font-weight:800;line-height:1}
+.count b.pos{color:#5be39a}.count b.neg{color:#ff9aa6}
+.count b.bump{animation:bump .45s ease-out}
+@keyframes bump{40%{transform:scale(1.35)}}
+.count .math{position:absolute;left:0;top:100%;margin-top:6px;font-style:normal;font-weight:700;font-size:15px;white-space:nowrap;background:rgba(0,0,0,.45);padding:2px 8px;border-radius:8px;animation:mathfade 1.6s forwards}
+@keyframes mathfade{0%,70%{opacity:1}100%{opacity:0}}
+.tag{position:fixed;z-index:50;pointer-events:none;font:800 30px/1 "Big Shoulders Display",Impact,sans-serif;padding:3px 10px 5px;border-radius:10px;background:#062417;border:3px solid;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.tag.p{color:#5be39a;border-color:#5be39a}.tag.n{color:#ff9aa6;border-color:#ff9aa6}.tag.z{color:#fff;border-color:rgba(255,255,255,.7)}
+.count span{display:block;font-size:13px;color:rgba(255,255,255,.85);white-space:nowrap}
+@media(max-width:600px){.count{top:8px;left:8px;padding:4px 8px}.count b{font-size:28px}}
+.pop{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;opacity:0;z-index:5;display:grid;place-items:center}
+.pop.show{animation:popin 1.4s ease-out forwards}
+@keyframes popin{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}22%{transform:translate(-50%,-50%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
+.stamp{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:800;font-size:clamp(34px,6vw,54px);padding:4px 24px 6px;border-radius:14px;border:4px solid;white-space:nowrap;display:grid;justify-items:center;line-height:1.1;background:#062417;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.stamp.ok{color:#5be39a;border-color:#5be39a}
+.stamp.no{color:#ff8a98;border-color:#ff8a98;rotate:-4deg}
+.stamp small{font-size:.42em;color:#fff}
+.pop i{position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px;border-radius:50%;border:3px dashed rgba(255,255,255,.85);background:var(--c);animation:fly .9s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes fly{from{transform:rotate(var(--a)) translateY(0) scale(.6)}to{transform:rotate(var(--a)) translateY(calc(-1*var(--d))) scale(1);opacity:0}}
+.felt.gl-ok{animation:glok .9s ease-out}
+@keyframes glok{30%{box-shadow:inset 0 0 0 6px #45d184,inset 0 0 70px rgba(69,209,132,.55)}}
+.felt.gl-no{animation:glno .55s ease-out}
+@keyframes glno{0%,100%{translate:0}15%{translate:-9px 0;box-shadow:inset 0 0 0 6px #ff5c70,inset 0 0 70px rgba(255,60,80,.5)}35%{translate:8px 0}55%{translate:-5px 0}75%{translate:3px 0;box-shadow:inset 0 0 0 6px #ff5c70,inset 0 0 70px rgba(255,60,80,.35)}}
+@media(prefers-reduced-motion:reduce){.card.new{animation:none}.pop i{display:none}.pop.show{animation:fade 1.4s forwards}.felt.gl-no{animation:glr .8s}@keyframes fade{0%,80%{opacity:1}100%{opacity:0}}@keyframes glr{30%{box-shadow:inset 0 0 0 6px #ff5c70}}}
+</style></head><body>
+<header class="top">
+<h1>Blackjack coach</h1>
+<p>Play hands; every hit, stand, double, split or surrender is checked against basic strategy. Table rules: 6 decks, dealer stands on soft 17, double on any two cards (also after a split), late surrender, split up to 4 hands, blackjack pays 3 to 2.</p>
+</header>
+<main class="wrap">
+<section aria-label="Table">
+<div class="felt">
+<div class="count" id="count" aria-live="off"></div>
+<div class="zone"><div class="lbl" id="dlbl">Dealer</div><div class="cards" id="dealer"></div></div>
+<svg class="print" viewBox="0 0 560 70" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><path id="arc" d="M20 18 Q280 78 540 18"/><path id="arc2" d="M70 38 Q280 92 490 38"/></defs><text font-size="22" text-anchor="middle"><textPath href="#arc" startOffset="50%">BLACKJACK PAYS 3 TO 2</textPath></text><text font-size="14" text-anchor="middle"><textPath href="#arc2" startOffset="50%">DEALER MUST STAND ON ALL 17s</textPath></text></svg>
+<div class="msg" id="msg" aria-live="polite"></div>
+<div class="zone"><div class="hands" id="hands"></div></div>
+<div class="pop" id="pop" aria-hidden="true"></div>
+</div>
+<div class="rail" id="ctrl"></div>
+<div class="hintbox" id="hint" aria-live="polite" hidden></div>
+<div class="bar" id="bar"></div>
+</section>
+<aside class="side">
+<div class="pane" id="fb" aria-live="polite"></div>
+<div class="pane" id="stats"></div>
+</aside>
+</main>
+<section class="report" aria-live="polite">
+<div class="rhead"><h2>Where you're going wrong</h2><span class="mute">This session only. Clears with Reset session stats.</span></div>
+<div id="report"></div>
+</section>
+<section class="chartband">
+<h2>Basic strategy chart</h2>
+<p class="mute">Your last decision is outlined in red. Columns are the dealer's upcard.</p>
+<div class="charts" id="chart"></div>
+<div class="legend"><span><i style="background:var(--cH)"></i>H hit</span><span><i style="background:var(--cS)"></i>S stand</span><span><i style="background:var(--cD)"></i>D double, else hit</span><span><i style="background:var(--cD)"></i>Ds double, else stand</span><span><i style="background:var(--cP)"></i>P split</span><span><i style="background:var(--cR)"></i>R surrender, else hit</span></div>
+</section>
+<script>
+{
+const RANKS=['A','2','3','4','5','6','7','8','9','10','J','Q','K'],SUITS=['♠','♥','♦','♣'];
+const BUST={2:35,3:37,4:40,5:42,6:42,7:26,8:24,9:23,10:21,11:17};
+const HARD={8:'HHHHHHHHHH',9:'HDDDDHHHHH',10:'DDDDDDDDHH',11:'DDDDDDDDDH',12:'HHSSSHHHHH',13:'SSSSSHHHHH',14:'SSSSSHHHHH',15:'SSSSSHHHRH',16:'SSSSSHHRRR',17:'SSSSSSSSSS'};
+const SOFT={13:'HHHDDHHHHH',14:'HHHDDHHHHH',15:'HHDDDHHHHH',16:'HHDDDHHHHH',17:'HDDDDHHHHH',18:'SddddSSHHH',19:'SSSSSSSSSS',20:'SSSSSSSSSS'};
+const PAIR={11:'PPPPPPPPPP',10:'SSSSSSSSSS',9:'PPPPPSPPSS',8:'PPPPPPPPPP',7:'PPPPPPHHHH',6:'PPPPPHHHHH',5:'DDDDDDDDHH',4:'HHHPPHHHHH',3:'PPPPPPHHHH',2:'PPPPPPHHHH'};
+const NAME={H:'Hit',S:'Stand',D:'Double',P:'Split',R:'Surrender'};
+const KEYS={h:'H',s:'S',d:'D',p:'P',r:'R'};
+const $=id=>document.getElementById(id);
+const val=r=>r==='A'?11:(isNaN(+r)?10:+r);
+const total=cs=>{let s=0,a=0;for(const c of cs){s+=val(c.r);if(c.r==='A')a++}while(s>21&&a){s-=10;a--}return{t:s,soft:a>0}};
+const isPair=h=>h.cards.length===2&&val(h.cards[0].r)===val(h.cards[1].r);
+const uname=u=>u===11?'Ace':String(u);
+const art=u=>u===11?'an Ace':u===8?'an 8':'a '+u;
+const $$=n=>'$'+(Number.isInteger(n)?n:n.toFixed(2));
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const bustPct=t=>{const vals=[1,2,3,4,5,6,7,8,9,10,10,10,10];return Math.round(vals.filter(v=>v>21-t).length/13*100)};
+const blank=()=>({n:0,ok:0,streak:0,best:0,cat:{hard:[0,0],soft:[0,0],pair:[0,0]},log:[],con:{},tend:{}});
+const CON={basics:['Automatic hands','Always hit hard 8 or less and always stand on hard 17 or more, soft 19 or soft 20. These should cost you nothing: decide them without thinking.','hard'],
+dbl:['Doubling on 9, 10 and 11','Double 11 against everything except an Ace, 10 against 2 to 9, and 9 against 3 to 6. Anywhere else, or after a third card, just hit.','hard'],
+stiffWeak:['Hard 12 to 16 vs dealer 2 to 6','Stand on 13 to 16 against 2 to 6 and let the dealer bust, because the dealer has to draw to 17. The one exception: hit 12 against a 2 or 3.','hard'],
+stiffStrong:['Hard 12 to 16 vs dealer 7 to Ace','Against 7 through Ace, assume the dealer makes 17 or better. Standing on 12 to 16 only wins on a dealer bust, so keep hitting, even though the bust risk feels scary.','hard'],
+surr:['Surrender spots','Surrender only three hands: 16 against 9, 10 or Ace, and 15 against 10, and only as your first move. Every other hand gets played out.','hard'],
+softLow:['Soft 13 to 17 (A,2 to A,6)','Never stand on soft 17 or less: the ace means you cannot bust on the next card. Double against the dealer\'s weakest cards (A,2 and A,3 vs 5 to 6, A,4 and A,5 vs 4 to 6, A,6 vs 3 to 6), otherwise hit.','soft'],
+soft18:['Soft 18 (A,7)','A,7 is the trickiest hand in the chart. Double against 3 to 6, stand against 2, 7 and 8, and hit against 9, 10 and Ace.','soft'],
+alwaysSplit:['Aces and 8s','Always split Aces and 8s, against any upcard. A soft 12 and a hard 16 are both far worse than two fresh hands.','pair'],
+neverSplit:['10s and 5s','Never split 10s (stand on your 20) or 5s (play them as a hard 10 and double against 2 to 9).','pair'],
+condSplit:['Splitting 2s, 3s, 4s, 6s, 7s and 9s','Split 2s, 3s and 7s against 2 to 7, 6s against 2 to 6, 4s only against 5 or 6, and 9s against 2 to 9 except 7. Against stronger upcards, don\'t split.','pair']};
+const TEND={overHit:['You hit when you should stand','Before taking a card on 12 or more, check the dealer: against 2 to 6, the dealer\'s bust chance usually beats yours.'],
+underHit:['You stand when you should hit','Standing on a weak total only wins if the dealer busts. Against a strong upcard that is rarely enough, so take the card.'],
+missDbl:['You miss doubles','Doubles are where basic strategy earns most of its edge. When you have 9 to 11 or a soft hand against a weak dealer, put the extra bet out.'],
+overDbl:['You double when you shouldn\'t','Doubling locks you to one card for twice the money. Save it for 9 to 11 and soft hands against weak upcards.'],
+missSplit:['You miss splits','Splitting is about escaping a bad total (16, soft 12) or attacking a weak dealer with two hands.'],
+overSplit:['You split when you shouldn\'t','Don\'t break up good totals (20) or turn a good doubling hand (two 5s) into two bad ones.'],
+missSurr:['You miss surrenders','Hard 16 vs 9, 10 or Ace and hard 15 vs 10 lose so often that giving up half the bet is cheaper.'],
+overSurr:['You surrender too much','Surrender only helps in four spots: hard 16 vs 9, 10 or Ace and hard 15 vs 10. Everywhere else, playing on loses less than half.']};
+function concept(a,u){
+  if(a.kind==='pair'){const p=a.row;return p===11||p===8?'alwaysSplit':p===10||p===5?'neverSplit':'condSplit'}
+  if(a.kind==='soft')return a.t>=13&&a.t<=17?'softLow':a.t===18?'soft18':'basics';
+  if(a.code==='R')return'surr';
+  if(a.t<=8||a.t>=17)return'basics';if(a.t<=11)return'dbl';return u<=6?'stiffWeak':'stiffStrong';
+}
+function tendency(c,b){
+  if(b==='R')return'missSurr';if(c==='R')return'overSurr';if(b==='P')return'missSplit';if(c==='P')return'overSplit';
+  if(b==='D')return'missDbl';if(c==='D')return'overDbl';return b==='S'?'overHit':'underHit';
+}
+let S,seen=new Set();
+
+function load(){try{const j=JSON.parse(localStorage.getItem('bj-coach')||'null');if(j)return j}catch(e){}return null}
+function save(){try{localStorage.setItem('bj-coach',JSON.stringify({bank:S.bank,bet:S.bet,focus:S.focus,showCount:S.showCount,stats:S.stats}))}catch(e){}}
+function newShoe(){const a=[];for(let d=0;d<6;d++)for(const r of RANKS)for(const s of SUITS)a.push({r,s});for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const hl=c=>{const v=val(c.r);return v<=6?1:v>=10?-1:0};
+function draw(hole){if(!S.shoe||S.shoe.length<78){S.shoe=newShoe();S.rc=0;S.msg2='Fresh shoe shuffled. The count starts again at 0.'}const c=S.shoe.pop();c.id=++S.cid;if(!hole)S.rc+=hl(c);return c}
+function reveal(){if(!S.reveal){S.reveal=true;S.rc+=hl(S.dealer[1])}}
+const rc=r=>({r,s:SUITS[Math.floor(Math.random()*4)],id:++S.cid,nc:1});
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function rig(f){
+  if(f==='pair'){const r=pick(RANKS);return[rc(r),rc(r)]}
+  if(f==='soft'){const c=[rc('A'),rc(pick(['2','3','4','5','6','7','8','9']))];return Math.random()<.5?c:c.reverse()}
+  for(;;){const a=pick(RANKS.slice(1)),b=pick(RANKS.slice(1));const t=val(a)+val(b);if(val(a)!==val(b)&&t>=8&&t<=17)return[rc(a),rc(b)]}
+}
+
+function opts(h){return{dbl:h.cards.length===2&&!h.aces,split:isPair(h)&&S.hands.length<4&&!h.aces,surr:h.cards.length===2&&S.hands.length===1}}
+function advise(h,u,o){
+  const col=u-2,T=total(h.cards);let kind,row,code,note='';
+  if(isPair(h)){const pv=val(h.cards[0].r);
+    if(PAIR[pv][col]==='P'&&!o.split)note="You already have four hands, so you can't split again. ";
+    else{kind='pair';row=pv;code=PAIR[pv][col]}}
+  if(!kind){
+    if(T.soft&&T.t>=13&&T.t<=20){kind='soft';row=T.t;code=SOFT[row][col]}
+    else if(T.soft){kind='soft';row=T.t;code=T.t>=19?'S':'H'}
+    else{kind='hard';row=Math.min(17,Math.max(8,T.t));code=T.t>=17?'S':HARD[row][col]}
+  }
+  const act=code==='D'?(o.dbl?'D':'H'):code==='d'?(o.dbl?'D':'S'):code==='R'?(o.surr?'R':'H'):code;
+  return{kind,row,col,code,act,t:T.t,soft:T.soft,note};
+}
+function why(a,u){
+  const t=a.t,bu=BUST[u],U=art(u),bp=bustPct(t),un=uname(u);let x;
+  const fb=(a.code==='D'&&a.act==='H')?' You can only double on your first two cards, so hit instead.':(a.code==='d'&&a.act==='S')?' You can only double on your first two cards, so stand instead.':(a.code==='R'&&a.act==='H')?' Surrender is only allowed as your first move on an unsplit hand, so hit instead.':'';
+  if(a.kind==='pair'){const p=a.row;
+    if(p===11)x='Never play two aces as a soft 12. Split them: each ace starts a new hand where any 10-value card (4 of every 13) makes 21.';
+    else if(p===10)x='Your 20 already wins about 4 hands in 5. Splitting trades a near-certain winner for two average hands. Stand.';
+    else if(p===9)x=a.code==='P'?`Two hands starting from 9 earn more than one 18 against ${U}; 18 is only a middling total there.`:u===7?'Against a 7 the dealer most often makes 17, which your 18 already beats. Stand.':`${cap(U)} often ends on 19 or 20. Splitting would only put twice the money on two hands that are behind. Stand.`;
+    else if(p===8)x='16 is the worst total in blackjack: hitting busts 62% of the time and standing rarely wins. Two hands starting from 8 do far better, against any upcard.';
+    else if(p===5)x='Two 5s are a hard 10, not a pair worth splitting. '+(a.code==='D'?`A 10-value card makes 20, and against ${U} you're the favourite, so double.`:`The dealer's ${un} is too strong to double into. Hit.`);
+    else if(p===4)x=a.code==='P'?'Only against a 5 or 6, the dealer\'s weakest cards, are 4s worth splitting: each new hand often draws a 5, 6 or 7 and can then be doubled.':'8 is a better starting total than two hands of 4. Hit it as a hard 8.';
+    else x=a.code==='P'?(u===7?`Against a 7, two hands starting from ${p} lose less than one hard ${t}, which the dealer's likely 17 beats.`:`The dealer's ${un} busts about ${bu}% of the time. Splitting puts more money out while the dealer is weak, and with double after split allowed, each new hand can be doubled too.`):`Against ${U} the dealer is too strong to put twice the money on weak starting cards. Play it as a hard ${t} and hit.`;
+    return a.note+x+fb;}
+  if(a.kind==='soft'){
+    if(t>=19)x=`Soft ${t} is a strong hand. Stand.`;
+    else if(t===12)x='A soft 12 cannot bust with one more card. Hit.';
+    else if(t===18){
+      if(a.code==='d')x=`The dealer's ${un} busts about ${bu}% of the time, and soft 18 can't bust on one card. Double to get more money on a strong hand while the dealer is weak.`;
+      else if(a.code==='H')x=`Soft 18 is an underdog against ${U}, which usually finishes on 19 or 20. Hitting can't bust you on the next card and gives you a chance to improve.`;
+      else x=u===2?'Against a 2 the dealer busts only about 35%, too rarely to make doubling soft 18 pay. Stand on a solid hand.':u===7?'Against a 7 the dealer most often makes 17, which your 18 beats. Stand.':'Against an 8 the dealer most often makes 18, which ties you, and hitting doesn\'t improve that on average. Stand.';
+    }
+    else x=a.code==='D'?`A soft ${t} can't bust on the next card, and the dealer's ${un} busts about ${bu}% of the time. Doubling puts more money on a safe draw while the dealer is weak.`:`A soft ${t} rarely wins standing and can't bust on the next card, so always take another. Against ${U} the dealer isn't weak enough to double.`;
+    return a.note+x+fb;}
+  if(t<=8)x='With 8 or less you can\'t bust and can\'t win by standing. Hit.';
+  else if(t===9)x=a.code==='D'?`9 becomes 19 with any 10-value card, and the dealer's ${un} busts about ${bu}% of the time. That edge is worth doubling.`:u===2?'Against a 2 the dealer busts only about 35%, not quite enough to double a 9. Hit.':`Against ${U} the dealer is too strong to double a 9. Hit.`;
+  else if(t===10||t===11)x=a.code==='D'?`${t} is a great starting total: a 10-value card (4 in every 13) makes ${t+10}, and no single card can hurt you. Against ${U} you're the favourite, so double the bet.`:t===11?'With the dealer standing on soft 17, 11 against an Ace is slightly better hit than doubled: the Ace makes the dealer strong enough that one card for twice the money is a losing trade.':`The dealer's ${un} is strong enough that doubling 10 doesn't pay. Hit.`;
+  else if(t>=17)x=`Hard ${t} busts ${bp}% of the time if you hit. Always stand.`;
+  else if(a.code==='R')x=`Hard ${t} against ${U} is one of the worst spots in blackjack: you lose more than half your bet on average whether you hit or stand. Surrender gives back half, which loses less.`;
+  else if(t===12)x=a.code==='S'?`The dealer's ${un} busts about ${bu}% of the time, while hitting 12 busts on any 10-value card (31%). Stand and let the dealer take the risk.`:u<=3?`Against ${U} the dealer busts only about ${bu}%. Your 12 busts only on a 10-value card, so hitting comes out slightly ahead.`:`${cap(U)} usually makes 17 or better, so standing on 12 only wins if the dealer busts (about ${bu}%). Take a card.`;
+  else x=a.code==='S'?`The dealer's ${un} busts about ${bu}% of the time, and hitting ${t} busts ${bp}%. Stand and make the dealer draw.`:`${cap(U)} finishes on 17 or more about ${100-bu}% of the time. Standing on ${t} only wins if the dealer busts (about ${bu}%), so hit, even though you bust ${bp}% of the time.`;
+  return a.note+x+fb;
+}
+function hint(h,u,o){
+  const T=total(h.cards),t=T.t,bu=BUST[u],L=[],pr=isPair(h),pv=val(h.cards[0].r);
+  L.push(u<=6?`The dealer shows ${art(u)}, one of the weak upcards (2 to 6). The dealer must keep drawing until reaching 17, and from here busts about ${bu}% of the time.`:`The dealer shows ${art(u)}, a strong upcard. From here the dealer busts only about ${bu}% of the time and usually finishes on 17 or better.`);
+  if(pr&&pv===5)L.push('Your two 5s add up to 10. Think of them as a total, not as a pair.');
+  else if(pr&&pv===10)L.push('Your two 10-value cards make 20. Think about how often 20 already wins before breaking it up.');
+  else if(pr){L.push(`You hold a pair of ${pv===11?'aces':pv+'s'}. Compare one hand of ${T.soft?'soft ':''}${t} with two separate hands that each start from ${pv===11?'an ace':pv}.`+(o.split?'':" You can't split again here, though."));if(o.split&&pv!==11)L.push('Double after split is allowed, so a hand you split can still be doubled.')}
+  else if(T.soft)L.push(t>=19?`Soft ${t} is already a strong total.`:`Your hand is soft ${t}: the ace can drop to count as 1, so one more card can't bust you.`);
+  else if(t<=11)L.push(`No single card can bust a hard ${t}. A 10-value card (4 of every 13 ranks) would make it ${t+10}.`);
+  else L.push(`Hitting hard ${t} busts ${bustPct(t)}% of the time.`+(t<=16?` Standing on ${t} only wins when the dealer busts, since the dealer never stops below 17.`:''));
+  if(o.dbl&&(!pr||pv===5)&&((!T.soft&&t>=9&&t<=11)||(T.soft&&t>=13&&t<=18)))L.push('Doubling is available: it pays best when one card is likely to help you and the dealer is likely to bust.');
+  if(o.surr&&!pr&&!T.soft&&t>=14&&t<=17)L.push("Surrender is available: it gives back half your bet, which is worth it only when you'd expect to lose more than half by playing on.");
+  return L;
+}
+function flash(ok,best,streak){
+  const f=document.querySelector('.felt'),p=$('pop');
+  f.classList.remove('gl-ok','gl-no');p.classList.remove('show');void f.offsetWidth;
+  f.classList.add(ok?'gl-ok':'gl-no');
+  const cs=['#45d184','#ffffff','#d7263d','#2f80ed'];
+  p.innerHTML=ok?`<span class="stamp ok">\u2713 Correct${streak>=3?`<small>${streak} in a row</small>`:''}</span>`+Array.from({length:14},(_,i)=>`<i style="--a:${i*360/14+Math.random()*12}deg;--d:${110+Math.random()*70}px;--c:${cs[i%4]}"></i>`).join(''):`<span class="stamp no">\u2717 Best: ${NAME[best]}</span>`;
+  p.classList.add('show');
+  clearTimeout(flash.t);flash.t=setTimeout(()=>{p.classList.remove('show');f.classList.remove('gl-ok','gl-no')},1450);
+}
+function showHint(){if(S.phase!=='play'||S.hint)return;const h=S.hands[S.active];S.hint=hint(h,val(S.dealer[0].r),opts(h));render()}
+function desc(a,h,u){const vs=' vs '+uname(u);if(a.kind==='pair'){const r=h.cards[0].r;return'Pair of '+(r==='A'?'Aces':val(r)===10?'10s':r+'s')+vs}return(a.soft?'Soft ':'Hard ')+a.t+vs}
+
+function deal(){
+  if(S.phase==='play'||S.phase==='dealer')return;
+  if(S.bank<S.bet){S.msg='Not enough chips for that bet. Rebuy or lower the bet.';render();return}
+  S.bank-=S.bet;S.msg='';S.msg2='';S.hint=null;
+  const p=S.focus==='any'?[draw(),draw()]:rig(S.focus);
+  S.dealer=[draw(),draw(true)];S.reveal=false;
+  S.hands=[{cards:p,bet:S.bet,done:false,res:null,pay:0,aces:false}];S.active=0;S.phase='play';
+  const up=val(S.dealer[0].r),dbj=total(S.dealer).t===21,pbj=total(p).t===21,h=S.hands[0];
+  if(up>=10&&dbj){reveal();h.done=true;if(pbj){h.res='Push';h.pay=h.bet}else h.res='Dealer blackjack';finish()}
+  else if(pbj){reveal();h.done=true;h.res='Blackjack';h.pay=h.bet*2.5;finish()}
+  render();
+}
+function act(a){
+  if(S.phase!=='play')return;
+  const h=S.hands[S.active],o=opts(h);
+  if((a==='D'&&!o.dbl)||(a==='P'&&!o.split)||(a==='R'&&!o.surr))return;
+  if((a==='D'||a==='P')&&S.bank<h.bet){S.msg='Not enough chips to '+NAME[a].toLowerCase()+'.';render();return}
+  const u=val(S.dealer[0].r),adv=advise(h,u,o),ok=a===adv.act,st=S.stats,used=!!S.hint;S.hint=null;if(used)st.hinted=(st.hinted||0)+1;
+  {st.con??={};st.tend??={};const ck=concept(adv,u),cr=st.con[ck]??={ok:0,n:0,last:''};cr.n++;if(ok)cr.ok++;else{cr.last=`${desc(adv,h,u)}: you chose ${NAME[a].toLowerCase()}, ${NAME[adv.act].toLowerCase()} was best.`;const tk=tendency(a,adv.act);st.tend[tk]=(st.tend[tk]||0)+1}}
+  st.n++;st.cat[adv.kind][1]++;if(ok){st.ok++;st.streak++;st.best=Math.max(st.best,st.streak);st.cat[adv.kind][0]++}else{st.streak=0;st.log.unshift({d:desc(adv,h,u),c:a,b:adv.act});st.log=st.log.slice(0,6)}
+  S.fb={ok,c:a,b:adv.act,d:desc(adv,h,u),w:why(adv,u),key:adv.kind+'-'+adv.row+'-'+adv.col,hint:used};
+  S.msg2='';flash(ok,adv.act,st.streak);
+  if(a==='H'){h.cards.push(draw());const t=total(h.cards).t;if(t>21){h.done=true;h.res='Bust'}else if(t===21)h.done=true}
+  else if(a==='S')h.done=true;
+  else if(a==='D'){S.bank-=h.bet;h.bet*=2;h.cards.push(draw());h.done=true;if(total(h.cards).t>21)h.res='Bust'}
+  else if(a==='R'){h.done=true;h.res='Surrender';h.pay=h.bet/2}
+  else if(a==='P'){S.bank-=h.bet;const aces=h.cards[0].r==='A',c2=h.cards.pop();h.cards.push(draw());h.aces=aces;
+    const n={cards:[c2,draw()],bet:h.bet,done:aces,res:null,pay:0,aces};if(aces)h.done=true;
+    S.hands.splice(S.active+1,0,n);for(const x of[h,n])if(total(x.cards).t===21)x.done=true}
+  advance();save();render();
+}
+function advance(){while(S.active<S.hands.length&&S.hands[S.active].done)S.active++;if(S.active>=S.hands.length)dealerPlay()}
+const wait=ms=>new Promise(r=>setTimeout(r,matchMedia('(prefers-reduced-motion: reduce)').matches?60:ms));
+async function dealerPlay(){
+  S.phase='dealer';reveal();render();
+  if(S.hands.some(h=>!h.res))while(total(S.dealer).t<17){await wait(520);S.dealer.push(draw());render()}
+  const d=total(S.dealer).t;
+  for(const h of S.hands){if(h.res)continue;const p=total(h.cards).t;if(d>21||p>d){h.res='Win';h.pay=h.bet*2}else if(p===d){h.res='Push';h.pay=h.bet}else h.res='Lose'}
+  finish();render();
+}
+function finish(){
+  let net=0;for(const h of S.hands){S.bank+=h.pay;net+=h.pay-h.bet}
+  S.phase='done';S.msg=net>0?`You win ${$$(net)}`:net<0?`You lose ${$$(-net)}`:'Push, bet returned';save();
+}
+
+const card=(c,hide)=>{if(hide)return'<div class="card back" aria-label="Face-down card"></div>';const nw=!seen.has(c.id);seen.add(c.id);const red=c.s==='♥'||c.s==='♦';return`<div class="card${red?' red':''}${nw?' new':''}"${c.nc?'':` data-v="${hl(c)}"`} aria-label="${c.r}${c.s}"><span class="ix">${c.r}<i>${c.s}︎</i></span><span class="pip">${c.s}︎</span></div>`};
+const tl=h=>{const T=total(h.cards);if(h.res==='Blackjack')return'Blackjack';return(T.soft&&T.t<21?'Soft ':'')+T.t};
+function report(st){
+  const con=st.con||{},tend=st.tend||{},miss=st.n-st.ok,MIN=8;
+  if(st.n<MIN)return`<p class="rsum">Play at least ${MIN} decisions and this report will show your weakest spots and how to fix them (${st.n} so far).</p>`;
+  const rows=Object.entries(con).map(([k,v])=>({k,...v,bad:v.n-v.ok}));
+  const solid=rows.filter(r=>r.bad===0&&r.n>=3).sort((a,b)=>b.n-a.n).map(r=>`${CON[r.k][0]} (${r.n} of ${r.n})`);
+  const solidL=solid.length?`<p class="solid"><b>Solid so far:</b> ${solid.join(', ')}.</p>`:'';
+  if(!miss){const seen=new Set(rows.map(r=>CON[r.k][2]));const gap=['soft','pair','hard'].find(c=>!seen.has(c));
+    return`<p class="rsum">No mistakes in ${st.n} decisions. ${gap?`You haven't seen many ${gap==='pair'?'pairs':gap+' hands'} yet. Try the ${gap==='pair'?'Pairs':gap==='soft'?'Soft':'Hard'} practice mode to test them.`:'Keep going; the report fills in when you slip.'}</p>${solidL}`}
+  const leaks=rows.filter(r=>r.bad).sort((a,b)=>b.bad-a.bad||b.bad/b.n-a.bad/a.n).slice(0,3);
+  const T=Object.entries(tend).sort((a,b)=>b[1]-a[1]),t0=T[0];
+  if(!leaks.length)return`<p class="rsum">Keep playing: the report starts tracking from your next mistake.</p>`;
+  const top=leaks[0],pct=r=>Math.round(r.bad/r.n*100);
+  let sum=`You've made ${miss} mistake${miss>1?'s':''} in ${st.n} decisions. Your biggest leak is <b>${CON[top.k][0]}</b>: ${top.bad} wrong out of ${top.n}.`;
+  if(t0&&t0[1]>=2&&t0[1]/miss>=.4)sum+=` The pattern behind ${t0[1]===miss?'all':t0[1]+' of'} your mistakes: ${TEND[t0[0]][0].toLowerCase()}.`;
+  const cards=leaks.map(r=>`<div class="leak"><h3>${CON[r.k][0]}</h3><div class="rate"><span class="big">${r.bad} of ${r.n}</span><span>wrong (${pct(r)}%)</span></div><p>${CON[r.k][1]}</p><p class="ex">Last one: ${r.last}</p><button class="btn" data-f="${CON[r.k][2]}" data-drill>Drill ${CON[r.k][2]==='pair'?'pairs':CON[r.k][2]+' hands'}</button></div>`).join('');
+  const tl=T.filter(([,n])=>n).slice(0,3).map(([k,n])=>`<div><b>${TEND[k][0]} (${n}×)</b>${TEND[k][1]}</div>`).join('');
+  return`<p class="rsum">${sum}</p><div class="leaks">${cards}</div>${tl?`<h3 style="margin:22px 0 0">Habits to watch</h3><div class="tend">${tl}</div>`:''}${solidL}`;
+}
+let pend=0;
+const sg=n=>(n>0?'+':n<0?'\u2212':'')+Math.abs(n);
+function paintCount(bump,math){
+  const c=$('count');c.hidden=!S.showCount;if(!S.showCount)return;
+  const v=S.rc-pend,dk=(S.shoe?S.shoe.length:312)/52,tc=v/Math.max(dk,.5);
+  c.innerHTML=`<b class="${v>0?'pos':v<0?'neg':''}${bump?' bump':''}">${sg(v)}</b><span>Running count</span><span>True ${sg(Math.round(tc*10)/10)}</span>${S.focus!=='any'?'<span>Dealer cards only</span>':''}${math?`<em class="math">${math}</em>`:''}`;
+  c.title=`Hi-Lo running count. ${dk.toFixed(1)} decks left in the shoe.`;
+}
+function flyCounts(){
+  const els=[...document.querySelectorAll('.felt .card.new[data-v]')];
+  if(!S.showCount||!els.length||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  els.forEach((el,i)=>{const v=+el.dataset.v;pend+=v;
+    setTimeout(()=>{
+      const land=()=>{const old=S.rc-pend;pend-=v;paintCount(true,`${sg(old)} ${v<0?'\u2212':'+'} ${Math.abs(v)} = ${sg(old+v)}`)};
+      const tg=$('count');if(!S.showCount||!el.isConnected||tg.hidden){land();return}
+      const r=el.getBoundingClientRect(),b=tg.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+8,dx=b.left+28-x,dy=b.top+22-y;
+      const t=document.createElement('div');t.className='tag '+(v>0?'p':v<0?'n':'z');t.textContent=v>0?'+1':v<0?'\u22121':'+0';
+      t.style.left=x+'px';t.style.top=y+'px';document.body.appendChild(t);
+      const a=t.animate([{transform:'translate(-50%,-50%) scale(.3)',opacity:0},{transform:'translate(-50%,-110%) scale(1.25)',opacity:1,offset:.2},{transform:'translate(-50%,-100%) scale(1)',opacity:1,offset:.5},{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.5)`,opacity:.85}],{duration:1150,easing:'ease-in-out'});
+      a.onfinish=a.oncancel=()=>{t.remove();land()};
+    },320+i*280)});
+}
+function render(){
+  const u=S.dealer.length?val(S.dealer[0].r):0;
+  $('dealer').innerHTML=S.dealer.map((c,i)=>card(c,i===1&&!S.reveal)).join('');
+  $('dlbl').innerHTML=S.dealer.length?(S.reveal?`Dealer <b>${total(S.dealer).t>21?'busts with '+total(S.dealer).t:total(S.dealer).t}</b>`:`Dealer shows <b>${uname(u)}</b>`):'Dealer';
+  $('hands').innerHTML=S.hands.map((h,i)=>`<div class="hand${S.phase==='play'&&i===S.active?' on':''}"><div class="cards">${h.cards.map(c=>card(c)).join('')}</div><div class="meta"><span class="tot">${tl(h)}</span><span class="chip">${$$(h.bet)}</span>${h.res?`<span class="res ${['Win','Blackjack'].includes(h.res)?'w':['Lose','Bust','Dealer blackjack'].includes(h.res)?'l':''}">${h.res}</span>`:''}</div></div>`).join('');
+  $('msg').textContent=S.phase==='play'?(S.hands.length>1?`Playing hand ${S.active+1} of ${S.hands.length}`:(S.msg||S.msg2||'Your move')):S.phase==='dealer'?'Dealer draws…':(S.msg||'Place your bet and deal');
+  if(S.phase==='play'){const h=S.hands[S.active],o=opts(h);
+    $('ctrl').innerHTML=['H','S','D','P','R'].map(a=>`<button data-a="${a}" ${(a==='D'&&!o.dbl)||(a==='P'&&!o.split)||(a==='R'&&!o.surr)?'disabled':''}>${NAME[a]}<kbd>${a}</kbd></button>`).join('')+`<button class="hb" data-hint ${S.hint?'disabled':''}>Hint<kbd>?</kbd></button>`}
+  else $('ctrl').innerHTML=`<button class="go" data-deal ${S.phase==='dealer'?'disabled':''}>Deal next hand<kbd>Enter</kbd></button>`;
+  const lock=S.phase==='play'||S.phase==='dealer';
+  $('hint').hidden=!(S.phase==='play'&&S.hint);$('hint').innerHTML=S.hint?'<b>Hint</b><ul>'+S.hint.map(x=>`<li>${x}</li>`).join('')+'</ul>':'';
+  flyCounts();paintCount();
+  $('bar').innerHTML=`<div class="seg" role="group" aria-label="Practice"><span>Practice</span>${[['any','Any hand'],['hard','Hard'],['soft','Soft'],['pair','Pairs']].map(([k,l])=>`<button data-f="${k}" aria-pressed="${S.focus===k}">${l}</button>`).join('')}</div><div class="seg" role="group" aria-label="Bet"><span>Bet</span>${[10,25,50,100].map(b=>`<button data-b="${b}" aria-pressed="${S.bet===b}" ${lock?'disabled':''}>$${b}</button>`).join('')}</div><span class="bank">Bank ${$$(S.bank)}</span><button class="btn" data-count aria-pressed="${S.showCount}">${S.showCount?'Hide count':'Show count'}</button>${S.bank<S.bet&&!lock?'<button class="btn" data-rebuy>Rebuy $1000</button>':''}`;
+  const f=S.fb;
+  $('fb').innerHTML=f?`<h2 class="verdict ${f.ok?'ok':'no'}">${f.ok?'Correct':'Not the best play'}</h2><div class="fbline">${f.d}: you chose <b>${NAME[f.c]}</b>${f.ok?'.':`. Best play: <b>${NAME[f.b]}</b>.`}${f.hint?' <span class="mute">(after a hint)</span>':''}</div><p>${f.w}</p>`:`<h2 class="verdict">Your coach</h2><p>Make a move on the table. After every decision you'll see whether it was the mathematically best play, and why.</p><p class="mute">Keys: H hit, S stand, D double, P split, R surrender, ? hint, C show or hide the count, Enter to deal.</p>`;
+  const st=S.stats,pct=st.n?Math.round(st.ok/st.n*100):null;
+  $('stats').innerHTML=`<div class="acc"><span class="big">${pct===null?'–':pct+'%'}</span><span>${st.n?`${st.ok} of ${st.n} decisions correct${st.hinted?`, ${st.hinted} after a hint`:''}`:'No decisions yet this session'}</span></div><div class="nums"><div><b>${st.streak}</b><span>Current streak</span></div><div><b>${st.best}</b><span>Best streak</span></div><div><b>${st.n-st.ok}</b><span>Mistakes</span></div></div>${[['hard','Hard totals'],['soft','Soft hands'],['pair','Pairs']].map(([k,l])=>{const[o,n]=st.cat[k];const p=n?Math.round(o/n*100):0;return`<div class="row"><span>${l}</span><span class="tr"><i style="width:${p}%"></i></span><em>${n?p+'% of '+n:'none yet'}</em></div>`}).join('')}${st.log.length?`<div class="mute" style="margin-top:12px">Recent mistakes</div><ul class="miss">${st.log.map(m=>`<li>${m.d}: you chose ${NAME[m.c].toLowerCase()}, <b>${NAME[m.b].toLowerCase()}</b> was best</li>`).join('')}</ul>`:''}<button class="btn reset" id="reset">Reset session stats</button>`;
+  $('report').innerHTML=report(st);
+  const k=f?f.key:'',cols=['2','3','4','5','6','7','8','9','10','A'];
+  const tbl=(cap,kind,rows,data,lab)=>`<div class="scroll"><table><caption>${cap}</caption><thead><tr><th>You</th>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr><th${k.startsWith(kind+'-'+r+'-')?' class="hit"':''}>${lab(r)}</th>${[...data[r]].map((c,i)=>{const cl=c==='d'?'Ds':c;return`<td class="${cl}${k===kind+'-'+r+'-'+i?' hit':''}">${cl}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`;
+  $('chart').innerHTML=tbl('Hard totals','hard',[8,9,10,11,12,13,14,15,16,17],HARD,r=>r===8?'5–8':r===17?'17+':r)+tbl('Soft totals','soft',[13,14,15,16,17,18,19,20],SOFT,r=>'A,'+(r-11))+tbl('Pairs','pair',[11,10,9,8,7,6,5,4,3,2],PAIR,r=>r===11?'A,A':r+','+r);
+}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.a)act(b.dataset.a);
+  else if('hint' in b.dataset)showHint();
+  else if('deal' in b.dataset)deal();
+  else if(b.dataset.f){S.focus=b.dataset.f;save();render();if('drill' in b.dataset)document.querySelector('.felt').scrollIntoView({behavior:'smooth'})}
+  else if(b.dataset.b){S.bet=+b.dataset.b;save();render()}
+  else if('count' in b.dataset){S.showCount=!S.showCount;save();render()}
+  else if('rebuy' in b.dataset){S.bank=1000;S.msg='Bank topped up to $1000.';save();render()}
+  else if(b.id==='reset'){
+    if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to reset stats and bank';setTimeout(()=>{if(b.isConnected){b.classList.remove('arm');b.textContent='Reset session stats'}},3500);return}
+    S.stats=blank();S.fb=null;S.bank=1000;if(S.phase==='done'){S.shoe=null;S.rc=0}save();render()}
+});
+document.addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+  const a=KEYS[e.key.toLowerCase()];
+  if(a&&S.phase==='play'){e.preventDefault();act(a)}
+  else if(e.key==='?'&&S.phase==='play'){e.preventDefault();showHint()}
+  else if(e.key.toLowerCase()==='c'){S.showCount=!S.showCount;save();render()}
+  else if((e.key==='Enter'||e.key===' '||e.key.toLowerCase()==='n')&&S.phase==='done'&&!(e.target.tagName==='BUTTON'&&e.key!=='n')){e.preventDefault();deal()}
+});
+
+function start(d){
+  const saved=load()||{};
+  S=d&&d.stats?d:{bank:saved.bank??1000,bet:saved.bet??25,focus:saved.focus??'any',stats:saved.stats??blank(),cid:0,shoe:null,dealer:[],hands:[],active:0,phase:'done',fb:null,msg:'',msg2:''};
+  S.rc??=0;S.showCount??=saved.showCount??true;
+  for(const h of S.hands)for(const c of h.cards)seen.add(c.id);for(const c of S.dealer)seen.add(c.id);
+  if(S.phase==='dealer')dealerPlay();
+  else if(!S.hands.length){if(S.bank<S.bet)S.bank=1000;deal()}
+  render();
+}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body></html>
