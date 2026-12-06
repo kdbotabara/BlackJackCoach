@@ -11,7 +11,7 @@ A single-page blackjack trainer. Play hands and get instant feedback on every de
 - **Mistake report** that finds your weakest spots and habits and gives targeted advice, with one-click drills
 - **Practice modes** for hard totals, soft hands or pairs
 - **Hi-Lo card counting**: running and true count in the table corner, with +1 / +0 / −1 tags that fly from each card to the count (can be hidden)
-- **Sound effects** (synthesized, no audio files): card snaps as cards hit the table, a bell for correct plays and a buzzer for mistakes, with an on/off toggle
+- **Sound effects** (synthesized, no audio files): soft taps as cards hit the table, a bell for correct plays and a buzzer for mistakes, with an on/off toggle
 - **Basic strategy chart** with your last decision highlighted
 
 ## Table rules
