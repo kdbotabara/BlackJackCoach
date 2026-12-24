@@ -167,7 +167,7 @@ th.hit{color:var(--red)}
 <div class="pane" id="stats"></div>
 </aside>
 </main>
-<section class="report" aria-live="polite">
+<section class="report">
 <div class="rhead"><h2>Where you're going wrong</h2><span class="mute">This session only. Clears with Reset session stats.</span></div>
 <div id="report"></div>
 </section>
@@ -227,7 +227,8 @@ function tendency(c,b){
 let S,seen=new Set();
 
 function load(){try{const j=JSON.parse(localStorage.getItem('bj-coach')||'null');if(j)return j}catch(e){}return null}
-function save(){try{localStorage.setItem('bj-coach',JSON.stringify({bank:S.bank,bet:S.bet,focus:S.focus,showCount:S.showCount,sound:S.sound,stats:S.stats}))}catch(e){}}
+const inPlay=()=>S.phase==='done'?0:S.hands.reduce((s,h)=>s+h.bet,0);
+function save(){try{localStorage.setItem('bj-coach',JSON.stringify({bank:S.bank+inPlay(),bet:S.bet,focus:S.focus,showCount:S.showCount,sound:S.sound,stats:S.stats}))}catch(e){}}
 function newShoe(){const a=[];for(let d=0;d<6;d++)for(const r of RANKS)for(const s of SUITS)a.push({r,s});for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const hl=c=>{const v=val(c.r);return v<=6?1:v>=10?-1:0};
 function draw(hole){if(!S.shoe||S.shoe.length<78){S.shoe=newShoe();S.rc=0;S.msg2='Fresh shoe shuffled. The count starts again at 0.'}const c=S.shoe.pop();c.id=++S.cid;if(!hole)S.rc+=hl(c);return c}
@@ -334,7 +335,7 @@ function desc(a,h,u){const vs=' vs '+uname(u);if(a.kind==='pair'){const r=h.card
 function deal(){
   if(S.phase==='play'||S.phase==='dealer')return;
   if(S.bank<S.bet){S.msg='Not enough chips for that bet. Rebuy or lower the bet.';render();return}
-  S.bank-=S.bet;S.msg='';S.msg2='';S.hint=null;
+  S.bank-=S.bet;S.msg='';S.msg2='';S.hint=null;seen.clear();soundSeen.clear();
   const p=S.focus==='any'?[draw(),draw()]:rig(S.focus);
   S.dealer=[draw(),draw(true)];S.reveal=false;
   S.hands=[{cards:p,bet:S.bet,done:false,res:null,pay:0,aces:false}];S.active=0;S.phase='play';
@@ -348,6 +349,7 @@ function act(a){
   const h=S.hands[S.active],o=opts(h);
   if((a==='D'&&!o.dbl)||(a==='P'&&!o.split)||(a==='R'&&!o.surr))return;
   if((a==='D'||a==='P')&&S.bank<h.bet){S.msg='Not enough chips to '+NAME[a].toLowerCase()+'.';render();return}
+  S.msg='';
   const u=val(S.dealer[0].r),adv=advise(h,u,o),ok=a===adv.act,st=S.stats,used=!!S.hint;S.hint=null;if(used)st.hinted=(st.hinted||0)+1;
   {st.con??={};st.tend??={};const ck=concept(adv,u),cr=st.con[ck]??={ok:0,n:0,last:''};cr.n++;if(ok)cr.ok++;else{cr.last=`${desc(adv,h,u)}: you chose ${NAME[a].toLowerCase()}, ${NAME[adv.act].toLowerCase()} was best.`;const tk=tendency(a,adv.act);st.tend[tk]=(st.tend[tk]||0)+1}}
   st.n++;st.cat[adv.kind][1]++;if(ok){st.ok++;st.streak++;st.best=Math.max(st.best,st.streak);st.cat[adv.kind][0]++}else{st.streak=0;st.log.unshift({d:desc(adv,h,u),c:a,b:adv.act});st.log=st.log.slice(0,6)}
@@ -418,27 +420,33 @@ function flyCounts(){
       a.onfinish=a.oncancel=()=>{t.remove();land()};
     },320+i*280)});
 }
+const put=(id,h)=>{const e=$(id);if(e._h!==h){e._h=h;e.innerHTML=h}};
 function render(){
+  const ae=document.activeElement,fk=ae&&ae.tagName==='BUTTON'&&ae.closest('#ctrl,#bar,#stats,#report')?[...ae.attributes].filter(a=>a.name==='id'||a.name.startsWith('data-')).map(a=>a.value?`[${a.name}="${a.value}"]`:`[${a.name}]`).join(''):'';
+  draw2();
+  if(fk&&!ae.isConnected)document.querySelector('button'+fk)?.focus({preventScroll:true});
+}
+function draw2(){
   const u=S.dealer.length?val(S.dealer[0].r):0;
-  $('dealer').innerHTML=S.dealer.map((c,i)=>card(c,i===1&&!S.reveal)).join('');
+  put('dealer',S.dealer.map((c,i)=>card(c,i===1&&!S.reveal)).join(''));
   $('dlbl').innerHTML=S.dealer.length?(S.reveal?`Dealer <b>${total(S.dealer).t>21?'busts with '+total(S.dealer).t:total(S.dealer).t}</b>`:`Dealer shows <b>${uname(u)}</b>`):'Dealer';
-  $('hands').innerHTML=S.hands.map((h,i)=>`<div class="hand${S.phase==='play'&&i===S.active?' on':''}"><div class="cards">${h.cards.map(c=>card(c)).join('')}</div><div class="meta"><span class="tot">${tl(h)}</span><span class="chip">${$$(h.bet)}</span>${h.res?`<span class="res ${['Win','Blackjack'].includes(h.res)?'w':['Lose','Bust','Dealer blackjack'].includes(h.res)?'l':''}">${h.res}</span>`:''}</div></div>`).join('');
-  $('msg').textContent=S.phase==='play'?(S.hands.length>1?`Playing hand ${S.active+1} of ${S.hands.length}`:(S.msg||S.msg2||'Your move')):S.phase==='dealer'?'Dealer draws…':(S.msg||'Place your bet and deal');
+  put('hands',S.hands.map((h,i)=>`<div class="hand${S.phase==='play'&&i===S.active?' on':''}"><div class="cards">${h.cards.map(c=>card(c)).join('')}</div><div class="meta"><span class="tot">${tl(h)}</span><span class="chip">${$$(h.bet)}</span>${h.res?`<span class="res ${['Win','Blackjack'].includes(h.res)?'w':['Lose','Bust','Dealer blackjack'].includes(h.res)?'l':''}">${h.res}</span>`:''}</div></div>`).join(''));
+  $('msg').textContent=S.phase==='play'?(S.msg||(S.hands.length>1?`Playing hand ${S.active+1} of ${S.hands.length}`:(S.msg2||'Your move'))):S.phase==='dealer'?'Dealer draws…':(S.msg||'Place your bet and deal');
   if(S.phase==='play'){const h=S.hands[S.active],o=opts(h);
-    $('ctrl').innerHTML=['H','S','D','P','R'].map(a=>`<button data-a="${a}" ${(a==='D'&&!o.dbl)||(a==='P'&&!o.split)||(a==='R'&&!o.surr)?'disabled':''}>${NAME[a]}<kbd>${a}</kbd></button>`).join('')+`<button class="hb" data-hint ${S.hint?'disabled':''}>Hint<kbd>?</kbd></button>`}
-  else $('ctrl').innerHTML=`<button class="go" data-deal ${S.phase==='dealer'?'disabled':''}>Deal next hand<kbd>Enter</kbd></button>`;
+    put('ctrl',['H','S','D','P','R'].map(a=>`<button data-a="${a}" ${(a==='D'&&!o.dbl)||(a==='P'&&!o.split)||(a==='R'&&!o.surr)?'disabled':''}>${NAME[a]}<kbd>${a}</kbd></button>`).join('')+`<button class="hb" data-hint ${S.hint?'disabled':''}>Hint<kbd>?</kbd></button>`)}
+  else put('ctrl',`<button class="go" data-deal ${S.phase==='dealer'?'disabled':''}>Deal next hand<kbd>Enter</kbd></button>`);
   const lock=S.phase==='play'||S.phase==='dealer';
   $('hint').hidden=!(S.phase==='play'&&S.hint);$('hint').innerHTML=S.hint?'<b>Hint</b><ul>'+S.hint.map(x=>`<li>${x}</li>`).join('')+'</ul>':'';
   flyCounts();paintCount();cardSounds();
-  $('bar').innerHTML=`<div class="seg" role="group" aria-label="Practice"><span>Practice</span>${[['any','Any hand'],['hard','Hard'],['soft','Soft'],['pair','Pairs']].map(([k,l])=>`<button data-f="${k}" aria-pressed="${S.focus===k}">${l}</button>`).join('')}</div><div class="seg" role="group" aria-label="Bet"><span>Bet</span>${[10,25,50,100].map(b=>`<button data-b="${b}" aria-pressed="${S.bet===b}" ${lock?'disabled':''}>$${b}</button>`).join('')}</div><span class="bank">Bank ${$$(S.bank)}</span><button class="btn" data-count aria-pressed="${S.showCount}">${S.showCount?'Hide count':'Show count'}</button><button class="btn" data-sound aria-pressed="${S.sound}">${S.sound?'Sound on':'Sound off'}</button>${S.bank<S.bet&&!lock?'<button class="btn" data-rebuy>Rebuy $1000</button>':''}`;
+  put('bar',`<div class="seg" role="group" aria-label="Practice"><span>Practice</span>${[['any','Any hand'],['hard','Hard'],['soft','Soft'],['pair','Pairs']].map(([k,l])=>`<button data-f="${k}" aria-pressed="${S.focus===k}">${l}</button>`).join('')}</div><div class="seg" role="group" aria-label="Bet"><span>Bet</span>${[10,25,50,100].map(b=>`<button data-b="${b}" aria-pressed="${S.bet===b}" ${lock?'disabled':''}>$${b}</button>`).join('')}</div><span class="bank">Bank ${$$(S.bank)}</span><button class="btn" data-count aria-pressed="${S.showCount}">${S.showCount?'Hide count':'Show count'}</button><button class="btn" data-sound aria-pressed="${S.sound}">${S.sound?'Sound on':'Sound off'}</button>${S.bank<S.bet&&!lock?'<button class="btn" data-rebuy>Rebuy $1000</button>':''}`);
   const f=S.fb;
-  $('fb').innerHTML=f?`<h2 class="verdict ${f.ok?'ok':'no'}">${f.ok?'Correct':'Not the best play'}</h2><div class="fbline">${f.d}: you chose <b>${NAME[f.c]}</b>${f.ok?'.':`. Best play: <b>${NAME[f.b]}</b>.`}${f.hint?' <span class="mute">(after a hint)</span>':''}</div><p>${f.w}</p>`:`<h2 class="verdict">Your coach</h2><p>Make a move on the table. After every decision you'll see whether it was the mathematically best play, and why.</p><p class="mute">Keys: H hit, S stand, D double, P split, R surrender, ? hint, C show or hide the count, M sound on or off, Enter to deal.</p>`;
+  put('fb',f?`<h2 class="verdict ${f.ok?'ok':'no'}">${f.ok?'Correct':'Not the best play'}</h2><div class="fbline">${f.d}: you chose <b>${NAME[f.c]}</b>${f.ok?'.':`. Best play: <b>${NAME[f.b]}</b>.`}${f.hint?' <span class="mute">(after a hint)</span>':''}</div><p>${f.w}</p>`:`<h2 class="verdict">Your coach</h2><p>Make a move on the table. After every decision you'll see whether it was the mathematically best play, and why.</p><p class="mute">Keys: H hit, S stand, D double, P split, R surrender, ? hint, C show or hide the count, M sound on or off, Enter to deal.</p>`);
   const st=S.stats,pct=st.n?Math.round(st.ok/st.n*100):null;
-  $('stats').innerHTML=`<div class="acc"><span class="big">${pct===null?'–':pct+'%'}</span><span>${st.n?`${st.ok} of ${st.n} decisions correct${st.hinted?`, ${st.hinted} after a hint`:''}`:'No decisions yet this session'}</span></div><div class="nums"><div><b>${st.streak}</b><span>Current streak</span></div><div><b>${st.best}</b><span>Best streak</span></div><div><b>${st.n-st.ok}</b><span>Mistakes</span></div></div>${[['hard','Hard totals'],['soft','Soft hands'],['pair','Pairs']].map(([k,l])=>{const[o,n]=st.cat[k];const p=n?Math.round(o/n*100):0;return`<div class="row"><span>${l}</span><span class="tr"><i style="width:${p}%"></i></span><em>${n?p+'% of '+n:'none yet'}</em></div>`}).join('')}${st.log.length?`<div class="mute" style="margin-top:12px">Recent mistakes</div><ul class="miss">${st.log.map(m=>`<li>${m.d}: you chose ${NAME[m.c].toLowerCase()}, <b>${NAME[m.b].toLowerCase()}</b> was best</li>`).join('')}</ul>`:''}<button class="btn reset" id="reset">Reset session stats</button>`;
-  $('report').innerHTML=report(st);
+  put('stats',`<div class="acc"><span class="big">${pct===null?'–':pct+'%'}</span><span>${st.n?`${st.ok} of ${st.n} decisions correct${st.hinted?`, ${st.hinted} after a hint`:''}`:'No decisions yet this session'}</span></div><div class="nums"><div><b>${st.streak}</b><span>Current streak</span></div><div><b>${st.best}</b><span>Best streak</span></div><div><b>${st.n-st.ok}</b><span>Mistakes</span></div></div>${[['hard','Hard totals'],['soft','Soft hands'],['pair','Pairs']].map(([k,l])=>{const[o,n]=st.cat[k];const p=n?Math.round(o/n*100):0;return`<div class="row"><span>${l}</span><span class="tr"><i style="width:${p}%"></i></span><em>${n?p+'% of '+n:'none yet'}</em></div>`}).join('')}${st.log.length?`<div class="mute" style="margin-top:12px">Recent mistakes</div><ul class="miss">${st.log.map(m=>`<li>${m.d}: you chose ${NAME[m.c].toLowerCase()}, <b>${NAME[m.b].toLowerCase()}</b> was best</li>`).join('')}</ul>`:''}<button class="btn reset" id="reset">Reset session stats</button>`);
+  put('report',report(st));
   const k=f?f.key:'',cols=['2','3','4','5','6','7','8','9','10','A'];
   const tbl=(cap,kind,rows,data,lab)=>`<div class="scroll"><table><caption>${cap}</caption><thead><tr><th>You</th>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr><th${k.startsWith(kind+'-'+r+'-')?' class="hit"':''}>${lab(r)}</th>${[...data[r]].map((c,i)=>{const cl=c==='d'?'Ds':c;return`<td class="${cl}${k===kind+'-'+r+'-'+i?' hit':''}">${cl}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`;
-  $('chart').innerHTML=tbl('Hard totals','hard',[8,9,10,11,12,13,14,15,16,17],HARD,r=>r===8?'5–8':r===17?'17+':r)+tbl('Soft totals','soft',[13,14,15,16,17,18,19,20],SOFT,r=>'A,'+(r-11))+tbl('Pairs','pair',[11,10,9,8,7,6,5,4,3,2],PAIR,r=>r===11?'A,A':r+','+r);
+  put('chart',tbl('Hard totals','hard',[8,9,10,11,12,13,14,15,16,17],HARD,r=>r===8?'5–8':r===17?'17+':r)+tbl('Soft totals','soft',[13,14,15,16,17,18,19,20],SOFT,r=>'A,'+(r-11))+tbl('Pairs','pair',[11,10,9,8,7,6,5,4,3,2],PAIR,r=>r===11?'A,A':r+','+r));
 }
 
 document.addEventListener('click',e=>{
@@ -454,12 +462,13 @@ document.addEventListener('click',e=>{
   else if('rebuy' in b.dataset){S.bank=1000;S.msg='Bank topped up to $1000.';save();render()}
   else if(b.id==='reset'){
     if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to reset stats and bank';setTimeout(()=>{if(b.isConnected){b.classList.remove('arm');b.textContent='Reset session stats'}},3500);return}
-    S.stats=blank();S.fb=null;S.bank=1000;if(S.phase==='done'){S.shoe=null;S.rc=0}save();render()}
+    S.stats=blank();S.fb=null;S.bank=1000-inPlay();if(S.phase==='done'){S.shoe=null;S.rc=0}save();render()}
 });
 document.addEventListener('keydown',e=>{
   unlock();
-  if(e.metaKey||e.ctrlKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+  if(e.repeat||e.metaKey||e.ctrlKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
   const a=KEYS[e.key.toLowerCase()];
+  if(e.key===' '&&S.phase!=='done'&&e.target.tagName!=='BUTTON')e.preventDefault();
   if(a&&S.phase==='play'){e.preventDefault();act(a)}
   else if(e.key==='?'&&S.phase==='play'){e.preventDefault();showHint()}
   else if(e.key.toLowerCase()==='c'){S.showCount=!S.showCount;save();render()}
