@@ -12,6 +12,9 @@ A single-page blackjack trainer. Play hands and get instant feedback on every de
 - **Practice modes** for hard totals, soft hands or pairs
 - **Hi-Lo card counting**: running and true count in the table corner, with +1 / +0 / −1 tags that fly from each card to the count (can be hidden)
 - **Sound effects** (synthesized, no audio files): soft taps as cards hit the table, a bell for correct plays and a buzzer for mistakes, with an on/off toggle
+- **Cost of mistakes**: every decision is priced with a built-in expected-value calculator, so you see what each mistake costs in dollars (and how much better the right play was)
+- **Insurance and even money** offered whenever the dealer shows an Ace, graded by the count (take it only at a true count of +3 or more)
+- **Bet size advice** from the true count, with the suggested chip outlined and a running tally of how often you followed it
 - **Basic strategy chart** with your last decision highlighted
 
 ## Table rules
@@ -20,7 +23,7 @@ A single-page blackjack trainer. Play hands and get instant feedback on every de
 
 ## Keyboard
 
-H hit, S stand, D double, P split, R surrender, ? hint, C show/hide count, M sound on/off, Enter deal.
+H hit, S stand, D double, P split, R surrender, ? hint, Y/N insurance, C show/hide count, M sound on/off, Enter deal.
 
 ## Running it
 

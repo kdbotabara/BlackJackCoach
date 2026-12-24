@@ -50,6 +50,13 @@ h2{font-size:30px;margin:0 0 8px}
 .rail button kbd{display:block;font:600 13px Figtree,sans-serif;opacity:.6}
 .rail button:hover:not(:disabled){background:#4d3524;border-color:rgba(255,255,255,.5)}
 .rail button:disabled{opacity:.35;cursor:not-allowed}
+.rail button.ins{background:#1d3a5c}
+.seg button.rec{outline:3px dashed var(--red);outline-offset:2px}
+.adv{font-size:15px;white-space:nowrap}
+.adv b{color:var(--red)}
+.cost{margin-top:10px;padding:8px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-size:15px}
+.cost b{white-space:nowrap}
+.miss em{font-style:normal;color:var(--mute);white-space:nowrap}
 .rail button.hb{background:transparent;border-style:dashed}
 .hintbox{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 18px}
 .hintbox b{font-family:"Big Shoulders Display",Impact,sans-serif;font-size:24px}
@@ -184,7 +191,7 @@ const BUST={2:35,3:37,4:40,5:42,6:42,7:26,8:24,9:23,10:21,11:17};
 const HARD={8:'HHHHHHHHHH',9:'HDDDDHHHHH',10:'DDDDDDDDHH',11:'DDDDDDDDDH',12:'HHSSSHHHHH',13:'SSSSSHHHHH',14:'SSSSSHHHHH',15:'SSSSSHHHRH',16:'SSSSSHHRRR',17:'SSSSSSSSSS'};
 const SOFT={13:'HHHDDHHHHH',14:'HHHDDHHHHH',15:'HHDDDHHHHH',16:'HHDDDHHHHH',17:'HDDDDHHHHH',18:'SddddSSHHH',19:'SSSSSSSSSS',20:'SSSSSSSSSS'};
 const PAIR={11:'PPPPPPPPPP',10:'SSSSSSSSSS',9:'PPPPPSPPSS',8:'PPPPPPPPPP',7:'PPPPPPHHHH',6:'PPPPPHHHHH',5:'DDDDDDDDHH',4:'HHHPPHHHHH',3:'PPPPPPHHHH',2:'PPPPPPHHHH'};
-const NAME={H:'Hit',S:'Stand',D:'Double',P:'Split',R:'Surrender'};
+const NAME={H:'Hit',S:'Stand',D:'Double',P:'Split',R:'Surrender',I:'Insurance',N:'No insurance'};
 const KEYS={h:'H',s:'S',d:'D',p:'P',r:'R'};
 const $=id=>document.getElementById(id);
 const val=r=>r==='A'?11:(isNaN(+r)?10:+r);
@@ -195,7 +202,7 @@ const art=u=>u===11?'an Ace':u===8?'an 8':'a '+u;
 const $$=n=>'$'+(Number.isInteger(n)?n:n.toFixed(2));
 const cap=s=>s[0].toUpperCase()+s.slice(1);
 const bustPct=t=>{const vals=[1,2,3,4,5,6,7,8,9,10,10,10,10];return Math.round(vals.filter(v=>v>21-t).length/13*100)};
-const blank=()=>({n:0,ok:0,streak:0,best:0,cat:{hard:[0,0],soft:[0,0],pair:[0,0]},log:[],con:{},tend:{}});
+const blank=()=>({n:0,ok:0,streak:0,best:0,cat:{hard:[0,0],soft:[0,0],pair:[0,0],ins:[0,0]},log:[],con:{},tend:{},cost:0,betOk:0,betN:0});
 const CON={basics:['Automatic hands','Always hit hard 8 or less and always stand on hard 17 or more, soft 19 or soft 20. These should cost you nothing: decide them without thinking.','hard'],
 dbl:['Doubling on 9, 10 and 11','Double 11 against everything except an Ace, 10 against 2 to 9, and 9 against 3 to 6. Anywhere else, or after a third card, just hit.','hard'],
 stiffWeak:['Hard 12 to 16 vs dealer 2 to 6','Stand on 13 to 16 against 2 to 6 and let the dealer bust, because the dealer has to draw to 17. The one exception: hit 12 against a 2 or 3.','hard'],
@@ -205,6 +212,7 @@ softLow:['Soft 13 to 17 (A,2 to A,6)','Never stand on soft 17 or less: the ace m
 soft18:['Soft 18 (A,7)','A,7 is the trickiest hand in the chart. Double against 3 to 6, stand against 2, 7 and 8, and hit against 9, 10 and Ace.','soft'],
 alwaysSplit:['Aces and 8s','Always split Aces and 8s, against any upcard. A soft 12 and a hard 16 are both far worse than two fresh hands.','pair'],
 neverSplit:['10s and 5s','Never split 10s (stand on your 20) or 5s (play them as a hard 10 and double against 2 to 9).','pair'],
+ins:['Insurance','Insurance is a side bet that the hole card is a 10. A fresh shoe gives that about 31% of the time, but you need over 33% to profit, so basic strategy never takes it. Card counters take it only at a true count of +3 or more.',null],
 condSplit:['Splitting 2s, 3s, 4s, 6s, 7s and 9s','Split 2s, 3s and 7s against 2 to 7, 6s against 2 to 6, 4s only against 5 or 6, and 9s against 2 to 9 except 7. Against stronger upcards, don\'t split.','pair']};
 const TEND={overHit:['You hit when you should stand','Before taking a card on 12 or more, check the dealer: against 2 to 6, the dealer\'s bust chance usually beats yours.'],
 underHit:['You stand when you should hit','Standing on a weak total only wins if the dealer busts. Against a strong upcard that is rarely enough, so take the card.'],
@@ -213,6 +221,8 @@ overDbl:['You double when you shouldn\'t','Doubling locks you to one card for tw
 missSplit:['You miss splits','Splitting is about escaping a bad total (16, soft 12) or attacking a weak dealer with two hands.'],
 overSplit:['You split when you shouldn\'t','Don\'t break up good totals (20) or turn a good doubling hand (two 5s) into two bad ones.'],
 missSurr:['You miss surrenders','Hard 16 vs 9, 10 or Ace and hard 15 vs 10 lose so often that giving up half the bet is cheaper.'],
+tookIns:['You take insurance when you shouldn\'t','Below a true count of +3, insurance loses about 7.7% of what you put on it. Decline it, including even money on a blackjack.'],
+skipIns:['You skip insurance at high counts','At a true count of +3 or more the shoe is rich in 10s and insurance becomes a winning bet. That\'s one of the most valuable count plays.'],
 overSurr:['You surrender too much','Surrender only helps in four spots: hard 16 vs 9, 10 or Ace and hard 15 vs 10. Everywhere else, playing on loses less than half.']};
 function concept(a,u){
   if(a.kind==='pair'){const p=a.row;return p===11||p===8?'alwaysSplit':p===10||p===5?'neverSplit':'condSplit'}
@@ -225,9 +235,24 @@ function tendency(c,b){
   if(b==='D')return'missDbl';if(c==='D')return'overDbl';return b==='S'?'overHit':'underHit';
 }
 let S,seen=new Set();
+/* expected-value engine: infinite-deck approximation of this table's rules (S17, DAS, late surrender, dealer peeks) */
+const PR={2:1/13,3:1/13,4:1/13,5:1/13,6:1/13,7:1/13,8:1/13,9:1/13,10:4/13,11:1/13},CV=[2,3,4,5,6,7,8,9,10,11];
+const addc=(t,s,c)=>{let n=t+c,so=s;if(c===11){if(n>21)n-=10;else so=true}if(n>21&&so){n-=10;so=false}return[n,so]};
+const DM={},DU={},HM={};
+function dl(t,s){if(t>21)return[0,0,0,0,0,1];if(t>=17){const r=[0,0,0,0,0,0];r[t-17]=1;return r}const k=t+'|'+s;if(DM[k])return DM[k];const r=[0,0,0,0,0,0];for(const c of CV){const[n,ns]=addc(t,s,c),d=dl(n,ns);for(let i=0;i<6;i++)r[i]+=PR[c]*d[i]}return DM[k]=r}
+function dealerDist(u){if(DU[u])return DU[u];const r=[0,0,0,0,0,0];let w=0;for(const c of CV){if((u===11&&c===10)||(u===10&&c===11))continue;w+=PR[c];const[n,ns]=addc(u,u===11,c),d=dl(n,ns);for(let i=0;i<6;i++)r[i]+=PR[c]*d[i]}return DU[u]=r.map(x=>x/w)}
+const evS=(t,u)=>{if(t>21)return-1;const D=dealerDist(u);let e=D[5];for(let i=0;i<5;i++){const d=17+i;e+=t>d?D[i]:t<d?-D[i]:0}return e};
+function evH(t,s,u){const k=t+'|'+s+'|'+u;if(k in HM)return HM[k];let e=0;for(const c of CV){const[n,ns]=addc(t,s,c);e+=PR[c]*(n>21?-1:Math.max(evS(n,u),evH(n,ns,u)))}return HM[k]=e}
+function evD(t,s,u){let e=0;for(const c of CV)e+=PR[c]*evS(addc(t,s,c)[0],u);return 2*e}
+function evP(v,u){let e=0;for(const c of CV){const[n,ns]=addc(v,v===11,c);e+=PR[c]*(v===11?evS(n,u):Math.max(evS(n,u),evH(n,ns,u),evD(n,ns,u)))}return 2*e}
+function evAll(h,u,o){const T=total(h.cards),r={H:evH(T.t,T.soft,u),S:evS(T.t,u)};if(o.dbl)r.D=evD(T.t,T.soft,u);if(o.split)r.P=evP(val(h.cards[0].r),u);if(o.surr)r.R=-.5;return r}
+const m2=n=>'$'+n.toFixed(2);
+const decksLeft=()=>(S.shoe?S.shoe.length:312)/52;
+const trueCount=(rc=S.rc)=>rc/Math.max(decksLeft(),.5);
+const betAdvice=()=>{const tc=trueCount();return{tc,b:tc>=4?100:tc>=3?50:tc>=2?25:10}};
 
 function load(){try{const j=JSON.parse(localStorage.getItem('bj-coach')||'null');if(j)return j}catch(e){}return null}
-const inPlay=()=>S.phase==='done'?0:S.hands.reduce((s,h)=>s+h.bet,0);
+const inPlay=()=>S.phase==='done'?0:S.hands.reduce((s,h)=>s+h.bet,0)+(S.ins||0);
 function save(){try{localStorage.setItem('bj-coach',JSON.stringify({bank:S.bank+inPlay(),bet:S.bet,focus:S.focus,showCount:S.showCount,sound:S.sound,stats:S.stats}))}catch(e){}}
 function newShoe(){const a=[];for(let d=0;d<6;d++)for(const r of RANKS)for(const s of SUITS)a.push({r,s});for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const hl=c=>{const v=val(c.r);return v<=6?1:v>=10?-1:0};
@@ -319,30 +344,58 @@ function cardSounds(){
   const keys=[...S.dealer.map((c,i)=>[(i===1&&!S.reveal?'b':'')+c.id,i===1&&S.reveal]),...S.hands.flatMap(h=>h.cards.map(c=>[''+c.id,false]))];
   let n=0;for(const[k,flip]of keys)if(!soundSeen.has(k)){soundSeen.add(k);snap(n++*.09,flip)}
 }
-function flash(ok,best,streak){
+function flash(ok,best,streak,cost){
   if(ok)bell();else buzz();
   const f=document.querySelector('.felt'),p=$('pop');
   f.classList.remove('gl-ok','gl-no');p.classList.remove('show');void f.offsetWidth;
   f.classList.add(ok?'gl-ok':'gl-no');
   const cs=['#45d184','#ffffff','#d7263d','#2f80ed'];
-  p.innerHTML=ok?`<span class="stamp ok">\u2713 Correct${streak>=3?`<small>${streak} in a row</small>`:''}</span>`+Array.from({length:14},(_,i)=>`<i style="--a:${i*360/14+Math.random()*12}deg;--d:${110+Math.random()*70}px;--c:${cs[i%4]}"></i>`).join(''):`<span class="stamp no">\u2717 Best: ${NAME[best]}</span>`;
+  p.innerHTML=ok?`<span class="stamp ok">\u2713 Correct${streak>=3?`<small>${streak} in a row</small>`:''}</span>`+Array.from({length:14},(_,i)=>`<i style="--a:${i*360/14+Math.random()*12}deg;--d:${110+Math.random()*70}px;--c:${cs[i%4]}"></i>`).join(''):`<span class="stamp no">\u2717 Best: ${NAME[best]}${cost>=.01?`<small>costs ${m2(cost)}</small>`:''}</span>`;
   p.classList.add('show');
   clearTimeout(flash.t);flash.t=setTimeout(()=>{p.classList.remove('show');f.classList.remove('gl-ok','gl-no')},1450);
 }
-function showHint(){if(S.phase!=='play'||S.hint)return;const h=S.hands[S.active];S.hint=hint(h,val(S.dealer[0].r),opts(h));render()}
+function showHint(){if(!['play','ins'].includes(S.phase)||S.hint)return;
+  if(S.phase==='ins'){S.hint=['Insurance is a side bet of half your bet. It pays 2 to 1, but only if the dealer\'s hole card is a 10-value card.','A fresh shoe has 10-value cards about 31% of the time. A 2 to 1 payout needs better than 1 in 3 to make money.',S.showCount?'Check the true count: the higher it is, the more 10s are left in the shoe.':'If you\'re counting, a high true count means more 10s are left in the shoe.'];render();return}
+  const h=S.hands[S.active];S.hint=hint(h,val(S.dealer[0].r),opts(h));render()}
 function desc(a,h,u){const vs=' vs '+uname(u);if(a.kind==='pair'){const r=h.cards[0].r;return'Pair of '+(r==='A'?'Aces':val(r)===10?'10s':r+'s')+vs}return(a.soft?'Soft ':'Hard ')+a.t+vs}
 
 function deal(){
   if(S.phase==='play'||S.phase==='dealer')return;
   if(S.bank<S.bet){S.msg='Not enough chips for that bet. Rebuy or lower the bet.';render();return}
-  S.bank-=S.bet;S.msg='';S.msg2='';S.hint=null;seen.clear();soundSeen.clear();
+  if(S.showCount){const st=S.stats;st.betN=(st.betN||0)+1;if(S.bet===betAdvice().b)st.betOk=(st.betOk||0)+1}
+  S.bank-=S.bet;S.msg='';S.msg2='';S.hint=null;S.ins=0;S.insPay=0;seen.clear();soundSeen.clear();
   const p=S.focus==='any'?[draw(),draw()]:rig(S.focus);
   S.dealer=[draw(),draw(true)];S.reveal=false;
-  S.hands=[{cards:p,bet:S.bet,done:false,res:null,pay:0,aces:false}];S.active=0;S.phase='play';
-  const up=val(S.dealer[0].r),dbj=total(S.dealer).t===21,pbj=total(p).t===21,h=S.hands[0];
-  if(up>=10&&dbj){reveal();h.done=true;if(pbj){h.res='Push';h.pay=h.bet}else h.res='Dealer blackjack';finish()}
-  else if(pbj){reveal();h.done=true;h.res='Blackjack';h.pay=h.bet*2.5;finish()}
-  render();
+  S.hands=[{cards:p,bet:S.bet,done:false,res:null,pay:0,aces:false}];S.active=0;
+  if(S.dealer[0].r==='A'){S.phase='ins';render();return}
+  S.phase='play';peek();render();
+}
+function peek(){
+  const up=val(S.dealer[0].r),dbj=total(S.dealer).t===21,h=S.hands[0],pbj=total(h.cards).t===21;
+  if(up>=10&&dbj){reveal();h.done=true;if(S.ins)S.insPay=S.ins*3;if(pbj){h.res='Push';h.pay=h.bet}else h.res='Dealer blackjack';finish()}
+  else{if(S.ins)S.msg2='No dealer blackjack. Insurance lost.';if(pbj){reveal();h.done=true;h.res='Blackjack';h.pay=h.bet*2.5;finish()}}
+}
+function insure(take){
+  if(S.phase!=='ins')return;
+  const h=S.hands[0],amt=h.bet/2;
+  if(take&&S.bank<amt){S.msg='Not enough chips for insurance.';render();return}
+  S.msg='';const tc=trueCount(),p10=Math.min(.6,Math.max(.1,4/13+tc*.00855)),ev=3*p10-1,b=tc>=3?'I':'N',c=take?'I':'N',ok=c===b;
+  const pbj=total(h.cards).t===21,sgn=n=>(n>0?'+':n<0?'\u2212':'')+Math.abs(Math.round(n*10)/10);
+  const d=(pbj?'Even money':'Insurance')+' vs Ace, true count '+sgn(tc);
+  const w=`Insurance costs half your bet and pays 2 to 1 only if the hole card is a 10-value card. You need better than a 1 in 3 chance for that to profit. A fresh shoe has 10s about 31% of the time; at a true count of ${sgn(tc)} it's roughly ${Math.round(p10*100)}%, so insurance ${ev>=0?'returns about '+(ev*100).toFixed(1)+'% on what you put on it. Take it.':'loses about '+(-ev*100).toFixed(1)+'% of what you put on it. Decline it.'}`+(pbj?' With a blackjack, even money is the same bet as insurance, so the same rule applies.':'');
+  record({cat:'ins',ck:'ins',ok,c,b,d,w,key:'',cost:Math.abs(ev)*amt,tk:c==='I'?'tookIns':'skipIns',alt:NAME[c==='I'?'N':'I']});
+  if(take){S.bank-=amt;S.ins=amt}
+  S.phase='play';peek();save();render();
+}
+function record(r){
+  const st=S.stats,used=!!S.hint;S.hint=null;if(used)st.hinted=(st.hinted||0)+1;
+  st.con??={};st.tend??={};st.cat[r.cat]??=[0,0];
+  const cr=st.con[r.ck]??={ok:0,n:0,last:'',cost:0};cr.n++;
+  if(r.ok)cr.ok++;else{cr.cost=(cr.cost||0)+r.cost;st.cost=(st.cost||0)+r.cost;cr.last=`${r.d}: you chose ${NAME[r.c].toLowerCase()}, ${NAME[r.b].toLowerCase()} was best.`;st.tend[r.tk]=(st.tend[r.tk]||0)+1}
+  st.n++;st.cat[r.cat][1]++;
+  if(r.ok){st.ok++;st.streak++;st.best=Math.max(st.best,st.streak);st.cat[r.cat][0]++}else{st.streak=0;st.log.unshift({d:r.d,c:r.c,b:r.b,cost:r.cost});st.log=st.log.slice(0,6)}
+  S.fb={ok:r.ok,c:r.c,b:r.b,d:r.d,w:r.w,key:r.key,hint:used,cost:r.cost,bet:r.bet,alt:r.alt};
+  S.msg2='';flash(r.ok,r.b,st.streak,r.cost);
 }
 function act(a){
   if(S.phase!=='play')return;
@@ -350,11 +403,10 @@ function act(a){
   if((a==='D'&&!o.dbl)||(a==='P'&&!o.split)||(a==='R'&&!o.surr))return;
   if((a==='D'||a==='P')&&S.bank<h.bet){S.msg='Not enough chips to '+NAME[a].toLowerCase()+'.';render();return}
   S.msg='';
-  const u=val(S.dealer[0].r),adv=advise(h,u,o),ok=a===adv.act,st=S.stats,used=!!S.hint;S.hint=null;if(used)st.hinted=(st.hinted||0)+1;
-  {st.con??={};st.tend??={};const ck=concept(adv,u),cr=st.con[ck]??={ok:0,n:0,last:''};cr.n++;if(ok)cr.ok++;else{cr.last=`${desc(adv,h,u)}: you chose ${NAME[a].toLowerCase()}, ${NAME[adv.act].toLowerCase()} was best.`;const tk=tendency(a,adv.act);st.tend[tk]=(st.tend[tk]||0)+1}}
-  st.n++;st.cat[adv.kind][1]++;if(ok){st.ok++;st.streak++;st.best=Math.max(st.best,st.streak);st.cat[adv.kind][0]++}else{st.streak=0;st.log.unshift({d:desc(adv,h,u),c:a,b:adv.act});st.log=st.log.slice(0,6)}
-  S.fb={ok,c:a,b:adv.act,d:desc(adv,h,u),w:why(adv,u),key:adv.kind+'-'+adv.row+'-'+adv.col,hint:used};
-  S.msg2='';flash(ok,adv.act,st.streak);
+  const u=val(S.dealer[0].r),adv=advise(h,u,o),ok=a===adv.act,ev=evAll(h,u,o);
+  let cost=Math.max(0,(ev[adv.act]-ev[a])*h.bet),alt='';
+  if(ok){const others=Object.entries(ev).filter(([k])=>k!==a).sort((x,y)=>y[1]-x[1]);if(others.length){alt=NAME[others[0][0]];cost=Math.max(0,(ev[a]-others[0][1])*h.bet)}}
+  record({cat:adv.kind,ck:concept(adv,u),ok,c:a,b:adv.act,d:desc(adv,h,u),w:why(adv,u),key:adv.kind+'-'+adv.row+'-'+adv.col,cost,bet:h.bet,alt,tk:tendency(a,adv.act)});
   if(a==='H'){h.cards.push(draw());const t=total(h.cards).t;if(t>21){h.done=true;h.res='Bust'}else if(t===21)h.done=true}
   else if(a==='S')h.done=true;
   else if(a==='D'){S.bank-=h.bet;h.bet*=2;h.cards.push(draw());h.done=true;if(total(h.cards).t>21)h.res='Bust'}
@@ -374,8 +426,8 @@ async function dealerPlay(){
   finish();render();
 }
 function finish(){
-  let net=0;for(const h of S.hands){S.bank+=h.pay;net+=h.pay-h.bet}
-  S.phase='done';S.msg=net>0?`You win ${$$(net)}`:net<0?`You lose ${$$(-net)}`:'Push, bet returned';save();
+  let net=(S.insPay||0)-(S.ins||0);S.bank+=S.insPay||0;for(const h of S.hands){S.bank+=h.pay;net+=h.pay-h.bet}
+  S.phase='done';S.msg=(S.insPay?'Insurance pays 2 to 1. ':'')+(net>0?`You win ${$$(net)}`:net<0?`You lose ${$$(-net)}`:S.insPay?'You break even':'Push, bet returned');save();
 }
 
 const card=(c,hide)=>{if(hide)return'<div class="card back" aria-label="Face-down card"></div>';const nw=!seen.has(c.id);seen.add(c.id);const red=c.s==='♥'||c.s==='♦';return`<div class="card${red?' red':''}${nw?' new':''}"${c.nc?'':` data-v="${hl(c)}"`} aria-label="${c.r}${c.s}"><span class="ix">${c.r}<i>${c.s}︎</i></span><span class="pip">${c.s}︎</span></div>`};
@@ -388,13 +440,13 @@ function report(st){
   const solidL=solid.length?`<p class="solid"><b>Solid so far:</b> ${solid.join(', ')}.</p>`:'';
   if(!miss){const seen=new Set(rows.map(r=>CON[r.k][2]));const gap=['soft','pair','hard'].find(c=>!seen.has(c));
     return`<p class="rsum">No mistakes in ${st.n} decisions. ${gap?`You haven't seen many ${gap==='pair'?'pairs':gap+' hands'} yet. Try the ${gap==='pair'?'Pairs':gap==='soft'?'Soft':'Hard'} practice mode to test them.`:'Keep going; the report fills in when you slip.'}</p>${solidL}`}
-  const leaks=rows.filter(r=>r.bad).sort((a,b)=>b.bad-a.bad||b.bad/b.n-a.bad/a.n).slice(0,3);
+  const leaks=rows.filter(r=>r.bad).sort((a,b)=>(b.cost||0)-(a.cost||0)||b.bad-a.bad).slice(0,3);
   const T=Object.entries(tend).sort((a,b)=>b[1]-a[1]),t0=T[0];
   if(!leaks.length)return`<p class="rsum">Keep playing: the report starts tracking from your next mistake.</p>`;
   const top=leaks[0],pct=r=>Math.round(r.bad/r.n*100);
-  let sum=`You've made ${miss} mistake${miss>1?'s':''} in ${st.n} decisions. Your biggest leak is <b>${CON[top.k][0]}</b>: ${top.bad} wrong out of ${top.n}.`;
+  let sum=`You've made ${miss} mistake${miss>1?'s':''} in ${st.n} decisions. Your biggest leak is <b>${CON[top.k][0]}</b>: ${top.bad} wrong out of ${top.n}, costing about ${m2(top.cost||0)}. In total your mistakes cost about ${m2(st.cost||0)} in expected value.`;
   if(t0&&t0[1]>=2&&t0[1]/miss>=.4)sum+=` The pattern behind ${t0[1]===miss?'all':t0[1]+' of'} your mistakes: ${TEND[t0[0]][0].toLowerCase()}.`;
-  const cards=leaks.map(r=>`<div class="leak"><h3>${CON[r.k][0]}</h3><div class="rate"><span class="big">${r.bad} of ${r.n}</span><span>wrong (${pct(r)}%)</span></div><p>${CON[r.k][1]}</p><p class="ex">Last one: ${r.last}</p><button class="btn" data-f="${CON[r.k][2]}" data-drill>Drill ${CON[r.k][2]==='pair'?'pairs':CON[r.k][2]+' hands'}</button></div>`).join('');
+  const cards=leaks.map(r=>`<div class="leak"><h3>${CON[r.k][0]}</h3><div class="rate"><span class="big">${r.bad} of ${r.n}</span><span>wrong (${pct(r)}%), costing about ${m2(r.cost||0)}</span></div><p>${CON[r.k][1]}</p><p class="ex">Last one: ${r.last}</p>${CON[r.k][2]?`<button class="btn" data-f="${CON[r.k][2]}" data-drill>Drill ${CON[r.k][2]==='pair'?'pairs':CON[r.k][2]+' hands'}</button>`:''}</div>`).join('');
   const tl=T.filter(([,n])=>n).slice(0,3).map(([k,n])=>`<div><b>${TEND[k][0]} (${n}×)</b>${TEND[k][1]}</div>`).join('');
   return`<p class="rsum">${sum}</p><div class="leaks">${cards}</div>${tl?`<h3 style="margin:22px 0 0">Habits to watch</h3><div class="tend">${tl}</div>`:''}${solidL}`;
 }
@@ -402,7 +454,7 @@ let pend=0;
 const sg=n=>(n>0?'+':n<0?'\u2212':'')+Math.abs(n);
 function paintCount(bump,math){
   const c=$('count');c.hidden=!S.showCount;if(!S.showCount)return;
-  const v=S.rc-pend,dk=(S.shoe?S.shoe.length:312)/52,tc=v/Math.max(dk,.5);
+  const v=S.rc-pend,dk=decksLeft(),tc=trueCount(v);
   c.innerHTML=`<b class="${v>0?'pos':v<0?'neg':''}${bump?' bump':''}">${sg(v)}</b><span>Running count</span><span>True ${sg(Math.round(tc*10)/10)}</span>${S.focus!=='any'?'<span>Dealer cards only</span>':''}${math?`<em class="math">${math}</em>`:''}`;
   c.title=`Hi-Lo running count. ${dk.toFixed(1)} decks left in the shoe.`;
 }
@@ -420,6 +472,10 @@ function flyCounts(){
       a.onfinish=a.oncancel=()=>{t.remove();land()};
     },320+i*280)});
 }
+function costLine(f){
+  if(!f.ok)return f.cost<.005?`<p class="cost">Cost: almost nothing. These two plays are within a fraction of a cent here, so it's a close call.</p>`:`<p class="cost">Cost of this mistake: about <b>${m2(f.cost)}</b> in expected value${f.bet?` on your ${$$(f.bet)} bet (${(f.cost/f.bet*100).toFixed(1)}% of it)`:''}.</p>`;
+  return f.alt&&f.cost>=.005?`<p class="cost">Worth about <b>${m2(f.cost)}</b> more than the next best play (${f.alt.toLowerCase()}).</p>`:'';
+}
 const put=(id,h)=>{const e=$(id);if(e._h!==h){e._h=h;e.innerHTML=h}};
 function render(){
   const ae=document.activeElement,fk=ae&&ae.tagName==='BUTTON'&&ae.closest('#ctrl,#bar,#stats,#report')?[...ae.attributes].filter(a=>a.name==='id'||a.name.startsWith('data-')).map(a=>a.value?`[${a.name}="${a.value}"]`:`[${a.name}]`).join(''):'';
@@ -431,18 +487,19 @@ function draw2(){
   put('dealer',S.dealer.map((c,i)=>card(c,i===1&&!S.reveal)).join(''));
   $('dlbl').innerHTML=S.dealer.length?(S.reveal?`Dealer <b>${total(S.dealer).t>21?'busts with '+total(S.dealer).t:total(S.dealer).t}</b>`:`Dealer shows <b>${uname(u)}</b>`):'Dealer';
   put('hands',S.hands.map((h,i)=>`<div class="hand${S.phase==='play'&&i===S.active?' on':''}"><div class="cards">${h.cards.map(c=>card(c)).join('')}</div><div class="meta"><span class="tot">${tl(h)}</span><span class="chip">${$$(h.bet)}</span>${h.res?`<span class="res ${['Win','Blackjack'].includes(h.res)?'w':['Lose','Bust','Dealer blackjack'].includes(h.res)?'l':''}">${h.res}</span>`:''}</div></div>`).join(''));
-  $('msg').textContent=S.phase==='play'?(S.msg||(S.hands.length>1?`Playing hand ${S.active+1} of ${S.hands.length}`:(S.msg2||'Your move'))):S.phase==='dealer'?'Dealer draws…':(S.msg||'Place your bet and deal');
+  $('msg').textContent=S.phase==='play'?(S.msg||(S.hands.length>1?`Playing hand ${S.active+1} of ${S.hands.length}`:(S.msg2||'Your move'))):S.phase==='ins'?(S.msg||(total(S.hands[0].cards).t===21?'Blackjack! The dealer shows an Ace. Even money?':'The dealer shows an Ace. Insurance?')):S.phase==='dealer'?'Dealer draws…':(S.msg||'Place your bet and deal');
   if(S.phase==='play'){const h=S.hands[S.active],o=opts(h);
     put('ctrl',['H','S','D','P','R'].map(a=>`<button data-a="${a}" ${(a==='D'&&!o.dbl)||(a==='P'&&!o.split)||(a==='R'&&!o.surr)?'disabled':''}>${NAME[a]}<kbd>${a}</kbd></button>`).join('')+`<button class="hb" data-hint ${S.hint?'disabled':''}>Hint<kbd>?</kbd></button>`)}
+  else if(S.phase==='ins'){const amt=S.hands[0].bet/2,em=total(S.hands[0].cards).t===21;put('ctrl',`<button class="ins" data-ins="1">${em?'Even money':'Insurance '+$$(amt)}<kbd>Y</kbd></button><button data-ins="0">${em?'No thanks':'No insurance'}<kbd>N</kbd></button><button class="hb" data-hint ${S.hint?'disabled':''}>Hint<kbd>?</kbd></button>`)}
   else put('ctrl',`<button class="go" data-deal ${S.phase==='dealer'?'disabled':''}>Deal next hand<kbd>Enter</kbd></button>`);
-  const lock=S.phase==='play'||S.phase==='dealer';
-  $('hint').hidden=!(S.phase==='play'&&S.hint);$('hint').innerHTML=S.hint?'<b>Hint</b><ul>'+S.hint.map(x=>`<li>${x}</li>`).join('')+'</ul>':'';
+  const lock=S.phase!=='done',ba=S.showCount&&!lock?betAdvice():null;
+  $('hint').hidden=!(['play','ins'].includes(S.phase)&&S.hint);$('hint').innerHTML=S.hint?'<b>Hint</b><ul>'+S.hint.map(x=>`<li>${x}</li>`).join('')+'</ul>':'';
   flyCounts();paintCount();cardSounds();
-  put('bar',`<div class="seg" role="group" aria-label="Practice"><span>Practice</span>${[['any','Any hand'],['hard','Hard'],['soft','Soft'],['pair','Pairs']].map(([k,l])=>`<button data-f="${k}" aria-pressed="${S.focus===k}">${l}</button>`).join('')}</div><div class="seg" role="group" aria-label="Bet"><span>Bet</span>${[10,25,50,100].map(b=>`<button data-b="${b}" aria-pressed="${S.bet===b}" ${lock?'disabled':''}>$${b}</button>`).join('')}</div><span class="bank">Bank ${$$(S.bank)}</span><button class="btn" data-count aria-pressed="${S.showCount}">${S.showCount?'Hide count':'Show count'}</button><button class="btn" data-sound aria-pressed="${S.sound}">${S.sound?'Sound on':'Sound off'}</button>${S.bank<S.bet&&!lock?'<button class="btn" data-rebuy>Rebuy $1000</button>':''}`);
+  put('bar',`<div class="seg" role="group" aria-label="Practice"><span>Practice</span>${[['any','Any hand'],['hard','Hard'],['soft','Soft'],['pair','Pairs']].map(([k,l])=>`<button data-f="${k}" aria-pressed="${S.focus===k}">${l}</button>`).join('')}</div><div class="seg" role="group" aria-label="Bet"><span>Bet</span>${[10,25,50,100].map(b=>`<button data-b="${b}"${ba&&ba.b===b?' class="rec"':''} aria-pressed="${S.bet===b}" ${lock?'disabled':''}>$${b}</button>`).join('')}</div>${ba?`<span class="adv" title="Each +1 of true count adds about 0.5% to your edge. At +1 or below the house still has the edge, so bet the minimum.">Count says <b>$${ba.b}</b> (true ${sg(Math.round(ba.tc*10)/10)})</span>`:''}<span class="bank">Bank ${$$(S.bank)}</span><button class="btn" data-count aria-pressed="${S.showCount}">${S.showCount?'Hide count':'Show count'}</button><button class="btn" data-sound aria-pressed="${S.sound}">${S.sound?'Sound on':'Sound off'}</button>${S.bank<S.bet&&!lock?'<button class="btn" data-rebuy>Rebuy $1000</button>':''}`);
   const f=S.fb;
-  put('fb',f?`<h2 class="verdict ${f.ok?'ok':'no'}">${f.ok?'Correct':'Not the best play'}</h2><div class="fbline">${f.d}: you chose <b>${NAME[f.c]}</b>${f.ok?'.':`. Best play: <b>${NAME[f.b]}</b>.`}${f.hint?' <span class="mute">(after a hint)</span>':''}</div><p>${f.w}</p>`:`<h2 class="verdict">Your coach</h2><p>Make a move on the table. After every decision you'll see whether it was the mathematically best play, and why.</p><p class="mute">Keys: H hit, S stand, D double, P split, R surrender, ? hint, C show or hide the count, M sound on or off, Enter to deal.</p>`);
+  put('fb',f?`<h2 class="verdict ${f.ok?'ok':'no'}">${f.ok?'Correct':'Not the best play'}</h2><div class="fbline">${f.d}: you chose <b>${NAME[f.c]}</b>${f.ok?'.':`. Best play: <b>${NAME[f.b]}</b>.`}${f.hint?' <span class="mute">(after a hint)</span>':''}</div><p>${f.w}</p>${costLine(f)}`:`<h2 class="verdict">Your coach</h2><p>Make a move on the table. After every decision you'll see whether it was the mathematically best play, and why.</p><p class="mute">Keys: H hit, S stand, D double, P split, R surrender, ? hint, Y or N for insurance, C show or hide the count, M sound on or off, Enter to deal.</p>`);
   const st=S.stats,pct=st.n?Math.round(st.ok/st.n*100):null;
-  put('stats',`<div class="acc"><span class="big">${pct===null?'–':pct+'%'}</span><span>${st.n?`${st.ok} of ${st.n} decisions correct${st.hinted?`, ${st.hinted} after a hint`:''}`:'No decisions yet this session'}</span></div><div class="nums"><div><b>${st.streak}</b><span>Current streak</span></div><div><b>${st.best}</b><span>Best streak</span></div><div><b>${st.n-st.ok}</b><span>Mistakes</span></div></div>${[['hard','Hard totals'],['soft','Soft hands'],['pair','Pairs']].map(([k,l])=>{const[o,n]=st.cat[k];const p=n?Math.round(o/n*100):0;return`<div class="row"><span>${l}</span><span class="tr"><i style="width:${p}%"></i></span><em>${n?p+'% of '+n:'none yet'}</em></div>`}).join('')}${st.log.length?`<div class="mute" style="margin-top:12px">Recent mistakes</div><ul class="miss">${st.log.map(m=>`<li>${m.d}: you chose ${NAME[m.c].toLowerCase()}, <b>${NAME[m.b].toLowerCase()}</b> was best</li>`).join('')}</ul>`:''}<button class="btn reset" id="reset">Reset session stats</button>`);
+  put('stats',`<div class="acc"><span class="big">${pct===null?'–':pct+'%'}</span><span>${st.n?`${st.ok} of ${st.n} decisions correct${st.hinted?`, ${st.hinted} after a hint`:''}`:'No decisions yet this session'}</span></div><div class="nums"><div><b>${st.streak}</b><span>Current streak</span></div><div><b>${st.best}</b><span>Best streak</span></div><div><b>${st.n-st.ok}</b><span>Mistakes</span></div></div><p class="mute" style="margin:0 0 10px">Expected value lost to mistakes: <b>${m2(st.cost||0)}</b>${st.betN?`. Bets matching count advice: ${st.betOk||0} of ${st.betN}`:''}</p>${[['hard','Hard totals'],['soft','Soft hands'],['pair','Pairs'],['ins','Insurance']].filter(([k])=>k!=='ins'||(st.cat.ins&&st.cat.ins[1])).map(([k,l])=>{const[o,n]=st.cat[k]||[0,0];const p=n?Math.round(o/n*100):0;return`<div class="row"><span>${l}</span><span class="tr"><i style="width:${p}%"></i></span><em>${n?p+'% of '+n:'none yet'}</em></div>`}).join('')}${st.log.length?`<div class="mute" style="margin-top:12px">Recent mistakes</div><ul class="miss">${st.log.map(m=>`<li>${m.d}: you chose ${NAME[m.c].toLowerCase()}, <b>${NAME[m.b].toLowerCase()}</b> was best${m.cost>=.01?` <em>(\u2212${m2(m.cost)})</em>`:''}</li>`).join('')}</ul>`:''}<button class="btn reset" id="reset">Reset session stats</button>`);
   put('report',report(st));
   const k=f?f.key:'',cols=['2','3','4','5','6','7','8','9','10','A'];
   const tbl=(cap,kind,rows,data,lab)=>`<div class="scroll"><table><caption>${cap}</caption><thead><tr><th>You</th>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr><th${k.startsWith(kind+'-'+r+'-')?' class="hit"':''}>${lab(r)}</th>${[...data[r]].map((c,i)=>{const cl=c==='d'?'Ds':c;return`<td class="${cl}${k===kind+'-'+r+'-'+i?' hit':''}">${cl}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`;
@@ -453,6 +510,7 @@ document.addEventListener('click',e=>{
   unlock();
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.a)act(b.dataset.a);
+  else if(b.dataset.ins)insure(b.dataset.ins==='1');
   else if('hint' in b.dataset)showHint();
   else if('deal' in b.dataset)deal();
   else if(b.dataset.f){S.focus=b.dataset.f;save();render();if('drill' in b.dataset)document.querySelector('.felt').scrollIntoView({behavior:'smooth'})}
@@ -469,8 +527,9 @@ document.addEventListener('keydown',e=>{
   if(e.repeat||e.metaKey||e.ctrlKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
   const a=KEYS[e.key.toLowerCase()];
   if(e.key===' '&&S.phase!=='done'&&e.target.tagName!=='BUTTON')e.preventDefault();
+  if(S.phase==='ins'&&/^[yn]$/i.test(e.key)){e.preventDefault();insure(e.key.toLowerCase()==='y');return}
   if(a&&S.phase==='play'){e.preventDefault();act(a)}
-  else if(e.key==='?'&&S.phase==='play'){e.preventDefault();showHint()}
+  else if(e.key==='?'&&['play','ins'].includes(S.phase)){e.preventDefault();showHint()}
   else if(e.key.toLowerCase()==='c'){S.showCount=!S.showCount;save();render()}
   else if(e.key.toLowerCase()==='m'){S.sound=!S.sound;if(S.sound)unlock();save();render()}
   else if((e.key==='Enter'||e.key===' '||e.key.toLowerCase()==='n')&&S.phase==='done'&&!(e.target.tagName==='BUTTON'&&e.key!=='n')){e.preventDefault();deal()}
