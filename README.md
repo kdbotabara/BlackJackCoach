@@ -14,6 +14,7 @@ Each stage has its own address (`#counting`, `#coach`, `#casino`, plus `#progres
 - **Five levels**: Learner (self-paced, values shown), Steady, Quick, True count (discard tray, part-used shoe) and Casino pace (groups of cards)
 - **Surprise checks** with a card-by-card recap showing where the count drifted
 - **Pace setting**, best scores and pass marks, saved in the browser
+- **Its own progress screen** with best scores per level and a reset that leaves blackjack progress alone
 
 True counts are marked right if they round the exact figure up or down.
 

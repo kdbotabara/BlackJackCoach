@@ -647,7 +647,14 @@ function openSheet(k){sheet=k;dPause(true);$('sheet-in')._h='';$('sheet').scroll
 $('sheet').addEventListener('click',e=>{if(e.target===$('sheet')||e.target.closest('[data-close],a'))$('sheet').close()});
 
 /* ---------- progress and chart ---------- */
+/* each trainer has its own progress: the counting one shows levels, the blackjack one shows moves */
+function countStats(){
+  const any=C.n||C.tdone||C.round||Object.keys(C.rec).length,bar=(n,p,t)=>`<div class="br"><span>${n}</span><i><u style="width:${p}%"></u></i><em>${t}</em></div>`;
+  put('stats',`<div style="margin:26px 0 20px">${C.n?`<div class="big" id="pct">${Math.round(C.ok/C.n*100)}%</div><p class="mute" style="font-size:17px;margin-top:6px">${C.ok} of ${C.n} answers right</p>`:`<h1 style="margin:0 0 6px">No levels played yet</h1><p class="mute" style="font-size:17px">Play a level and your scores show up here.</p>`}</div>
+<div class="grp pad"><h2 style="margin-bottom:8px">Best scores</h2>${LV.map((l,i)=>bar(l.n,C.rec[i]?.best||0,C.rec[i]?C.rec[i].best+'%':'–')).join('')}<p class="mute" style="margin-top:8px">${LV.filter((_,i)=>C.rec[i]?.pass).length} of ${LV.length} levels passed. ${C.tdone?'Tutorial finished.':C.round?`Tutorial: hand ${C.round+1} of 5.`:'Tutorial not finished yet.'}</p></div>
+${any?'<p style="text-align:center;margin-top:22px"><button class="txt bad" id="wipe">Reset counting progress</button></p>':''}`)}
 function drawStats(){
+  if(origin==='counting'){countStats();return}
   const st=S.stats,con=st.con||{},pct=st.n?Math.round(st.ok/st.n*100):0;
   const rows=Object.entries(con).map(([k,v])=>({k,...v,bad:v.n-v.ok})),leaks=rows.filter(r=>r.bad).sort((a,b)=>(b.cost||0)-(a.cost||0)||b.bad-a.bad),top=st.n>=8?leaks[0]:null;
   const DR={hard:'hard hands',soft:'soft hands',pair:'pairs'},drill=r=>CON[r.k][2]?`<button class="b g" data-f="${CON[r.k][2]}" data-drill>Practise ${DR[CON[r.k][2]]}</button>`:'';
@@ -663,9 +670,9 @@ function drawStats(){
   put('stats',`<div style="margin:26px 0 20px">${st.n?`<div class="big" id="pct">${pct}%</div><p class="mute" style="font-size:17px;margin-top:6px">${st.ok} of ${st.n} moves right</p>`:'<h1 style="margin:0 0 6px">No moves yet</h1><p class="mute" style="font-size:17px">Play a few hands and your results show up here.</p>'}</div>
 ${bars?`<div class="grp">${bars}</div>`:''}
 ${top?`<div class="grp pad"><h2>Work on ${CON[top.k][0].replace(/^[A-Z](?=[a-z])/,m=>m.toLowerCase())}</h2><p style="margin:6px 0 14px">${CON[top.k][1]}</p>${CON[top.k][2]?`<div class="r" style="margin:0">${drill(top)}</div>`:''}</div>`:st.n&&st.n<8?`<div class="grp pad"><p class="mute">Play ${8-st.n} more move${st.n===7?'':'s'} to see what to work on.</p></div>`:''}
-<div class="grp">${C.n?`<div class="row"><span><b>Counting</b><small>${C.ok} of ${C.n} answers right</small></span><em class="ok">${Math.round(C.ok/C.n*100)}%</em></div>`:''}<a class="row" href="#chart"><span><b>Strategy chart</b><small>The best move for every hand</small></span>${IC.chev}</a></div>
+<div class="grp"><a class="row" href="#chart"><span><b>Strategy chart</b><small>The best move for every hand</small></span>${IC.chev}</a></div>
 ${more?`<div class="grp">${more}</div>`:''}
-${st.n||C.n||C.tdone?`<p style="text-align:center;margin-top:22px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 28px">${st.n||S.bank!==1000?'<button class="txt bad" id="reset">Reset blackjack progress</button>':''}${C.n||C.tdone?'<button class="txt bad" id="wipe">Reset counting progress</button>':''}</p>`:''}`)}
+${st.n||S.bank!==1000?'<p style="text-align:center;margin-top:22px"><button class="txt bad" id="reset">Reset blackjack progress</button></p>':''}`)}
 function drawChart(){
   const k=S.fb?S.fb.key:'',cols=['2','3','4','5','6','7','8','9','10','A'];
   $('cnote').textContent='The dealer\'s card is across the top.'+(k?' Your last move is outlined.':'');
@@ -962,7 +969,7 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('visibilitychange',()=>{if(document.hidden)dPause(true)});
 
 const VIEWS={menu:'Blackjack Trainer',counting:'Learn to count',coach:'Blackjack',progress:'Progress',chart:'Strategy chart',casino:'Casino floor'};
-let view='menu',origin='coach';
+let view='menu',origin='coach';try{origin=sessionStorage.getItem('bj-from')||origin}catch(e){}
 function drawMenu(){
   const st=S.stats,nl=nextLv(),fr=!C.tdone&&!C.n,sub=C.round?`Tutorial, hand ${C.round+1} of 5`:fr?'Start with the tutorial':nl<0?'Every level passed':`Next up: level ${nl+1}`;
   const a=(t,r,y=0)=>{const c=pc(t);return`<div class="card${isRed(c)?' red':''}" style="--a:${r}deg;--y:${y}px">${inner(c)}</div>`};
@@ -972,7 +979,7 @@ function drawMenu(){
 $('menu').addEventListener('click',e=>{if(e.target.closest('[data-resume]')&&!B)resume=true});
 let resume=false;
 function route(){
-  const h=location.hash.slice(1);if(h==='progress'&&['coach','counting'].includes(view))origin=view;view=VIEWS[h]?h:'menu';
+  const h=location.hash.slice(1);if(h==='progress'&&['coach','counting'].includes(view)){origin=view;try{sessionStorage.setItem('bj-from',view)}catch(e){}}view=VIEWS[h]?h:'menu';
   if($('sheet').open)$('sheet').close();
   for(const k in VIEWS)$('v-'+k).hidden=k!==view;
   document.title=VIEWS[view];$('pback').href='#'+origin;
