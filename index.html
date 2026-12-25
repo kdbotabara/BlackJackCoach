@@ -226,10 +226,6 @@ a.mode:focus-visible{outline:4px solid #6fb3ff;outline-offset:4px}
 .many .cx .card{width:clamp(48px,7vw,62px)}
 .vt{font:800 24px/1 "Big Shoulders Display",Impact,sans-serif;border:2px solid;border-radius:8px;background:#062417;padding:3px 10px 5px}
 .vt.p{color:#5be39a}.vt.n{color:#ff9aa6}.vt.z{color:#fff}
-.seat{border:2px solid transparent;border-radius:16px;padding:8px 10px;display:grid;justify-items:center;gap:6px;font-size:14px;font-weight:700}
-.seat.hi{border-color:#fff;background:rgba(0,0,0,.2)}
-.seat .cx .card{width:clamp(44px,6.4vw,58px)}
-.seat .card .pip,.many .card .pip{place-items:end center;padding-bottom:5px;font-size:24px;line-height:1}
 .head{align-self:center;text-align:center;background:#fdfcf8;color:#13201a;border-radius:18px;padding:8px 22px 10px;min-width:150px}
 .head span{display:block;font-size:14px;color:#53625a;font-weight:600}
 .head b{font:800 32px/1.1 "Big Shoulders Display",Impact,sans-serif}
@@ -241,15 +237,8 @@ a.mode:focus-visible{outline:4px solid #6fb3ff;outline-offset:4px}
 .say h2{margin:0}
 .pane.say p{margin:0}
 .say .nav{margin-top:auto;display:flex;gap:10px;justify-content:space-between;padding-top:8px}
-.opts{display:flex;flex-wrap:wrap;gap:10px}
-.opts button{flex:1 1 60px;min-height:56px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:800 26px "Big Shoulders Display",Impact,sans-serif;cursor:pointer}
-.opts button:hover:not(:disabled){border-color:var(--ink)}
-.opts button.bad{border-color:var(--bad);color:var(--bad);opacity:.6}
-.opts button.good{border-color:var(--good);background:var(--good);color:var(--bg);opacity:1}
 .tell{border-radius:12px;padding:10px 14px;border:2px solid var(--line);background:var(--bg)}
 .tell.ok{border-color:var(--good)}.tell.no{border-color:var(--bad)}
-.pbar{height:8px;border-radius:9px;background:var(--line);overflow:hidden}
-.pbar i{display:block;height:100%;background:var(--good)}
 .nin{display:flex;gap:8px;margin-top:6px}
 .nin input{width:96px;flex:1 1 96px;min-height:52px;text-align:center;font:800 28px "Big Shoulders Display",Impact,sans-serif;border-radius:12px;border:2px solid var(--mute);background:var(--bg);color:var(--ink)}
 .nin button{min-width:52px;min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 19px Figtree,sans-serif;cursor:pointer}
@@ -262,7 +251,40 @@ a.mode:focus-visible{outline:4px solid #6fb3ff;outline-offset:4px}
 .cres td,.cres th{white-space:normal;padding:7px 4px}
 @media(max-width:1100px){.lvs{grid-template-columns:repeat(6,minmax(0,1fr))}.lv{grid-column:span 2}.lv:nth-child(n+4){grid-column:span 3}}
 @media(max-width:760px){.play2{grid-template-columns:minmax(0,1fr);gap:12px}.mat{min-height:290px;padding:12px}.tray .bx{height:130px;width:60px}.tutcard{grid-template-columns:minmax(0,1fr)}.one .cx .card{width:104px}.mid{gap:12px}}
-@media(max-width:600px){.lv,.lv:nth-child(n+4){grid-column:1/-1}.seat{padding:4px 5px}.seat .cx{gap:4px}.seat .cgrp{gap:4px}.hilo b{font-size:28px}.hilo{font-size:15px}}
+@media(max-width:600px){.lv,.lv:nth-child(n+4){grid-column:1/-1}.hilo b{font-size:28px}.hilo{font-size:15px}}
+/* playable tutorial, on the coach's own table */
+.tw{padding:0;max-width:none}
+.tw .felt{min-height:500px;padding-bottom:14px}
+.tw .cards{padding-left:10px;min-height:76px}
+.tw .card{margin-left:-10px;width:clamp(50px,7.5vw,76px);padding:0;border:0;font-family:Figtree,sans-serif}
+.tw .card.back{border:4px solid #fdfcf8}
+.tw button.card{cursor:pointer}
+.tw .card.live{box-shadow:0 0 0 3px #ffe27a,0 6px 14px rgba(0,0,0,.3)}
+.tw .card.sel{transform:translateY(-8px);box-shadow:0 0 0 5px #ffe27a,0 12px 20px rgba(0,0,0,.4);z-index:2}
+.tw .card.cnt{filter:brightness(.78)}
+.tw .card .vt{position:absolute;right:-3px;bottom:-6px;font-size:16px;padding:1px 6px 3px;z-index:3}
+.bub{justify-self:center;width:min(100%,560px);min-height:84px;display:grid;align-content:center;text-align:center;background:#fdfcf8;color:#13201a;border-radius:16px;padding:10px 18px;font-size:17px;line-height:1.4;box-shadow:0 6px 18px rgba(0,0,0,.28)}
+.bub p{margin:0;text-wrap:balance}
+.tw .hand>.lbl{margin-bottom:6px}
+.bub.bad{box-shadow:0 0 0 4px #ff8a98,0 6px 18px rgba(0,0,0,.28);animation:nudge .35s}
+@keyframes nudge{25%{transform:translateX(-7px)}60%{transform:translateX(6px)}}
+.count.gl,.ttray.gl .bx{animation:glowy 1.2s ease-in-out infinite alternate}
+.rail button.sug{border-color:#ffe27a;animation:glowy 1.2s ease-in-out infinite alternate}
+@keyframes glowy{from{box-shadow:0 0 0 2px #ffe27a}to{box-shadow:0 0 0 6px rgba(255,226,122,.55)}}
+.rail button.val{font-size:24px;line-height:1.15}
+.rail button.go{color:#fff}
+.ttray{position:absolute;top:12px;right:14px;z-index:2}
+.ttray .tray .bx{height:120px;width:58px}
+.goals{list-style-position:inside;padding:0;margin:8px 0 0}
+.goals li{padding:7px 0;border-top:1px solid var(--line);color:var(--mute)}
+.goals .now{color:var(--ink);font-weight:700}.goals .did{color:var(--good)}
+.key{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center}
+.key b{display:block;font:800 28px/1.1 "Big Shoulders Display",Impact,sans-serif}
+.tbtns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tbtns .cbig{border-color:#fff}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:600px){.tw .felt{min-height:0;padding:12px 6px}.tw .print{display:none}.tw .hands{gap:4px}.tw .hand{padding:6px}.bub{font-size:16px;padding:8px 12px;min-height:88px}.tw .dz{min-height:108px}.count .math{font-size:13px;padding:2px 5px}.ttray{right:8px;top:8px}.ttray .tray .bx{height:84px;width:46px}.ttray .tray{font-size:13px}.tw .card{width:46px}.tw .cards .card+.card{margin-left:-20px}.tw .hands{flex-wrap:nowrap;justify-content:center}.tw .hand{min-width:0}.tw .meta{flex-wrap:wrap;justify-content:center;gap:4px}.tw .rail.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.tw .rail.four button{min-width:0;padding:6px 2px;font-size:17px}}
+@media(prefers-reduced-motion:reduce){.count.gl,.ttray.gl .bx,.rail button.sug,.bub.bad{animation:none}.count.gl,.ttray.gl .bx{box-shadow:0 0 0 4px #ffe27a}}
 </style></head><body>
 <div class="view home" id="v-menu">
 <div class="home-in">
@@ -278,7 +300,7 @@ a.mode:focus-visible{outline:4px solid #6fb3ff;outline-offset:4px}
 </div>
 <div class="view" id="v-counting" hidden>
 <header class="top"><a class="back" href="#menu">← Menu</a><h1>Counting coach</h1><p id="clead">Learn to keep the Hi-Lo count in your head. Start with the guided tutorial, then work up through five levels.</p></header>
-<div class="cwrap" id="cc"></div>
+<div class="cwrap" id="cc"></div><p class="sr" id="tlive" aria-live="polite"></p>
 </div>
 <div class="view soonpage" id="v-casino" hidden>
 <header class="top"><a class="back" href="#menu">← Menu</a><h1>Casino floor</h1><p>Stage 3. Everything together at a realistic table, where counting well is only half the job; the other half is not getting caught. This mode is in development; below is a sketch of how it will work.</p></header>
@@ -491,7 +513,7 @@ function cardSounds(){
 }
 function flash(ok,best,streak,cost){
   if(ok)bell();else buzz();
-  const f=document.querySelector('.felt'),p=$('pop');
+  const f=document.querySelector('#v-coach .felt'),p=$('pop');
   f.classList.remove('gl-ok','gl-no');p.classList.remove('show');void f.offsetWidth;
   f.classList.add(ok?'gl-ok':'gl-no');
   const cs=['#45d184','#ffffff','#d7263d','#2f80ed'];
@@ -605,7 +627,7 @@ function paintCount(bump,math){
 }
 function flyCounts(){
   if(view!=='coach')return;
-  const els=[...document.querySelectorAll('.felt .card.new[data-v]')];
+  const els=[...document.querySelectorAll('#v-coach .felt .card.new[data-v]')];
   if(!S.showCount||!els.length||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   els.forEach((el,i)=>{const v=+el.dataset.v;pend+=v;
     setTimeout(()=>{
@@ -659,7 +681,7 @@ document.addEventListener('click',e=>{
   else if(b.dataset.ins)insure(b.dataset.ins==='1');
   else if('hint' in b.dataset)showHint();
   else if('deal' in b.dataset)deal();
-  else if(b.dataset.f){S.focus=b.dataset.f;save();render();if('drill' in b.dataset)document.querySelector('.felt').scrollIntoView({behavior:'smooth'})}
+  else if(b.dataset.f){S.focus=b.dataset.f;save();render();if('drill' in b.dataset)document.querySelector('#v-coach .felt').scrollIntoView({behavior:'smooth'})}
   else if(b.dataset.b){S.bet=+b.dataset.b;save();render()}
   else if('count' in b.dataset){S.showCount=!S.showCount;save();render()}
   else if('sound' in b.dataset){S.sound=!S.sound;if(S.sound)unlock();save();render()}
@@ -701,7 +723,7 @@ const LV=[
  {n:'True count',d:'Pairs of cards from a part-used 6-deck shoe. Read the discard tray and give the true count too.',cards:60,g:[2,2],ms:2000,gap:[12,16],tc:true},
  {n:'Casino pace',d:'Two to four cards at a time, long gaps, and the true count at every check.',cards:104,g:[2,4],ms:1800,gap:[20,28],tc:true}];
 const PACE=[['Slower',1.5],['Normal',1],['Faster',.7]];
-let C={rec:{},pace:1,tut:0,tutDone:false,ok:0,n:0},cs='lobby',T=null,D=null,ctm=0,cid2=0;
+let C={rec:{},pace:1,round:0,tdone:false,ok:0,n:0},cs='lobby',D=null,ctm=0,cid2=0;
 try{Object.assign(C,JSON.parse(localStorage.getItem('bj-count')||'{}'))}catch(e){}
 const cSave=()=>{try{localStorage.setItem('bj-count',JSON.stringify(C))}catch(e){}};
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -712,65 +734,145 @@ const grp=(a,lab,nw)=>`<div class="cgrp ${a.length===1?'one':a.length<5?'few':'m
 const trayBox=(k,t='Discard tray')=>`<div class="tray"><div class="bx" role="img" aria-label="Discard tray, marked in decks, filled to about ${Math.round(k*2)/2} of 6 decks"><div class="fl" style="height:${k/6*100}%"></div>${[1,2,3,4,5].map(d=>`<i style="bottom:${d/6*100}%"></i>`).join('')}</div>${t}</div>`;
 const recapRow=(cards,from)=>{let t=from;return`<div class="recap">${cards.map(c=>{t+=hl(c);return`<span class="${isRed(c)?'r':''}">${c.r}${c.s}\uFE0E<em>${sg(t)}</em></span>`}).join('')}</div>`};
 
-/* tutorial script: each step is one screen; steps with q wait for the right answer */
-const CH=['Why counting works','What each card is worth','The running count','Cancelling pairs','A round at the table','The true count','On your own'];
-const TUT=(()=>{
-  const L=[],P=a=>a.split(' ').map(pc),V=[-1,0,1];let ch=0;
-  const add=o=>L.push({ch,...o});
-  const four=(a,k)=>[0,1,2,3].map(i=>a-k%4+i);
-  add({t:'You only need one number',b:'<p>Counting doesn\'t mean memorising cards. You keep <b>one small number</b> in your head and nudge it up or down as cards appear.</p><p>This tutorial takes you through it one click at a time.</p>',cards:P('5♥ K♠ 8♣'),labels:1});
-  add({t:'Why the number matters',b:'<p><b>10s and Aces left in the shoe help you.</b> They make blackjacks, which pay you 3 to 2, and they bust the dealer\'s weak hands.</p><p><b>Low cards left help the dealer</b>, who gets to draw safely.</p><p>So your number answers one question: are the cards still to come mostly high or mostly low?</p>',cards:P('10♠ A♥')});
-  ch=1;
-  add({t:'Low cards: add 1',b:'<p>2, 3, 4, 5 and 6 are each worth <b>+1</b>.</p><p>It may feel backwards, but a low card that has been dealt is gone. The rest of the shoe just got better for you, so the number goes <b>up</b>.</p>',cards:P('2♣ 3♦ 4♠ 5♥ 6♣'),labels:1});
-  add({t:'Middle cards: ignore them',b:'<p>7, 8 and 9 are worth <b>0</b>. They barely change your odds, so let them go by and keep your number as it is.</p>',cards:P('7♠ 8♦ 9♣'),labels:1});
-  add({t:'High cards: subtract 1',b:'<p>10, Jack, Queen, King and Ace are each worth <b>−1</b>. A good card has left the shoe, so the number goes <b>down</b>.</p><p>A deck has 20 low cards and 20 high cards, so a full deck always adds up to exactly 0.</p>',cards:P('10♦ J♠ Q♥ K♣ A♠'),labels:1});
-  ['4♦','K♣','8♥','A♦','6♠','J♥','9♠'].forEach((k,i)=>{const c=pc(k),v=hl(c);add({t:i?'What about this one?':'Your turn: what is this card worth?',b:i?'':'<p>Pick its value. Take your time; speed comes later.</p>',cards:[c],q:'This card is worth',opts:V,a:v,yes:v>0?'Low card, so +1.':v<0?'High card, so −1.':'Middle card, so 0. Your number stays put.',no:'Remember: 2 to 6 is +1, 7 to 9 is 0, and 10 to Ace is −1.'})});
-  ch=2;
-  add({t:'Start from zero',b:'<p>The total you carry is called the <b>running count</b>. With a fresh shoe it always starts at <b>0</b>.</p><p>The white box shows what should be in your head. Say the number to yourself as we go.</p>',head:'0'});
-  let r=0;
-  P('5♥ 3♣ K♠ 9♦ Q♥ A♣ 10♦ 2♠').forEach((c,i)=>{const v=hl(c),was=r;r+=v;const sum=`${sg(was)} ${v<0?'−':'+'} ${Math.abs(v)} = ${sg(r)}`;
-    if(i<2)add({t:i?'Another low card':'The first card is a 5',b:`<p>Low card, so add 1 to what you had: <b>${sum}</b>.</p><p>Now think only "${r>0?'plus ':''}${r}". The card itself can be forgotten.</p>`,cards:[c],labels:1,head:sg(r)});
-    else add({t:i===2?'Now you do the adding':c.r==='9'?'Watch out for this one':r===-1&&was===0?'It can go below zero':c.r==='2'?'Back up again':'Next card',b:`<p>You were at <b>${sg(was)}</b>. What is the running count after this card?</p>`,cards:[c],head:'?',hd:sg(r),q:'Running count',opts:four(r,i),a:r,yes:`Yes: ${sum}.`+(r<0&&was===0?' A minus number just means more high cards have gone than low ones.':''),no:`You were at ${sg(was)}. A ${c.r==='A'?'n Ace':c.r==='Q'?'Queen':c.r==='K'?'King':c.r} is worth ${sg(v)}. Put the two together.`.replace('A n Ace','An Ace').replace('A 8','An 8')})});
-  ch=3;
-  add({t:'A shortcut: pairs that cancel',b:'<p>One high card and one low card add up to <b>0</b>. When you see them together, skip both and keep your number.</p><p>This is how counters keep up with a fast dealer: they read cards in pairs instead of one by one.</p>',cards:P('K♦ 5♠'),labels:1});
-  [['J♣ 4♥','A high and a low cancel out: 0.'],['6♦ 2♣','Two low cards: +2.'],['10♥ Q♠','Two high cards: −2.'],['7♦ 3♠','The 7 is nothing and the 3 is +1.'],['K♥ 5♣ 6♥','The King cancels one low card, which leaves +1.']].forEach(([k,y],i)=>{const cs=P(k);add({t:i===4?'Three cards: cancel first':'What do these add up to?',b:i===4?'<p>Find the pair that cancels, then count what is left.</p>':'<p>Look at them together, not one at a time.</p>',cards:cs,q:'Together they are',opts:[-2,-1,0,1,2],a:vsum(cs),yes:y,no:'Cancel any high card against a low card first, then add what is left.'})});
-  ch=4;
-  const H=[['Player 1','5♥ K♠'],['Player 2','3♦ 6♣'],['You','10♥ 8♠'],['Dealer','4♣']];let seats=[],q=2;
-  add({t:'Now a real round',b:'<p>You sit down with the running count already at <b>+2</b>. At a table you count <b>every card you can see</b>: other players, the dealer and your own.</p><p>We\'ll go one hand at a time.</p>',seats:H.map(([w])=>[w,[]]),head:'+2'});
-  const all=H.map(([w])=>[w,[]]);
-  H.forEach(([w,k],i)=>{const cs=P(k),v=vsum(cs),was=q;q+=v;all[i]=[w,cs];
-    add({t:w==='You'?'Your own cards count too':w==='Dealer'?'The dealer\'s face-up card':`${w}'s cards`,b:`<p>You had <b>${sg(was)}</b>. Add the outlined ${cs.length>1?'hand':'card'}.${w==='Dealer'?' The face-down card waits until you can see it.':''}</p>`,seats:all.map(x=>[...x]),hi:i,head:'?',hd:sg(q),q:'Running count',opts:four(q,i+1),a:q,yes:`${cs.map(c=>c.r+' is '+sg(hl(c))).join(', ')}. ${q===was?'You stay at '+sg(q):sg(was)+' becomes '+sg(q)}.`,no:`Work out the outlined ${cs.length>1?'pair':'card'} first, then add it to ${sg(was)}.`})});
-  const more=(w,i,k,t,b)=>{const cs=P(k),was=q;q+=vsum(cs);all[i]=[w,[...all[i][1],...cs]];add({t,b:`<p>${b} You had <b>${sg(was)}</b>.</p>`,seats:all.map(x=>[...x]),hi:i,head:'?',hd:sg(q),q:'Running count',opts:four(q,i),a:q,yes:`${cs.map(c=>c.r+' is '+sg(hl(c))).join(', ')}. ${q===was?'You stay at '+sg(q):sg(was)+' becomes '+sg(q)}.`,no:`Only count the new ${cs.length>1?'cards: '+k:'card: '+k}. The others are already in your number.`})};
-  more('Player 2',1,'K♣','Player 2 doubles and draws a King','Count the new card as it lands.');
-  more('Dealer',3,'10♠ 5♦','The dealer turns over a 10 and draws a 5','You stood on 18. Count both new cards.');
-  add({t:'That was a full round',b:'<p>The dealer made 19, so you lost this hand, but you kept the count. <b>Carry +3 into the next round.</b> It only goes back to 0 when the shoe is shuffled.</p>',seats:all.map(x=>[...x]),head:'+3'});
-  ch=5;
-  add({t:'The same count can mean different things',b:'<p>Say your count is <b>+6</b>. With 6 decks still to come, those 6 extra high cards are spread thin. With 1 deck to come, that deck is packed with them.</p><p>So before you bet, turn the running count into the <b>true count</b>: extra high cards <b>per deck left</b>.</p>',trays:[[.05,'6 decks left'],[5,'1 deck left']]});
-  add({t:'Divide by the decks left',b:'<p>The dealer puts used cards in the discard tray. The marks here show one deck each.</p><p>2 decks used from a 6-deck shoe leaves <b>4</b>. If your running count is +8:</p><p><b>+8 ÷ 4 decks left = true count +2</b></p>',trays:[[2,'2 of 6 decks used']],head:'+8 ÷ 4 = +2'});
-  add({t:'How many decks are left?',b:'<p>It\'s a 6-deck shoe. Look at the tray, then subtract from 6.</p>',trays:[[3,'Discard tray']],q:'Decks left to come',opts:[2,3,4,5],raw:1,a:3,yes:'3 decks used, so 3 are left.',no:'Count the marks up to the top of the cards. That is how many are used; take it away from 6.'});
-  add({t:'Now the true count',b:'<p>Same tray, 3 decks left. Your running count is <b>+6</b>.</p>',trays:[[3,'Discard tray']],head:'Running +6',q:'True count',opts:[1,2,3,6],a:2,yes:'+6 ÷ 3 decks left = +2.',no:'Divide the running count, 6, by the 3 decks left.'});
-  add({t:'It works below zero too',b:'<p>The tray has filled up. Your running count is <b>−4</b>.</p>',trays:[[4,'Discard tray']],head:'Running −4',q:'True count',opts:[-4,-2,-1,2],a:-2,yes:'4 decks used leaves 2. −4 ÷ 2 = −2.',no:'First find the decks left (6 minus the tray), then divide −4 by that.'});
-  add({t:'What you do with it',b:'<p>The true count tells you how much to bet on the <b>next</b> hand:</p><table class="cres"><tr><th>True count</th><th>Bet</th></tr><tr><td>+1 or less</td><td>$10, the minimum</td></tr><tr><td>+2</td><td>$25</td></tr><tr><td>+3</td><td>$50</td></tr><tr><td>+4 or more</td><td>$100</td></tr></table><p>These are the same bets the Blackjack coach suggests. You only work this out between hands. While cards are falling, just keep the running count.</p>',trays:[[3,'Glance here, then bet']]});
-  ch=6;
-  const F=P('6♥ Q♣ 2♦ 7♣ 4♠ 5♦ A♥ 3♠'),f=vsum(F);
-  add({t:'Now without help',b:'<p>Eight cards, no values shown. Start at <b>0</b>, turn them over at your own speed, and keep the count silently.</p>',head:'0'});
-  F.forEach((c,i)=>add({t:`Card ${i+1} of 8`,b:i?'<p>Update your number, then turn the next card.</p>':'<p>Say the new number to yourself before you click on.</p>',cards:[c],next:i<7?'Next card':'I have my count'}));
-  add({t:'What\'s the count?',b:'<p>No peeking back.</p>',q:'Running count',opts:[1,2,3,4],a:f,yes:'That\'s it. You just counted cards. Here is the running count after each one.',no:'Not quite. Use Back to run through the cards again if you like, or try another answer.',recap:F});
-  add({t:'You know how to count',b:'<p><b>What to keep in your head:</b></p><ul><li>One number, starting at 0 for a new shoe</li><li>2 to 6 add 1, 10 to Ace subtract 1, 7 to 9 change nothing</li><li>High and low pairs cancel</li><li>Before betting: number ÷ decks left</li></ul><p>All that\'s left is practice. Level 1 shows the value of each card while you get used to adding.</p>',cards:P('5♥ K♠ 8♣'),labels:1,end:1});
-  return L})();
-
+/* playable tutorial: five scripted hands on the blackjack table. Every wait is a move the player makes. */
+const RND=['Count one card at a time','Count a whole table','Cancel pairs','Count in your head','Bet with the count'],BASE=[0,1,-1,0,6],BANK=[1000,1010,1000,1020,1010];
+let B=null;
+const you=()=>B.seats[B.seats.length-1];
+const still=b=>{if(B!==b)throw'left'};
+async function rest(ms){const b=B;do{await new Promise(r=>setTimeout(r,ms));still(b);ms=200}while(view!=='counting'||document.hidden)}
+function say(t,o={}){B.say=t;B.bad=!!o.bad;B.hint=o.hint;B.glow=o.glow||'';cRender()}
+async function tAct(rail){const b=B;b.rail=rail;const w=new Promise(r=>b.res=r);cRender();const v=await w;still(b);b.rail={m:'wait'};return v}
+function tResolve(v){const r=B&&B.res;if(!r)return;B.res=null;r(v)}
+/* ask until right; the first answer decides the score */
+async function until(rail,check){B.asks++;for(let first=true;;first=false){const v=await tAct(rail),e=check(v);if(e===true){if(first)B.hits++;return v}buzz();say(e,{bad:true,hint:B.hint})}}
+async function dealTo(to,t,o={}){const c={...pc(t),id:'t'+(++cid2),nw:1,down:o.down};(to==='dealer'?B.dealer:to.cards).push(c);if(!o.down)B.order.push(c);snap(0);cRender();await rest(o.ms??380);return c}
+async function flip(ms=450){const c=B.dealer[1];c.down=false;c.nw=1;B.order.push(c);snap(0,true);cRender();await rest(ms);return c}
+async function land(c){
+  cRender();
+  const b=B,v=hl(c),was=b.rc,el=document.querySelector(`#cc [data-cid="${c.id}"]`),to=document.querySelector('#cc .count');
+  if(el&&to&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const r=el.getBoundingClientRect(),q=to.getBoundingClientRect(),t=document.createElement('div');t.className='tag '+(v>0?'p':v<0?'n':'z');t.textContent=v?sg(v):'0';t.style.left=r.left+r.width/2+'px';t.style.top=r.top+'px';document.body.append(t);
+    await t.animate([{transform:'translate(-50%,-50%) scale(.4)',opacity:0},{transform:'translate(-50%,-70%) scale(1.25)',opacity:1,offset:.3},{transform:`translate(calc(-50% + ${q.left+30-r.left-r.width/2}px),calc(-50% + ${q.top+22-r.top}px)) scale(.6)`,opacity:.9}],{duration:620,easing:'ease-in-out'}).finished.catch(()=>{});t.remove();still(b)}
+  b.rc+=v;c.done=true;b.math=`${sg(was)} ${v<0?'\u2212':'+'} ${Math.abs(v)} = ${sg(b.rc)}`;b.bump=true;bell()}
+const nameOf=c=>({A:'an Ace',K:'a King',Q:'a Queen',J:'a Jack',8:'an 8'}[c.r]||'a '+c.r);
+const whyV=c=>hl(c)>0?`${cap(nameOf(c))} is low (2 to 6), so it's worth +1.`:hl(c)<0?`${cap(nameOf(c))} is high (10 to Ace), so it's worth −1.`:`${cap(nameOf(c))} is in the middle (7 to 9), so it's worth 0.`;
+/* player gives each glowing card its value; tap any glowing card to choose it */
+async function count(cards,text,show){
+  B.live=cards.slice();
+  while(B.live.length){B.sel=B.live[0];say(typeof text==='function'?text(B.live.length):text,{hint:show?hl(B.sel):undefined});
+    let c;await until({m:'tag'},v=>{c=B.sel;return v===hl(c)||whyV(c)+' Try again.'});
+    B.live=B.live.filter(x=>x!==c);B.sel=null;await land(c)}
+  cRender();await rest(250)}
+async function pairs(cards,n){
+  B.live=cards.slice();
+  while(n){let a=null;B.sel=null;
+    for(;;){const c=await tAct({m:'pair'});
+      if(!a){a=B.sel=c;say(`You picked ${nameOf(c)}, which is ${hl(c)>0?'low. Now tap a high card':'high. Now tap a low card'} to cancel it.`);continue}
+      if(a===c){a=B.sel=null;say('Tap one high card and one low card.');continue}
+      B.asks++;if(hl(a)+hl(c)===0){B.hits++;a.done=c.done=a.x=c.x=true;B.live=B.live.filter(x=>x!==a&&x!==c);B.sel=null;B.math='+1 \u2212 1 = 0';bell();n--;say(n?'They cancel, so the count doesn\'t move. Find one more pair.':'That\'s four cards counted without doing any adding.');break}
+      buzz();say(`Those are both ${hl(a)>0?'low':'high'}. You need one of each.`,{bad:true})}}
+  B.sel=null;await rest(900)}
+const move=(m,text,no)=>{say(text,{hint:m});return until({m:'play'},v=>v===m||no)};
+function settle(){const d=total(B.dealer).t;let net=0;for(const s of B.seats){const p=total(s.cards).t,bj=s.cards.length===2&&p===21;s.res=p>21?'Bust':bj?'Blackjack':d>21||p>d?'Win':p===d?'Push':'Lose';if(s.bet){net=s.res==='Blackjack'?s.bet*1.5:s.res==='Win'?s.bet:s.res==='Push'?0:-s.bet}}B.bank+=net;return net}
+const next=l=>tAct({m:'deal',l});
+function table(names,bet=10){B.dealer=[];B.order=[];B.seats=names.map(n=>({n,cards:[],bet:n==='You'?bet:0}));B.base=B.rc;B.math='';B.live=[];B.sel=null}
+/* the player reports the count they kept; a miss replays the hand with the count showing */
+async function tReport(){
+  const right=B.rc;
+  for(let tries=0;;tries++){B.badge='set';B.val=0;say(tries?'Now set the count you just saw, and lock it in.':'The hand is over. What\'s your count? Set it with −1 and +1, then lock it in.');
+    const v=await tAct({m:'set'});if(!tries){B.asks++;if(v===right)B.hits++}
+    if(v===right){B.badge='show';B.vals=true;B.bump=true;bell();return}
+    buzz();B.badge='show';B.vals=false;for(const c of B.order)c.done=false;B.rc=B.base;say(`You said ${sg(v)}. Let's watch it again, card by card, from ${sg(B.base)}.`,{bad:true});await rest(1700);
+    B.vals=true;for(const c of B.order){B.sel=c;const w=B.rc;B.rc+=hl(c);c.done=true;B.math=`${sg(w)} ${hl(c)<0?'\u2212':'+'} ${Math.abs(hl(c))} = ${sg(B.rc)}`;B.bump=true;snap(0);cRender();await rest(850)}
+    B.sel=null;B.vals=false;B.math='';for(const c of B.order)c.done=false}}
+const PLAY=[
+async()=>{
+  table(['You']);say('This is your table. The box in the corner is the <b>running count</b>, and a new shoe starts at 0. Deal the first hand.',{glow:'count'});await next('Deal');
+  let c=await dealTo(you(),'5♥');await count([c],'You got a 5. Low cards help the dealer, so you\'re glad it\'s gone. Press <b>+1</b>.',true);
+  c=await dealTo('dealer','6♣');await count([c],'You count the dealer\'s cards too. A 6 is another low card: <b>+1</b>.',true);
+  c=await dealTo(you(),'K♠');await count([c],'A King. High cards help <b>you</b>, so losing one counts against you: <b>−1</b>.',true);
+  await dealTo('dealer','9♦',{down:true});
+  await move('S','You can\'t see the dealer\'s other card, so it isn\'t counted yet. You have 15 against a 6: press <b>Stand</b> and let the dealer risk busting.','Not here. The dealer is weak with a 6, so don\'t risk busting your 15. Press Stand.');
+  c=await flip();await count([c],'Now you can see it: a 9. Middle cards, 7 to 9, barely matter. Press <b>0</b>.',true);
+  c=await dealTo('dealer','8♣');await count([c],'The dealer has 15 and draws an 8. This one\'s yours: what is it worth?');
+  settle();say('The dealer busts and you win $10! The count is <b>+1</b>, and you carry it into the next hand.');await next('Next hand')},
+async()=>{
+  table(['Sam','You']);say('Sam sits down. You count <b>every card you can see</b>, Sam\'s too, carrying on from +1.',{glow:'count'});await next('Deal');
+  const s=B.seats[0],a=[];a.push(await dealTo(s,'J♦'),await dealTo(you(),'4♥'),await dealTo('dealer','K♥'),await dealTo(s,'9♠'),await dealTo(you(),'8♣'));await dealTo('dealer','Q♣',{down:true});
+  await count(a,n=>n===5?'Your turn to do the whole table. Tap any glowing card, then press its value.':n===1?'Last one.':`${n} cards to go. Take them in any order.`);
+  await move('H','You have 12 against a King, which isn\'t enough. Press <b>Hit</b>.','The dealer is strong here, and 12 will rarely win. Press Hit.');
+  let c=await dealTo(you(),'7♦');await count([c],'A new card, so count it straight away.');
+  await move('S','You have 19. Press <b>Stand</b>.','19 is a strong hand, and another card would probably bust it. Press Stand.');
+  c=await flip();await count([c],'The dealer turns over the hidden card. Count it.');
+  settle();say('The dealer\'s 20 beats your 19. You\'re at <b>−1</b>: more high cards than low ones have gone. Counts below zero are normal.');await next('Next hand')},
+async()=>{
+  table(['Sam','Rosa','You']);say('Real dealers are fast, so here\'s the trick counters use: <b>one high card and one low card cancel out</b>.',{glow:'count'});await next('Deal');
+  const[s,r]=B.seats,a=[];for(const[w,t]of[[s,'K♦'],[r,'2♥'],[you(),'6♠'],['dealer','6♥'],[s,'5♠'],[r,'Q♠'],[you(),'5♦']])a.push(await dealTo(w,t,{ms:260}));await dealTo('dealer','10♦',{down:true});
+  say('Tap a high card and a low card that cancel.');await pairs(a,2);
+  await count(a.filter(c=>!c.done),n=>n===3?'No high cards are left to pair up. Count the three that remain.':`${n} left.`);
+  await move('D','11 against a 6 is a great spot. Press <b>Double</b>: twice the bet for one more card.','You could, but 11 against a 6 is the best time to double your bet. Press Double.');
+  you().bet=20;let c=await dealTo(you(),'10♣');await count([c],'21! Now count that 10.');
+  c=await flip();await count([c],'The dealer had a 10 underneath.');
+  c=await dealTo('dealer','9♣');await count([c],'And draws a 9.');
+  settle();say('Dealer busts, and your double wins $20. The count is back to <b>0</b>.');await next('Next hand')},
+async()=>{
+  table(['Sam','You']);say('At a casino there\'s no box to look at. I\'ll hide it, so <b>keep the count in your head</b>. You\'re starting from <b>0</b>.',{glow:'count'});await next('Hide it and deal');
+  B.badge='hide';const s=B.seats[0];say('Count silently as the cards land.');
+  for(const[w,t]of[[s,'3♦'],[you(),'8♦'],['dealer','4♠'],[s,'J♣'],[you(),'4♣']]){const c=await dealTo(w,t,{ms:1250});B.rc+=hl(c)}
+  await dealTo('dealer','5♥',{down:true});
+  await move('S','Hold on to your number. You have 12 against a 4: press <b>Stand</b>.','The dealer is weak with a 4, so don\'t risk busting. Press Stand.');
+  say('Keep counting as the dealer plays.');let c=await flip(1500);B.rc+=hl(c);c=await dealTo('dealer','9♠',{ms:1500});B.rc+=hl(c);
+  settle();await tReport();say('That\'s right, <b>+3</b>, and you did it in your head. The dealer\'s 18 took this hand, but the count is what matters.');await next('Next hand')},
+async()=>{
+  table(['Sam','You'],0);B.vals=false;B.tray=.7;say('Let\'s jump ahead a few hands…');for(let i=0;i<10;i++){await rest(130);B.tray=Math.min(3,B.tray+.24);cRender()}B.tray=3;
+  say('Half the shoe is in the discard tray and your count is <b>+6</b>. But how good is +6? That depends on how much is left. The tray has a mark for each of the 6 decks: <b>how many decks are still to come?</b>',{glow:'tray'});
+  await until({m:'opts',o:[2,3,4,5],f:n=>n+' decks'},v=>v===3||'The cards in the tray reach the third mark, so 3 decks are used. Take that away from 6.');bell();
+  say('Yes, 3 left. Share your +6 across those 3 decks: <b>6 ÷ 3</b>. That\'s the <b>true count</b>.',{glow:'count'});
+  await until({m:'opts',o:[1,2,3,6],f:sg},v=>v===2||'Divide the running count, 6, by the 3 decks left.');bell();B.truec='+2';
+  say('True count <b>+2</b>, so the odds have tipped your way. Bet $10 at +1 or less, $25 at +2, $50 at +3 and $100 at +4. <b>Place your bet.</b>');
+  await until({m:'opts',o:[10,25,50,100],f:n=>'$'+n},v=>v===25||'Find +2 in the list: that\'s a $25 bet.');bell();you().bet=25;
+  say('$25 is down. Now everything at once: I\'ll hide the count, and you <b>carry on from +6</b>.');await next('Hide it and deal');
+  B.badge='hide';B.truec='';const s=B.seats[0];say('Count silently. You start at +6.');
+  for(const[w,t]of[[s,'5♦'],[you(),'A♠'],['dealer','8♣'],[s,'9♥'],[you(),'K♠']]){const c=await dealTo(w,t,{ms:1150});B.rc+=hl(c)}
+  await dealTo('dealer','7♦',{down:true});say('<b>Blackjack!</b> High cards were due, and you had a bigger bet down. Keep counting: Sam takes a card.');bell();await rest(1900);
+  let c=await dealTo(s,'6♥',{ms:1500});B.rc+=hl(c);say('Now the dealer.');c=await flip(1500);B.rc+=hl(c);c=await dealTo('dealer','K♥',{ms:1500});B.rc+=hl(c);
+  settle();await tReport()}];
+async function tutRun(from){
+  clearTimeout(ctm);D=null;cs='tut';const b=B={r:from,rc:BASE[from],bank:BANK[from],badge:'show',dealer:[],seats:[],order:[],live:[],asks:0,hits:0,rail:{m:'wait'},say:''};
+  try{for(let r=from;r<PLAY.length;r++){b.r=r;b.badge='show';b.vals=false;C.round=r;cSave();await PLAY[r]()}
+    C.round=0;C.tdone=true;cSave();b.over=true;b.live=[];bell();
+    say(`<b>+5 is right, and your blackjack paid $37.50.</b> You counted a table, sized a bet and kept it all in your head. You got ${b.hits} of ${b.asks} moves right first time.`);
+    if(await tAct({m:'end'})==='again'){if(B===b)tutRun(0)}else dStart(0)
+  }catch(e){if(e!=='left')throw e}}
+function tCard(c){
+  if(c.down)return'<div class="card back" role="img" aria-label="Face-down card"></div>';
+  const v=hl(c),live=B.live.includes(c)&&!!B.res&&['tag','pair'].includes(B.rail.m),el=live?'button':'div',cl=`card${isRed(c)?' red':''}${c.nw?' new':''}${B.live.includes(c)?' live':''}${B.sel===c?' sel':''}${c.done&&B.live.length?' cnt':''}`;c.nw=0;
+  return`<${el} class="${cl}" data-cid="${c.id}" ${live?`data-k="tcard" data-v="${c.id}" aria-pressed="${B.sel===c}"`:'role="img"'} aria-label="${c.r}${c.s}"><span class="ix">${c.r}<i>${c.s}\uFE0E</i></span><span class="pip">${c.s}\uFE0E</span>${c.done&&(B.badge==='show')?`<span class="vt ${c.x||!v?'z':v>0?'p':'n'}">${c.x?'✕':sg(v)}</span>`:''}</${el}>`}
+function railHTML(){
+  const r=B.rail,h=x=>B.hint===x?' sug':'',btn=(v,l,k='',x='')=>`<button data-k="tact" data-v="${v}" ${x}>${l}${k?`<kbd>${k}</kbd>`:''}</button>`;
+  if(r.m==='deal')return btn('ok',r.l,'Enter','class="go" data-main');
+  if(r.m==='tag')return[[-1,'−1','high card'],[0,'0','7, 8, 9'],[1,'+1','low card']].map(([v,l,k])=>btn(v,l,B.r<2?k:'',`class="val${h(v)}"`)).join('');
+  if(r.m==='play')return['H','S','D','P','R'].map(a=>btn(a,NAME[a],a,a==='P'||a==='R'?'disabled':`class="${h(a)}"`)).join('');
+  if(r.m==='opts')return r.o.map(o=>btn(o,r.f(o),'','class="val"')).join('');
+  if(r.m==='set')return`<button class="val" data-k="tset" data-v="-1">−1</button><button class="val" data-k="tset" data-v="1">+1</button>${btn('lock','Lock in '+sg(B.val),'Enter','class="go"')}`;
+  if(r.m==='end')return btn('l1','Play level 1','','class="go" data-main')+btn('again','Play it again');
+  return`<button disabled>${r.m==='pair'?'Tap two cards on the table':'Dealing…'}</button>`}
 function tutHTML(){
-  const s=TUT[T.i],inCh=TUT.filter(x=>x.ch===s.ch),done=!s.q||T.done;
-  const mid=s.seats?s.seats.map(([w,cs],i)=>`<div class="seat${s.hi===i?' hi':''}">${w}${cs.length?grp(cs,false):'<span>waiting</span>'}</div>`).join(''):(s.trays||[]).map(([k,t])=>trayBox(k,t)).join('')+(s.cards?grp(s.cards,s.labels||(s.q&&T.done),!T.done):'')+(!s.cards&&!s.trays&&!s.head?'<div class="cgrp one"><div class="cx"><div class="card back"></div></div></div>':'');
-  return`<div class="play2"><div class="mat"><div class="mbar"><span>Tutorial, part ${s.ch+1} of ${CH.length}: ${CH[s.ch]}</span><button data-k="lobby">Leave tutorial</button></div><div class="mid">${mid}</div>${s.head?`<div class="head"><span>In your head</span><b>${s.hd&&T.done?s.hd:s.head}</b></div>`:''}</div>
-<div class="pane say"><div class="pbar" role="progressbar" aria-label="Tutorial progress" aria-valuemin="0" aria-valuemax="${TUT.length}" aria-valuenow="${T.i+1}"><i style="width:${(T.i+1)/TUT.length*100}%"></i></div><span class="mute">Step ${inCh.indexOf(s)+1} of ${inCh.length} in this part</span><h2>${s.t}</h2>${s.b}${s.q?`<label>${s.q}</label><div class="opts">${s.opts.map(o=>`<button data-k="opt" data-v="${o}" ${T.done||T.bad.includes(o)?'disabled':''} class="${T.done&&o===s.a?'good':T.bad.includes(o)?'bad':''}">${s.raw?o:sg(o)}</button>`).join('')}</div>`:''}<div aria-live="polite">${T.done?`<div class="tell ok"><b>Correct.</b> ${s.yes}</div>`:T.bad.length?`<div class="tell no"><b>Not that one.</b> ${s.no}</div>`:''}</div>${s.recap&&T.done?recapRow(s.recap,0):''}
-<div class="nav"><button class="btn" data-k="tback" ${T.i?'':'disabled'}>Back</button>${s.end?'<button class="cbig" data-k="lv" data-v="0" data-main>Start level 1</button>':`<button class="cbig" data-k="tnext" data-main ${done?'':'disabled'}>${s.next||'Next'}</button>`}</div></div></div>`}
-function tGo(i){T={i:Math.max(0,Math.min(TUT.length-1,i)),bad:[],done:false};C.tut=T.i;if(TUT[T.i].end){C.tutDone=true;C.tut=0}cSave();if(TUT[T.i].cards)snap(0);cRender();if(innerWidth<=760)$('cc').scrollIntoView({block:'start'})}
-function tAns(v){const s=TUT[T.i];if(T.done||T.bad.includes(v))return;if(v===s.a){T.done=true;bell()}else{T.bad.push(v);buzz()}cRender()}
+  const b=B,n=b.badge==='hide'?'?':b.badge==='set'?sg(b.val):sg(b.rc),pos=b.badge==='hide'?0:b.badge==='set'?b.val:b.rc,bump=b.bump;b.bump=false;
+  const dt=b.dealer.length?(b.dealer.some(c=>c.down)||b.dealer.length<2?`Dealer shows <b>${uname(val(b.dealer[0].r))}</b>`:`Dealer <b>${total(b.dealer).t}${total(b.dealer).t>21?', bust':''}</b>`):'Dealer';
+  return`<div class="wrap tw"><section aria-label="Tutorial table"><div class="felt">
+<div class="count${b.glow==='count'?' gl':''}"><b class="${pos>0?'pos':pos<0?'neg':''}${bump?' bump':''}">${n}</b><span>${b.badge==='set'?'Your count':'Running count'}</span>${b.truec?`<span>True ${b.truec}</span>`:''}${b.math&&b.badge==='show'?`<em class="math">${b.math}</em>`:''}</div>
+${b.tray?`<div class="ttray${b.glow==='tray'?' gl':''}">${trayBox(b.tray)}</div>`:''}
+<div class="zone dz"><div class="lbl">${dt}</div><div class="cards">${b.dealer.map(tCard).join('')}</div></div>
+<svg class="print" viewBox="0 0 560 50" aria-hidden="true"><defs><path id="tarc" d="M20 10 Q280 62 540 10"/></defs><text font-size="22" text-anchor="middle"><textPath href="#tarc" startOffset="50%">BLACKJACK PAYS 3 TO 2</textPath></text></svg>
+<div class="bub${b.bad?' bad':''}"><p>${b.say}</p></div>
+<div class="hands">${b.seats.map(s=>{const T=total(s.cards);return`<div class="hand${s.n==='You'&&b.rail.m==='play'?' on':''}"><div class="lbl">${s.n==='You'?'<b>You</b>':s.n}</div><div class="cards">${s.cards.map(tCard).join('')}</div><div class="meta">${s.cards.length?`<span class="tot">${T.soft&&T.t<21?'Soft ':''}${T.t}</span>`:''}${s.bet?`<span class="chip">$${s.bet}</span>`:''}${s.res?`<span class="res ${['Win','Blackjack'].includes(s.res)?'w':s.res==='Push'?'':'l'}">${s.res}</span>`:''}</div></div>`}).join('')}</div></div>
+<div class="rail${b.rail.m==='opts'?' four':''}">${railHTML()}</div><div class="bar"><span class="bank">Bank ${$$(b.bank)}</span><button class="btn" data-k="lobby">Leave tutorial</button></div></section>
+<aside class="side"><div class="pane"><h2>Hand ${b.r+1} of 5</h2><ol class="goals">${RND.map((g,i)=>`<li class="${i<b.r||b.over?'did':i===b.r?'now':''}">${g}${i<b.r||b.over?' ✓':''}</li>`).join('')}</ol></div><div class="pane key"><div><b>+1</b>2 to 6</div><div><b>0</b>7 to 9</div><div><b>−1</b>10 to Ace</div></div></aside></div>`}
 
 /* drills */
 function dStart(l){
-  clearTimeout(ctm);const lv=LV[l],shoe=newShoe(),pre=lv.tc?ri(52,150):0,burn=shoe.splice(0,pre),rc=vsum(burn);
+  clearTimeout(ctm);B=null;const lv=LV[l],shoe=newShoe(),pre=lv.tc?ri(52,150):0,burn=shoe.splice(0,pre),rc=vsum(burn);
   D={l,shoe,pre,i:0,rc,from:rc,start:rc,seg:[],shown:[],checks:[],phase:'ready',paused:false,pace:lv.ms?C.pace:1};dPlan();cs='drill';cRender()}
 function dPlan(){const lv=LV[D.l],g=ri(...lv.gap);D.next=lv.cards-D.i-g<lv.gap[0]?lv.cards:D.i+g}
 const dLeft=()=>(312-D.pre-D.i)/52;
@@ -813,24 +915,26 @@ function drillHTML(){
   return`<div class="play2"><div class="mat"><div class="mbar"><span>Level ${D.l+1}: ${lv.n}</span><span>Card ${D.i} of ${lv.cards}</span><button data-k="lobby">Leave</button></div><div class="mid">${mid}</div></div><div class="pane say">${say}</div></div>`}
 
 function lobbyHTML(){
-  const mid=C.tut>0;
-  return`<div class="tutcard"><div><h2>Guided tutorial</h2><p>${C.tutDone?'You\'ve finished it, and you can run through it again any time.':'New to counting? Start here.'} It walks you through a scripted scenario one click at a time: what each card is worth, the number to hold in your head, a full round at the table, and the true count.</p></div><div class="opts"><button class="cbig" data-k="tut" data-v="${C.tut}" style="font:700 17px Figtree,sans-serif">${mid?'Continue tutorial':C.tutDone?'Replay tutorial':'Start tutorial'}</button>${mid?'<button class="btn" data-k="tut" data-v="0" style="font:600 15px Figtree,sans-serif">Start over</button>':''}</div></div>
+  const mid=C.round>0;
+  return`<div class="tutcard"><div><h2>Guided tutorial</h2><p>${C.tdone?'You\'ve finished it, and you can run through it again any time.':'New to counting? Start here.'} Play five guided hands at the blackjack table. You count each card as it lands, play your hand, then keep the count in your head and bet with it.</p></div><div class="tbtns"><button class="cbig" data-k="tut" data-v="${C.round}">${mid?'Continue at hand '+(C.round+1):C.tdone?'Replay tutorial':'Start tutorial'}</button>${mid?'<button class="btn" data-k="tut" data-v="0">Start over</button>':''}</div></div>
 <div class="chead"><h2>Levels</h2><div class="seg" role="group" aria-label="Dealing pace"><span>Pace</span>${PACE.map(([n,v])=>`<button data-k="pace" data-v="${v}" aria-pressed="${C.pace===v}">${n}</button>`).join('')}</div><button class="btn" data-k="snd" aria-pressed="${!!S.sound}">${S.sound?'Sound on':'Sound off'}</button></div>
 <div class="lvs">${LV.map((l,i)=>{const r=C.rec[i];return`<div class="lv"><h3>${i+1}. ${l.n}</h3><p>${l.d}</p><p class="mute">${l.cards} cards, ${l.ms?`${l.g[1]>1?'a group':'one'} every ${+(l.ms*C.pace/1000).toFixed(1)}\u00a0s`:'at your own speed'}</p><span class="rec${r?.pass?' pass':''}">${r?`${r.pass?'Passed, best':'Best'} ${r.best}%`:'Not played yet'}</span><button class="btn" data-k="lv" data-v="${i}" aria-label="Play level ${i+1}, ${l.n}">Play</button></div>`}).join('')}</div>
 <div class="chead"><h2>Hi-Lo values</h2>${C.n?`<span class="mute">All levels so far: ${C.ok} of ${C.n} answers right (${Math.round(C.ok/C.n*100)}%)</span>`:''}</div>
 <div class="hilo"><div><b>+1</b>2, 3, 4, 5, 6</div><div><b>0</b>7, 8, 9</div><div><b>−1</b>10, J, Q, K, A</div></div>
-${C.n||C.tutDone?'<p style="margin-top:28px"><button class="btn" data-k="wipe">Reset counting progress</button></p>':''}`}
+${C.n||C.tdone?'<p style="margin-top:28px"><button class="btn" data-k="wipe">Reset counting progress</button></p>':''}`}
 function cRender(){
+  const ae=document.activeElement,fk=$('cc').contains(ae)&&ae.dataset.k?`[data-k="${ae.dataset.k}"][data-v="${ae.dataset.v}"]:not(:disabled)`:'';
   $('clead').hidden=cs!=='lobby';$('cc').innerHTML=cs==='tut'?tutHTML():cs==='drill'?drillHTML():lobbyHTML();
-  const m=cs==='drill'&&D.phase==='ask'?(matchMedia('(pointer:fine)').matches?$('c-rc'):null):$('cc').querySelector('[data-main]:not(:disabled)');m?.focus({preventScroll:true})}
-function cLobby(){clearTimeout(ctm);cs='lobby';D=T=null;cRender();scrollTo(0,0)}
+  const m=cs==='drill'&&D.phase==='ask'?(matchMedia('(pointer:fine)').matches?$('c-rc'):null):$('cc').querySelector('[data-main]:not(:disabled)')||(cs==='tut'&&fk?$('cc').querySelector(fk):null);m?.focus({preventScroll:true});
+  if(cs==='tut'){const l=$('tlive'),t=B.say.replace(/<[^>]*>/g,'');if(l.textContent!==t)l.textContent=t}}
+function cLobby(){clearTimeout(ctm);cs='lobby';D=B=null;cRender();scrollTo(0,0)}
 $('cc').addEventListener('click',e=>{
   const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,v=+b.dataset.v;
   if(k==='lobby')cLobby();
-  else if(k==='tut'){cs='tut';tGo(v);scrollTo(0,0)}
-  else if(k==='tnext')tGo(T.i+1);
-  else if(k==='tback')tGo(T.i-1);
-  else if(k==='opt')tAns(v);
+  else if(k==='tut'){tutRun(v);scrollTo(0,0)}
+  else if(k==='tact')tResolve(B.rail.m==='set'?B.val:isNaN(v)?b.dataset.v:v);
+  else if(k==='tset'){B.val=Math.max(-20,Math.min(20,B.val+v));cRender()}
+  else if(k==='tcard'){const c=B.live.find(x=>x.id===b.dataset.v);if(B.rail.m==='pair')tResolve(c);else{B.sel=c;B.hint=undefined;cRender()}}
   else if(k==='lv'){dStart(v);scrollTo(0,0)}
   else if(k==='go'||k==='step')dStep();
   else if(k==='pause')dPause(!D.paused);
@@ -839,13 +943,17 @@ $('cc').addEventListener('click',e=>{
   else if(k==='snd'){S.sound=!S.sound;if(S.sound)unlock();save();cRender();$('cc').querySelector('[data-k=snd]').focus({preventScroll:true})}
   else if(k==='bump'){const i=$(b.dataset.t);i.value=sg((num(i.value)??0)+v)}
   else if(k==='sign'){const i=$(b.dataset.t),n=num(i.value);i.value=n?sg(-n):'\u2212';}
-  else if(k==='wipe'){if(b.dataset.arm){C={rec:{},pace:C.pace,tut:0,tutDone:false,ok:0,n:0};cSave();cRender()}else{b.dataset.arm=1;b.textContent='Tap again to reset';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='Reset counting progress'}},3500)}}
+  else if(k==='wipe'){if(b.dataset.arm){C={rec:{},pace:C.pace,round:0,tdone:false,ok:0,n:0};cSave();cRender()}else{b.dataset.arm=1;b.textContent='Tap again to reset';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='Reset counting progress'}},3500)}}
 });
 $('cc').addEventListener('submit',e=>{e.preventDefault();dCheck()});
 document.addEventListener('keydown',e=>{
-  if(view!=='counting'||e.repeat||e.metaKey||e.ctrlKey||e.altKey||/INPUT|BUTTON|A/.test(e.target.tagName))return;
-  if(cs==='tut'&&e.key==='ArrowLeft'&&T.i)tGo(T.i-1);
-  else if(e.key===' '||e.key==='Enter'||e.key==='ArrowRight'){const m=$('cc').querySelector('[data-main]:not(:disabled)');if(m&&cs!=='lobby'){e.preventDefault();m.click()}}
+  if(view!=='counting'||e.repeat||e.metaKey||e.ctrlKey||e.altKey||/INPUT/.test(e.target.tagName))return;
+  if(cs==='tut'&&B.res){const m=B.rail.m,k=e.key.toLowerCase(),
+      v=m==='tag'?{'-':-1,arrowleft:-1,'0':0,arrowdown:0,'+':1,'=':1,arrowright:1}[k]:m==='play'?{h:'H',s:'S',d:'D'}[k]:undefined;
+    if(v!==undefined){e.preventDefault();tResolve(v);return}
+    if(m==='set'){const st={'-':-1,arrowleft:-1,arrowdown:-1,'+':1,'=':1,arrowright:1,arrowup:1}[k];if(st){e.preventDefault();B.val=Math.max(-20,Math.min(20,B.val+st));cRender();return}if(k==='enter'&&e.target.tagName!=='BUTTON'){e.preventDefault();tResolve(B.val);return}}}
+  if(/BUTTON|^A$/.test(e.target.tagName))return;
+  if(e.key===' '||e.key==='Enter'||e.key==='ArrowRight'){const m=$('cc').querySelector('[data-main]:not(:disabled)');if(m&&cs!=='lobby'){e.preventDefault();m.click()}}
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden)dPause(true)});
 
@@ -859,7 +967,7 @@ function route(){
   if(view!=='coach')for(const t of document.querySelectorAll('body>.tag'))for(const an of t.getAnimations())an.finish();
   if(view==='coach'&&S)render();
   if(view==='counting'){if(cs!=='drill')cRender()}else dPause(true);
-  if(view==='menu')$('menu-count').textContent=C.n?`Your accuracy: ${Math.round(C.ok/C.n*100)}% over ${C.n} answers`:C.tut?'Tutorial in progress':'Start with the tutorial';
+  if(view==='menu')$('menu-count').textContent=C.n?`Your accuracy: ${Math.round(C.ok/C.n*100)}% over ${C.n} answers`:C.round?'Tutorial in progress':'Start with the tutorial';
   scrollTo(0,0);
 }
 addEventListener('hashchange',route);

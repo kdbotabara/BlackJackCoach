@@ -10,7 +10,7 @@ Each stage has its own address (`#counting`, `#coach`, `#casino`), and Esc retur
 
 ## Counting coach
 
-- **Guided tutorial**: a scripted, click-through lesson covering card values, the running count, cancelling pairs, a full round at the table, the true count and a first solo count
+- **Playable tutorial**: five guided hands on the blackjack table. You tap cards and give each its value, cancel pairs, play Hit, Stand and Double, keep the count in your head, then work out the true count and place the bet
 - **Five levels**: Learner (self-paced, values shown), Steady, Quick, True count (discard tray, part-used shoe) and Casino pace (groups of cards)
 - **Surprise checks** with a card-by-card recap showing where the count drifted
 - **Pace setting**, best scores and pass marks, saved in the browser
