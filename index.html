@@ -192,31 +192,93 @@ a.mode:focus-visible{outline:4px solid #6fb3ff;outline-offset:4px}
 @media(max-width:960px){.modes{grid-template-columns:minmax(0,1fr)}.soongrid{grid-template-columns:minmax(0,1fr)}.mode{grid-template-columns:minmax(0,1fr)}}
 @media(min-width:600px) and (max-width:960px){.mode{grid-template-columns:minmax(0,220px) minmax(0,1fr);grid-template-rows:auto;column-gap:18px}.mode svg{grid-row:1/span 5;align-self:start}}
 @media(prefers-reduced-motion:reduce){a.mode{transition:none}a.mode:hover{transform:none}}
+/* ---------- counting coach ---------- */
+.cwrap{max-width:1300px;margin:0 auto 48px;padding:0 max(4vw,16px)}
+.cbig{min-height:52px;padding:0 24px;border-radius:14px;border:2px solid var(--red);background:var(--red);color:#fff;font:700 17px Figtree,sans-serif;cursor:pointer}
+.cbig:hover:not(:disabled){filter:brightness(1.1)}
+.cbig:disabled{opacity:.4;cursor:not-allowed}
+.tutcard{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 24px;align-items:center;background:radial-gradient(ellipse at 30% 20%,#16754c,var(--felt) 55%,var(--felt2));color:#f4f1e8;border-radius:22px;padding:24px}
+.tutcard p{margin:0;max-width:62ch}
+.tutcard h2{margin:0 0 4px}
+.chead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 20px;margin:28px 0 12px}
+.chead h2{margin:0 auto 0 0}
+.lvs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.lv{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.lv h3{margin:0;font-size:20px;line-height:1.2}
+.lv p{margin:0;font-size:15px}
+.lv .btn{margin-top:auto;background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lv .rec{font-size:14px;color:var(--mute)}
+.lv .rec.pass{color:var(--good);font-weight:700}
+.hilo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.hilo div{border-top:3px solid var(--line);padding-top:8px}
+.hilo b{display:block;font:800 34px/1 "Big Shoulders Display",Impact,sans-serif}
+.play2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:stretch}
+.mat{background:radial-gradient(ellipse at 50% 35%,#16754c,var(--felt) 55%,var(--felt2));border-radius:26px;color:#f4f1e8;padding:18px;min-height:400px;display:flex;flex-direction:column;gap:12px}
+.mbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 14px;font-weight:700;font-size:15px}
+.mbar button{min-height:44px;padding:0 14px;border-radius:10px;border:2px solid rgba(255,255,255,.3);background:rgba(0,0,0,.25);color:#fff;font:700 15px Figtree,sans-serif;cursor:pointer}
+.mid{flex:1;display:flex;align-items:center;justify-content:center;gap:20px 26px;flex-wrap:wrap}
+.cgrp{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.cx{display:grid;justify-items:center;gap:8px}
+.cx .card{margin:0;width:clamp(58px,9vw,84px)}
+.one .cx .card{width:clamp(110px,16vw,150px)}
+.one .cx .card .ix{font-size:26px}.one .cx .card .pip{font-size:64px}
+.few .cx .card{width:clamp(66px,11vw,112px)}
+.many .cx .card{width:clamp(48px,7vw,62px)}
+.vt{font:800 24px/1 "Big Shoulders Display",Impact,sans-serif;border:2px solid;border-radius:8px;background:#062417;padding:3px 10px 5px}
+.vt.p{color:#5be39a}.vt.n{color:#ff9aa6}.vt.z{color:#fff}
+.seat{border:2px solid transparent;border-radius:16px;padding:8px 10px;display:grid;justify-items:center;gap:6px;font-size:14px;font-weight:700}
+.seat.hi{border-color:#fff;background:rgba(0,0,0,.2)}
+.seat .cx .card{width:clamp(44px,6.4vw,58px)}
+.seat .card .pip,.many .card .pip{place-items:end center;padding-bottom:5px;font-size:24px;line-height:1}
+.head{align-self:center;text-align:center;background:#fdfcf8;color:#13201a;border-radius:18px;padding:8px 22px 10px;min-width:150px}
+.head span{display:block;font-size:14px;color:#53625a;font-weight:600}
+.head b{font:800 32px/1.1 "Big Shoulders Display",Impact,sans-serif}
+.tray{display:grid;justify-items:center;gap:6px;font-size:14px;font-weight:700}
+.tray .bx{position:relative;width:74px;height:180px;border:3px solid rgba(255,255,255,.55);border-top:0;border-radius:0 0 8px 8px;background:rgba(0,0,0,.25)}
+.tray .fl{position:absolute;left:4px;right:4px;bottom:0;background:repeating-linear-gradient(0deg,#fdfcf8 0 2px,#b9b5a8 2px 3px)}
+.tray .bx i{position:absolute;right:-3px;width:14px;border-top:2px solid rgba(255,255,255,.75)}
+.say{display:flex;flex-direction:column;gap:12px}
+.say h2{margin:0}
+.pane.say p{margin:0}
+.say .nav{margin-top:auto;display:flex;gap:10px;justify-content:space-between;padding-top:8px}
+.opts{display:flex;flex-wrap:wrap;gap:10px}
+.opts button{flex:1 1 60px;min-height:56px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:800 26px "Big Shoulders Display",Impact,sans-serif;cursor:pointer}
+.opts button:hover:not(:disabled){border-color:var(--ink)}
+.opts button.bad{border-color:var(--bad);color:var(--bad);opacity:.6}
+.opts button.good{border-color:var(--good);background:var(--good);color:var(--bg);opacity:1}
+.tell{border-radius:12px;padding:10px 14px;border:2px solid var(--line);background:var(--bg)}
+.tell.ok{border-color:var(--good)}.tell.no{border-color:var(--bad)}
+.pbar{height:8px;border-radius:9px;background:var(--line);overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--good)}
+.nin{display:flex;gap:8px;margin-top:6px}
+.nin input{width:96px;flex:1 1 96px;min-height:52px;text-align:center;font:800 28px "Big Shoulders Display",Impact,sans-serif;border-radius:12px;border:2px solid var(--mute);background:var(--bg);color:var(--ink)}
+.nin button{min-width:52px;min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 19px Figtree,sans-serif;cursor:pointer}
+.say label{font-weight:700}
+.recap{display:flex;flex-wrap:wrap;gap:6px}
+.recap span{display:grid;justify-items:center;min-width:42px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:4px 5px;font-size:15px;line-height:1.25;font-weight:700;font-variant-emoji:text}
+.recap span.r{color:var(--bad)}
+.recap em{font-style:normal;font-size:14px;font-weight:600;color:var(--ink)}
+.cres{font-size:15px;margin:0}
+.cres td,.cres th{white-space:normal;padding:7px 4px}
+@media(max-width:1100px){.lvs{grid-template-columns:repeat(6,minmax(0,1fr))}.lv{grid-column:span 2}.lv:nth-child(n+4){grid-column:span 3}}
+@media(max-width:760px){.play2{grid-template-columns:minmax(0,1fr);gap:12px}.mat{min-height:290px;padding:12px}.tray .bx{height:130px;width:60px}.tutcard{grid-template-columns:minmax(0,1fr)}.one .cx .card{width:104px}.mid{gap:12px}}
+@media(max-width:600px){.lv,.lv:nth-child(n+4){grid-column:1/-1}.seat{padding:4px 5px}.seat .cx{gap:4px}.seat .cgrp{gap:4px}.hilo b{font-size:28px}.hilo{font-size:15px}}
 </style></head><body>
 <div class="view home" id="v-menu">
 <div class="home-in">
 <h1>Blackjack trainer</h1>
 <p class="lead">Three stages that build on each other: count the cards, play every hand correctly, then put both to work at a busy casino table without drawing the pit boss's attention.</p>
 <div class="modes">
-<a class="mode soon" href="#counting"><svg viewBox="0 0 240 140" aria-hidden="true"><defs><pattern id="cb1" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#b31d33"/><rect width="4" height="8" fill="#8f1427"/></pattern><radialGradient id="fg1" cx="50%" cy="30%" r="80%"><stop offset="0" stop-color="#16754c"/><stop offset="1" stop-color="#08402a"/></radialGradient></defs><rect width="240" height="140" fill="url(#fg1)"/><g transform="translate(48 82) rotate(-8)"><rect x="-23.0" y="-32.0" width="46" height="64" rx="6" fill="url(#cb1)" stroke="#fdfcf8" stroke-width="3"/></g><g transform="translate(54 80) rotate(-3)"><rect x="-23.0" y="-32.0" width="46" height="64" rx="6" fill="url(#cb1)" stroke="#fdfcf8" stroke-width="3"/></g><g transform="translate(108 84) rotate(-6)"><rect x="-23.0" y="-32.0" width="46" height="64" rx="6" fill="#fdfcf8" stroke="rgba(0,0,0,.15)"/><text x="-17.0" y="-16.0" font-size="14" font-weight="700" fill="#c8102e" font-family="Figtree,sans-serif">5</text><text x="0" y="18.0" font-size="22" text-anchor="middle" fill="#c8102e">♥&#xFE0E;</text></g><g transform="translate(150 82) rotate(4)"><rect x="-23.0" y="-32.0" width="46" height="64" rx="6" fill="#fdfcf8" stroke="rgba(0,0,0,.15)"/><text x="-17.0" y="-16.0" font-size="14" font-weight="700" fill="#141414" font-family="Figtree,sans-serif">K</text><text x="0" y="18.0" font-size="22" text-anchor="middle" fill="#141414">♠&#xFE0E;</text></g><g transform="translate(192 86) rotate(10)"><rect x="-23.0" y="-32.0" width="46" height="64" rx="6" fill="#fdfcf8" stroke="rgba(0,0,0,.15)"/><text x="-17.0" y="-16.0" font-size="14" font-weight="700" fill="#141414" font-family="Figtree,sans-serif">8</text><text x="0" y="18.0" font-size="22" text-anchor="middle" fill="#141414">♣&#xFE0E;</text></g><g transform="translate(104 34)"><rect x="-18" y="-13" width="36" height="24" rx="6" fill="#062417" stroke="#5be39a" stroke-width="2"/><text y="5" text-anchor="middle" font-size="15" font-weight="800" fill="#5be39a" font-family="Big Shoulders Display,Impact,sans-serif">+1</text></g><g transform="translate(150 30)"><rect x="-18" y="-13" width="36" height="24" rx="6" fill="#062417" stroke="#ff9aa6" stroke-width="2"/><text y="5" text-anchor="middle" font-size="15" font-weight="800" fill="#ff9aa6" font-family="Big Shoulders Display,Impact,sans-serif">−1</text></g><g transform="translate(194 36)"><rect x="-18" y="-13" width="36" height="24" rx="6" fill="#062417" stroke="#ffffff" stroke-width="2"/><text y="5" text-anchor="middle" font-size="15" font-weight="800" fill="#ffffff" font-family="Big Shoulders Display,Impact,sans-serif">+0</text></g><g transform="translate(40 30)"><rect x="-26" y="-18" width="52" height="34" rx="8" fill="rgba(0,0,0,.35)" stroke="rgba(255,255,255,.3)"/><text y="9" text-anchor="middle" font-size="24" font-weight="800" fill="#5be39a" font-family="Big Shoulders Display,Impact,sans-serif">+3</text></g></svg><div class="step"><span>Stage 1</span><span class="pill soon">In development</span></div><h2>Counting coach</h2><p>Cards flip one at a time and you keep the Hi-Lo count yourself, with surprise checks along the way.</p><ul><li>Adjustable dealing speed</li><li>"What's the count?" checks</li><li>True count and deck estimation</li><li>Lessons and tips</li></ul><div class="go2"><span class="live">Preview the plan</span><span>Preview</span></div></a>
+<a class="mode" href="#counting"><svg viewBox="0 0 240 140" aria-hidden="true"><defs><pattern id="cb1" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#b31d33"/><rect width="4" height="8" fill="#8f1427"/></pattern><radialGradient id="fg1" cx="50%" cy="30%" r="80%"><stop offset="0" stop-color="#16754c"/><stop offset="1" stop-color="#08402a"/></radialGradient></defs><rect width="240" height="140" fill="url(#fg1)"/><g transform="translate(48 82) rotate(-8)"><rect x="-23.0" y="-32.0" width="46" height="64" rx="6" fill="url(#cb1)" stroke="#fdfcf8" stroke-width="3"/></g><g transform="translate(54 80) rotate(-3)"><rect x="-23.0" y="-32.0" width="46" height="64" rx="6" fill="url(#cb1)" stroke="#fdfcf8" stroke-width="3"/></g><g transform="translate(108 84) rotate(-6)"><rect x="-23.0" y="-32.0" width="46" height="64" rx="6" fill="#fdfcf8" stroke="rgba(0,0,0,.15)"/><text x="-17.0" y="-16.0" font-size="14" font-weight="700" fill="#c8102e" font-family="Figtree,sans-serif">5</text><text x="0" y="18.0" font-size="22" text-anchor="middle" fill="#c8102e">♥&#xFE0E;</text></g><g transform="translate(150 82) rotate(4)"><rect x="-23.0" y="-32.0" width="46" height="64" rx="6" fill="#fdfcf8" stroke="rgba(0,0,0,.15)"/><text x="-17.0" y="-16.0" font-size="14" font-weight="700" fill="#141414" font-family="Figtree,sans-serif">K</text><text x="0" y="18.0" font-size="22" text-anchor="middle" fill="#141414">♠&#xFE0E;</text></g><g transform="translate(192 86) rotate(10)"><rect x="-23.0" y="-32.0" width="46" height="64" rx="6" fill="#fdfcf8" stroke="rgba(0,0,0,.15)"/><text x="-17.0" y="-16.0" font-size="14" font-weight="700" fill="#141414" font-family="Figtree,sans-serif">8</text><text x="0" y="18.0" font-size="22" text-anchor="middle" fill="#141414">♣&#xFE0E;</text></g><g transform="translate(104 34)"><rect x="-18" y="-13" width="36" height="24" rx="6" fill="#062417" stroke="#5be39a" stroke-width="2"/><text y="5" text-anchor="middle" font-size="15" font-weight="800" fill="#5be39a" font-family="Big Shoulders Display,Impact,sans-serif">+1</text></g><g transform="translate(150 30)"><rect x="-18" y="-13" width="36" height="24" rx="6" fill="#062417" stroke="#ff9aa6" stroke-width="2"/><text y="5" text-anchor="middle" font-size="15" font-weight="800" fill="#ff9aa6" font-family="Big Shoulders Display,Impact,sans-serif">−1</text></g><g transform="translate(194 36)"><rect x="-18" y="-13" width="36" height="24" rx="6" fill="#062417" stroke="#ffffff" stroke-width="2"/><text y="5" text-anchor="middle" font-size="15" font-weight="800" fill="#ffffff" font-family="Big Shoulders Display,Impact,sans-serif">+0</text></g><g transform="translate(40 30)"><rect x="-26" y="-18" width="52" height="34" rx="8" fill="rgba(0,0,0,.35)" stroke="rgba(255,255,255,.3)"/><text y="9" text-anchor="middle" font-size="24" font-weight="800" fill="#5be39a" font-family="Big Shoulders Display,Impact,sans-serif">+3</text></g></svg><div class="step"><span>Stage 1</span><span class="pill ready">Ready to play</span></div><h2>Counting coach</h2><p>Cards flip one at a time and you keep the Hi-Lo count yourself, with surprise checks along the way.</p><ul><li>Guided, step-by-step tutorial</li><li>Five levels, adjustable pace</li><li>"What's the count?" checks</li><li>True count and deck estimation</li></ul><div class="go2"><span class="live" id="menu-count">Start with the tutorial</span><span>Play</span></div></a>
 <a class="mode" href="#coach"><svg viewBox="0 0 240 140" aria-hidden="true"><defs><pattern id="cb2" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#b31d33"/><rect width="4" height="8" fill="#8f1427"/></pattern><radialGradient id="fg2" cx="50%" cy="30%" r="80%"><stop offset="0" stop-color="#16754c"/><stop offset="1" stop-color="#08402a"/></radialGradient></defs><rect width="240" height="140" fill="url(#fg2)"/><g transform="translate(100 38) rotate(0)"><rect x="-20.0" y="-28.0" width="40" height="56" rx="6" fill="#fdfcf8" stroke="rgba(0,0,0,.15)"/><text x="-14.0" y="-12.0" font-size="14" font-weight="700" fill="#141414" font-family="Figtree,sans-serif">10</text><text x="0" y="14.0" font-size="22" text-anchor="middle" fill="#141414">♠&#xFE0E;</text></g><g transform="translate(122 38) rotate(0)"><rect x="-20.0" y="-28.0" width="40" height="56" rx="6" fill="url(#cb2)" stroke="#fdfcf8" stroke-width="3"/></g><g transform="translate(96 102) rotate(-4)"><rect x="-20.0" y="-28.0" width="40" height="56" rx="6" fill="#fdfcf8" stroke="rgba(0,0,0,.15)"/><text x="-14.0" y="-12.0" font-size="14" font-weight="700" fill="#c8102e" font-family="Figtree,sans-serif">A</text><text x="0" y="14.0" font-size="22" text-anchor="middle" fill="#c8102e">♥&#xFE0E;</text></g><g transform="translate(122 104) rotate(4)"><rect x="-20.0" y="-28.0" width="40" height="56" rx="6" fill="#fdfcf8" stroke="rgba(0,0,0,.15)"/><text x="-14.0" y="-12.0" font-size="14" font-weight="700" fill="#141414" font-family="Figtree,sans-serif">7</text><text x="0" y="14.0" font-size="22" text-anchor="middle" fill="#141414">♣&#xFE0E;</text></g><g transform="translate(178 70) rotate(-6)"><rect x="-42" y="-20" width="84" height="40" rx="8" fill="#062417" stroke="#5be39a" stroke-width="3"/><text y="8" text-anchor="middle" font-size="22" font-weight="800" fill="#5be39a" font-family="Big Shoulders Display,Impact,sans-serif">✓ Stand</text></g><g transform="translate(40 104)"><circle r="17" fill="#d7263d"/><circle r="17" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="5 5"/><circle r="10" fill="none" stroke="rgba(255,255,255,.6)"/></g></svg><div class="step"><span>Stage 2</span><span class="pill ready">Ready to play</span></div><h2>Blackjack coach</h2><p>Play real hands and get instant feedback on every decision, with the cost of each mistake in dollars.</p><ul><li>Basic strategy with explanations</li><li>Hints, drills and a mistake report</li><li>Insurance and count-based bet advice</li><li>Optional running count</li></ul><div class="go2"><span class="live" id="menu-live">Start with the count hidden</span><span>Play</span></div></a>
 <a class="mode soon" href="#casino"><svg viewBox="0 0 240 140" aria-hidden="true"><defs><pattern id="cb3" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#b31d33"/><rect width="4" height="8" fill="#8f1427"/></pattern><radialGradient id="fg3" cx="50%" cy="30%" r="80%"><stop offset="0" stop-color="#16754c"/><stop offset="1" stop-color="#08402a"/></radialGradient></defs><rect width="240" height="140" fill="#2a1a10"/><path d="M8 0 H232 V20 A112 112 0 0 1 8 20 Z" fill="url(#fg3)" stroke="#5a3a22" stroke-width="6"/><g transform="translate(189.1 45.2)"><circle r="10" fill="#0a3322" stroke="rgba(255,255,255,.5)" stroke-width="2"/></g><g transform="translate(173.3 70.7)"><circle r="10" fill="#0a3322" stroke="rgba(255,255,255,.5)" stroke-width="2"/></g><g transform="translate(148.7 87.8)"><circle r="10" fill="#0a3322" stroke="rgba(255,255,255,.5)" stroke-width="2"/></g><g transform="translate(119.3 93.6)"><circle r="10" fill="#d7263d" stroke="rgba(255,255,255,.5)" stroke-width="2"/></g><g transform="translate(90.0 87.2)"><circle r="10" fill="#0a3322" stroke="rgba(255,255,255,.5)" stroke-width="2"/></g><g transform="translate(65.7 69.7)"><circle r="10" fill="#0a3322" stroke="rgba(255,255,255,.5)" stroke-width="2"/></g><g transform="translate(110 34) rotate(0)"><rect x="-11.0" y="-15.0" width="22" height="30" rx="6" fill="#fdfcf8" stroke="rgba(0,0,0,.15)"/><text x="-5.0" y="1.0" font-size="14" font-weight="700" fill="#c8102e" font-family="Figtree,sans-serif">9</text><text x="0" y="1.0" font-size="22" text-anchor="middle" fill="#c8102e">♦&#xFE0E;</text></g><g transform="translate(128 34) rotate(0)"><rect x="-11.0" y="-15.0" width="22" height="30" rx="6" fill="#fdfcf8" stroke="rgba(0,0,0,.15)"/><text x="-5.0" y="1.0" font-size="14" font-weight="700" fill="#141414" font-family="Figtree,sans-serif">6</text><text x="0" y="1.0" font-size="22" text-anchor="middle" fill="#141414">♠&#xFE0E;</text></g><g transform="translate(20 126)"><text y="-6" font-size="11" fill="#f4f1e8" font-family="Figtree,sans-serif" font-weight="700">Heat</text><rect width="200" height="10" rx="5" fill="rgba(255,255,255,.15)"/><rect width="120" height="10" rx="5" fill="url(#heat3)"/></g><defs><linearGradient id="heat3"><stop offset="0" stop-color="#45d184"/><stop offset=".6" stop-color="#ffd166"/><stop offset="1" stop-color="#ff5c70"/></linearGradient></defs></svg><div class="step"><span>Stage 3</span><span class="pill soon">In development</span></div><h2>Casino floor</h2><p>A full table with other players, real betting and a heat meter that rises when you look like a counter.</p><ul><li>Simulated players at the table</li><li>Count every card on the felt</li><li>Bet spreads under pressure</li><li>Heat meter and back-offs</li></ul><div class="go2"><span class="live">Preview the plan</span><span>Preview</span></div></a>
 </div>
 <p class="path"><span>Suggested path:</span><b>Counting coach</b><i>→</i><b>Blackjack coach, count hidden</b><i>→</i><b>Blackjack coach, count shown</b><i>→</i><b>Casino floor</b></p>
 </div>
 </div>
-<div class="view soonpage" id="v-counting" hidden>
-<header class="top"><a class="back" href="#menu">← Menu</a><h1>Counting coach</h1><p>Stage 1. Learn to keep the Hi-Lo count on your own before you add strategy decisions on top. This mode is in development; below is a sketch of how it will work.</p></header>
-<div class="soongrid">
-<div class="mock"><span class="tag2">Preview, not playable yet</span><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><pattern id="cb4" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#b31d33"/><rect width="4" height="8" fill="#8f1427"/></pattern><radialGradient id="fg4" cx="50%" cy="30%" r="80%"><stop offset="0" stop-color="#16754c"/><stop offset="1" stop-color="#08402a"/></radialGradient></defs>
-<g transform="translate(70 150) scale(1.6)"><g transform="translate(0 0) rotate(-6)"><rect x="-23.0" y="-32.0" width="46" height="64" rx="6" fill="url(#cb4)" stroke="#fdfcf8" stroke-width="3"/></g><g transform="translate(4 -2) rotate(-2)"><rect x="-23.0" y="-32.0" width="46" height="64" rx="6" fill="url(#cb4)" stroke="#fdfcf8" stroke-width="3"/></g></g>
-<g transform="translate(200 150) scale(2.2)"><g transform="translate(0 0) rotate(0)"><rect x="-23.0" y="-32.0" width="46" height="64" rx="6" fill="#fdfcf8" stroke="rgba(0,0,0,.15)"/><text x="-17.0" y="-16.0" font-size="14" font-weight="700" fill="#c8102e" font-family="Figtree,sans-serif">Q</text><text x="0" y="18.0" font-size="22" text-anchor="middle" fill="#c8102e">♦&#xFE0E;</text></g></g>
-<g transform="translate(200 50)"><g transform="translate(0 0)"><rect x="-18" y="-13" width="36" height="24" rx="6" fill="#062417" stroke="#ffffff" stroke-width="2"/><text y="5" text-anchor="middle" font-size="15" font-weight="800" fill="#ffffff" font-family="Big Shoulders Display,Impact,sans-serif">?</text></g></g>
-<g transform="translate(330 120)"><rect x="-52" y="-34" width="104" height="96" rx="14" fill="#062417" stroke="#fdfcf8" stroke-width="2"/><text y="-8" text-anchor="middle" font-size="14" fill="#f4f1e8" font-family="Figtree,sans-serif" font-weight="700">What's the</text><text y="10" text-anchor="middle" font-size="14" fill="#f4f1e8" font-family="Figtree,sans-serif" font-weight="700">count?</text><rect x="-36" y="22" width="72" height="28" rx="6" fill="#fdfcf8"/><text y="42" text-anchor="middle" font-size="18" font-weight="800" fill="#13201a" font-family="Big Shoulders Display,Impact,sans-serif">+4</text></g>
-<g transform="translate(60 262)"><text y="-10" font-size="13" fill="#f4f1e8" font-family="Figtree,sans-serif" font-weight="700">Speed: 1 card per 0.8 s</text><rect width="280" height="8" rx="4" fill="rgba(255,255,255,.2)"/><rect width="170" height="8" rx="4" fill="#5be39a"/><circle cx="170" cy="4" r="11" fill="#fdfcf8"/></g>
-</svg></div>
-<div class="plan pane"><h2>What's planned</h2><ol><li><b>Card-by-card drill</b>Cards flip from a shoe one at a time; you count silently, with no count shown.</li><li><b>Adjustable speed</b>Start slow and work up to casino pace, from one card every 2 seconds to several per second.</li><li><b>Surprise count checks</b>At random moments the cards stop and you type the running count. Right or wrong, you see where you drifted.</li><li><b>True count practice</b>Estimate the decks left from a discard tray and convert the running count to a true count.</li><li><b>Lessons and tips</b>How Hi-Lo works, cancelling pairs of cards, counting in groups, and common mistakes.</li><li><b>Progress tracking</b>Accuracy and speed over time, so you know when you are ready for the next stage.</li></ol><a class="btn" href="#coach">Practise in the Blackjack coach</a><a class="btn" href="#menu">Back to menu</a></div>
-</div>
+<div class="view" id="v-counting" hidden>
+<header class="top"><a class="back" href="#menu">← Menu</a><h1>Counting coach</h1><p id="clead">Learn to keep the Hi-Lo count in your head. Start with the guided tutorial, then work up through five levels.</p></header>
+<div class="cwrap" id="cc"></div>
 </div>
 <div class="view soonpage" id="v-casino" hidden>
 <header class="top"><a class="back" href="#menu">← Menu</a><h1>Casino floor</h1><p>Stage 3. Everything together at a realistic table, where counting well is only half the job; the other half is not getting caught. This mode is in development; below is a sketch of how it will work.</p></header>
@@ -631,6 +693,162 @@ function start(d){
   else if(!S.hands.length){if(S.bank<S.bet)S.bank=1000;deal()}
   render();
 }
+/* ---------- counting coach ---------- */
+const LV=[
+ {n:'Learner',d:'You turn each card yourself. Its value is shown, so you only add up.',cards:24,g:[1,1],ms:0,gap:[5,7],labels:true},
+ {n:'Steady',d:'One card every 2 seconds, with no values shown.',cards:40,g:[1,1],ms:2000,gap:[8,11]},
+ {n:'Quick',d:'A faster card every 1.1 seconds, with longer gaps between checks.',cards:52,g:[1,1],ms:1100,gap:[10,15]},
+ {n:'True count',d:'Pairs of cards from a part-used 6-deck shoe. Read the discard tray and give the true count too.',cards:60,g:[2,2],ms:2000,gap:[12,16],tc:true},
+ {n:'Casino pace',d:'Two to four cards at a time, long gaps, and the true count at every check.',cards:104,g:[2,4],ms:1800,gap:[20,28],tc:true}];
+const PACE=[['Slower',1.5],['Normal',1],['Faster',.7]];
+let C={rec:{},pace:1,tut:0,tutDone:false,ok:0,n:0},cs='lobby',T=null,D=null,ctm=0,cid2=0;
+try{Object.assign(C,JSON.parse(localStorage.getItem('bj-count')||'{}'))}catch(e){}
+const cSave=()=>{try{localStorage.setItem('bj-count',JSON.stringify(C))}catch(e){}};
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pc=t=>({s:t.slice(-1),r:t.slice(0,-1)}),isRed=c=>c.s==='♥'||c.s==='♦';
+const vsum=a=>a.reduce((n,c)=>n+hl(c),0);
+const face=(c,lab,nw)=>{const v=hl(c);return`<div class="cx"><div class="card${isRed(c)?' red':''}${nw?' new':''}" role="img" aria-label="${c.r}${c.s}"><span class="ix">${c.r}<i>${c.s}\uFE0E</i></span><span class="pip">${c.s}\uFE0E</span></div>${lab?`<span class="vt ${v>0?'p':v<0?'n':'z'}">${sg(v)}</span>`:''}</div>`};
+const grp=(a,lab,nw)=>`<div class="cgrp ${a.length===1?'one':a.length<5?'few':'many'}">${a.map(c=>face(c,lab,nw)).join('')}</div>`;
+const trayBox=(k,t='Discard tray')=>`<div class="tray"><div class="bx" role="img" aria-label="Discard tray, marked in decks, filled to about ${Math.round(k*2)/2} of 6 decks"><div class="fl" style="height:${k/6*100}%"></div>${[1,2,3,4,5].map(d=>`<i style="bottom:${d/6*100}%"></i>`).join('')}</div>${t}</div>`;
+const recapRow=(cards,from)=>{let t=from;return`<div class="recap">${cards.map(c=>{t+=hl(c);return`<span class="${isRed(c)?'r':''}">${c.r}${c.s}\uFE0E<em>${sg(t)}</em></span>`}).join('')}</div>`};
+
+/* tutorial script: each step is one screen; steps with q wait for the right answer */
+const CH=['Why counting works','What each card is worth','The running count','Cancelling pairs','A round at the table','The true count','On your own'];
+const TUT=(()=>{
+  const L=[],P=a=>a.split(' ').map(pc),V=[-1,0,1];let ch=0;
+  const add=o=>L.push({ch,...o});
+  const four=(a,k)=>[0,1,2,3].map(i=>a-k%4+i);
+  add({t:'You only need one number',b:'<p>Counting doesn\'t mean memorising cards. You keep <b>one small number</b> in your head and nudge it up or down as cards appear.</p><p>This tutorial takes you through it one click at a time.</p>',cards:P('5♥ K♠ 8♣'),labels:1});
+  add({t:'Why the number matters',b:'<p><b>10s and Aces left in the shoe help you.</b> They make blackjacks, which pay you 3 to 2, and they bust the dealer\'s weak hands.</p><p><b>Low cards left help the dealer</b>, who gets to draw safely.</p><p>So your number answers one question: are the cards still to come mostly high or mostly low?</p>',cards:P('10♠ A♥')});
+  ch=1;
+  add({t:'Low cards: add 1',b:'<p>2, 3, 4, 5 and 6 are each worth <b>+1</b>.</p><p>It may feel backwards, but a low card that has been dealt is gone. The rest of the shoe just got better for you, so the number goes <b>up</b>.</p>',cards:P('2♣ 3♦ 4♠ 5♥ 6♣'),labels:1});
+  add({t:'Middle cards: ignore them',b:'<p>7, 8 and 9 are worth <b>0</b>. They barely change your odds, so let them go by and keep your number as it is.</p>',cards:P('7♠ 8♦ 9♣'),labels:1});
+  add({t:'High cards: subtract 1',b:'<p>10, Jack, Queen, King and Ace are each worth <b>−1</b>. A good card has left the shoe, so the number goes <b>down</b>.</p><p>A deck has 20 low cards and 20 high cards, so a full deck always adds up to exactly 0.</p>',cards:P('10♦ J♠ Q♥ K♣ A♠'),labels:1});
+  ['4♦','K♣','8♥','A♦','6♠','J♥','9♠'].forEach((k,i)=>{const c=pc(k),v=hl(c);add({t:i?'What about this one?':'Your turn: what is this card worth?',b:i?'':'<p>Pick its value. Take your time; speed comes later.</p>',cards:[c],q:'This card is worth',opts:V,a:v,yes:v>0?'Low card, so +1.':v<0?'High card, so −1.':'Middle card, so 0. Your number stays put.',no:'Remember: 2 to 6 is +1, 7 to 9 is 0, and 10 to Ace is −1.'})});
+  ch=2;
+  add({t:'Start from zero',b:'<p>The total you carry is called the <b>running count</b>. With a fresh shoe it always starts at <b>0</b>.</p><p>The white box shows what should be in your head. Say the number to yourself as we go.</p>',head:'0'});
+  let r=0;
+  P('5♥ 3♣ K♠ 9♦ Q♥ A♣ 10♦ 2♠').forEach((c,i)=>{const v=hl(c),was=r;r+=v;const sum=`${sg(was)} ${v<0?'−':'+'} ${Math.abs(v)} = ${sg(r)}`;
+    if(i<2)add({t:i?'Another low card':'The first card is a 5',b:`<p>Low card, so add 1 to what you had: <b>${sum}</b>.</p><p>Now think only "${r>0?'plus ':''}${r}". The card itself can be forgotten.</p>`,cards:[c],labels:1,head:sg(r)});
+    else add({t:i===2?'Now you do the adding':c.r==='9'?'Watch out for this one':r===-1&&was===0?'It can go below zero':c.r==='2'?'Back up again':'Next card',b:`<p>You were at <b>${sg(was)}</b>. What is the running count after this card?</p>`,cards:[c],head:'?',hd:sg(r),q:'Running count',opts:four(r,i),a:r,yes:`Yes: ${sum}.`+(r<0&&was===0?' A minus number just means more high cards have gone than low ones.':''),no:`You were at ${sg(was)}. A ${c.r==='A'?'n Ace':c.r==='Q'?'Queen':c.r==='K'?'King':c.r} is worth ${sg(v)}. Put the two together.`.replace('A n Ace','An Ace').replace('A 8','An 8')})});
+  ch=3;
+  add({t:'A shortcut: pairs that cancel',b:'<p>One high card and one low card add up to <b>0</b>. When you see them together, skip both and keep your number.</p><p>This is how counters keep up with a fast dealer: they read cards in pairs instead of one by one.</p>',cards:P('K♦ 5♠'),labels:1});
+  [['J♣ 4♥','A high and a low cancel out: 0.'],['6♦ 2♣','Two low cards: +2.'],['10♥ Q♠','Two high cards: −2.'],['7♦ 3♠','The 7 is nothing and the 3 is +1.'],['K♥ 5♣ 6♥','The King cancels one low card, which leaves +1.']].forEach(([k,y],i)=>{const cs=P(k);add({t:i===4?'Three cards: cancel first':'What do these add up to?',b:i===4?'<p>Find the pair that cancels, then count what is left.</p>':'<p>Look at them together, not one at a time.</p>',cards:cs,q:'Together they are',opts:[-2,-1,0,1,2],a:vsum(cs),yes:y,no:'Cancel any high card against a low card first, then add what is left.'})});
+  ch=4;
+  const H=[['Player 1','5♥ K♠'],['Player 2','3♦ 6♣'],['You','10♥ 8♠'],['Dealer','4♣']];let seats=[],q=2;
+  add({t:'Now a real round',b:'<p>You sit down with the running count already at <b>+2</b>. At a table you count <b>every card you can see</b>: other players, the dealer and your own.</p><p>We\'ll go one hand at a time.</p>',seats:H.map(([w])=>[w,[]]),head:'+2'});
+  const all=H.map(([w])=>[w,[]]);
+  H.forEach(([w,k],i)=>{const cs=P(k),v=vsum(cs),was=q;q+=v;all[i]=[w,cs];
+    add({t:w==='You'?'Your own cards count too':w==='Dealer'?'The dealer\'s face-up card':`${w}'s cards`,b:`<p>You had <b>${sg(was)}</b>. Add the outlined ${cs.length>1?'hand':'card'}.${w==='Dealer'?' The face-down card waits until you can see it.':''}</p>`,seats:all.map(x=>[...x]),hi:i,head:'?',hd:sg(q),q:'Running count',opts:four(q,i+1),a:q,yes:`${cs.map(c=>c.r+' is '+sg(hl(c))).join(', ')}. ${q===was?'You stay at '+sg(q):sg(was)+' becomes '+sg(q)}.`,no:`Work out the outlined ${cs.length>1?'pair':'card'} first, then add it to ${sg(was)}.`})});
+  const more=(w,i,k,t,b)=>{const cs=P(k),was=q;q+=vsum(cs);all[i]=[w,[...all[i][1],...cs]];add({t,b:`<p>${b} You had <b>${sg(was)}</b>.</p>`,seats:all.map(x=>[...x]),hi:i,head:'?',hd:sg(q),q:'Running count',opts:four(q,i),a:q,yes:`${cs.map(c=>c.r+' is '+sg(hl(c))).join(', ')}. ${q===was?'You stay at '+sg(q):sg(was)+' becomes '+sg(q)}.`,no:`Only count the new ${cs.length>1?'cards: '+k:'card: '+k}. The others are already in your number.`})};
+  more('Player 2',1,'K♣','Player 2 doubles and draws a King','Count the new card as it lands.');
+  more('Dealer',3,'10♠ 5♦','The dealer turns over a 10 and draws a 5','You stood on 18. Count both new cards.');
+  add({t:'That was a full round',b:'<p>The dealer made 19, so you lost this hand, but you kept the count. <b>Carry +3 into the next round.</b> It only goes back to 0 when the shoe is shuffled.</p>',seats:all.map(x=>[...x]),head:'+3'});
+  ch=5;
+  add({t:'The same count can mean different things',b:'<p>Say your count is <b>+6</b>. With 6 decks still to come, those 6 extra high cards are spread thin. With 1 deck to come, that deck is packed with them.</p><p>So before you bet, turn the running count into the <b>true count</b>: extra high cards <b>per deck left</b>.</p>',trays:[[.05,'6 decks left'],[5,'1 deck left']]});
+  add({t:'Divide by the decks left',b:'<p>The dealer puts used cards in the discard tray. The marks here show one deck each.</p><p>2 decks used from a 6-deck shoe leaves <b>4</b>. If your running count is +8:</p><p><b>+8 ÷ 4 decks left = true count +2</b></p>',trays:[[2,'2 of 6 decks used']],head:'+8 ÷ 4 = +2'});
+  add({t:'How many decks are left?',b:'<p>It\'s a 6-deck shoe. Look at the tray, then subtract from 6.</p>',trays:[[3,'Discard tray']],q:'Decks left to come',opts:[2,3,4,5],raw:1,a:3,yes:'3 decks used, so 3 are left.',no:'Count the marks up to the top of the cards. That is how many are used; take it away from 6.'});
+  add({t:'Now the true count',b:'<p>Same tray, 3 decks left. Your running count is <b>+6</b>.</p>',trays:[[3,'Discard tray']],head:'Running +6',q:'True count',opts:[1,2,3,6],a:2,yes:'+6 ÷ 3 decks left = +2.',no:'Divide the running count, 6, by the 3 decks left.'});
+  add({t:'It works below zero too',b:'<p>The tray has filled up. Your running count is <b>−4</b>.</p>',trays:[[4,'Discard tray']],head:'Running −4',q:'True count',opts:[-4,-2,-1,2],a:-2,yes:'4 decks used leaves 2. −4 ÷ 2 = −2.',no:'First find the decks left (6 minus the tray), then divide −4 by that.'});
+  add({t:'What you do with it',b:'<p>The true count tells you how much to bet on the <b>next</b> hand:</p><table class="cres"><tr><th>True count</th><th>Bet</th></tr><tr><td>+1 or less</td><td>$10, the minimum</td></tr><tr><td>+2</td><td>$25</td></tr><tr><td>+3</td><td>$50</td></tr><tr><td>+4 or more</td><td>$100</td></tr></table><p>These are the same bets the Blackjack coach suggests. You only work this out between hands. While cards are falling, just keep the running count.</p>',trays:[[3,'Glance here, then bet']]});
+  ch=6;
+  const F=P('6♥ Q♣ 2♦ 7♣ 4♠ 5♦ A♥ 3♠'),f=vsum(F);
+  add({t:'Now without help',b:'<p>Eight cards, no values shown. Start at <b>0</b>, turn them over at your own speed, and keep the count silently.</p>',head:'0'});
+  F.forEach((c,i)=>add({t:`Card ${i+1} of 8`,b:i?'<p>Update your number, then turn the next card.</p>':'<p>Say the new number to yourself before you click on.</p>',cards:[c],next:i<7?'Next card':'I have my count'}));
+  add({t:'What\'s the count?',b:'<p>No peeking back.</p>',q:'Running count',opts:[1,2,3,4],a:f,yes:'That\'s it. You just counted cards. Here is the running count after each one.',no:'Not quite. Use Back to run through the cards again if you like, or try another answer.',recap:F});
+  add({t:'You know how to count',b:'<p><b>What to keep in your head:</b></p><ul><li>One number, starting at 0 for a new shoe</li><li>2 to 6 add 1, 10 to Ace subtract 1, 7 to 9 change nothing</li><li>High and low pairs cancel</li><li>Before betting: number ÷ decks left</li></ul><p>All that\'s left is practice. Level 1 shows the value of each card while you get used to adding.</p>',cards:P('5♥ K♠ 8♣'),labels:1,end:1});
+  return L})();
+
+function tutHTML(){
+  const s=TUT[T.i],inCh=TUT.filter(x=>x.ch===s.ch),done=!s.q||T.done;
+  const mid=s.seats?s.seats.map(([w,cs],i)=>`<div class="seat${s.hi===i?' hi':''}">${w}${cs.length?grp(cs,false):'<span>waiting</span>'}</div>`).join(''):(s.trays||[]).map(([k,t])=>trayBox(k,t)).join('')+(s.cards?grp(s.cards,s.labels||(s.q&&T.done),!T.done):'')+(!s.cards&&!s.trays&&!s.head?'<div class="cgrp one"><div class="cx"><div class="card back"></div></div></div>':'');
+  return`<div class="play2"><div class="mat"><div class="mbar"><span>Tutorial, part ${s.ch+1} of ${CH.length}: ${CH[s.ch]}</span><button data-k="lobby">Leave tutorial</button></div><div class="mid">${mid}</div>${s.head?`<div class="head"><span>In your head</span><b>${s.hd&&T.done?s.hd:s.head}</b></div>`:''}</div>
+<div class="pane say"><div class="pbar" role="progressbar" aria-label="Tutorial progress" aria-valuemin="0" aria-valuemax="${TUT.length}" aria-valuenow="${T.i+1}"><i style="width:${(T.i+1)/TUT.length*100}%"></i></div><span class="mute">Step ${inCh.indexOf(s)+1} of ${inCh.length} in this part</span><h2>${s.t}</h2>${s.b}${s.q?`<label>${s.q}</label><div class="opts">${s.opts.map(o=>`<button data-k="opt" data-v="${o}" ${T.done||T.bad.includes(o)?'disabled':''} class="${T.done&&o===s.a?'good':T.bad.includes(o)?'bad':''}">${s.raw?o:sg(o)}</button>`).join('')}</div>`:''}<div aria-live="polite">${T.done?`<div class="tell ok"><b>Correct.</b> ${s.yes}</div>`:T.bad.length?`<div class="tell no"><b>Not that one.</b> ${s.no}</div>`:''}</div>${s.recap&&T.done?recapRow(s.recap,0):''}
+<div class="nav"><button class="btn" data-k="tback" ${T.i?'':'disabled'}>Back</button>${s.end?'<button class="cbig" data-k="lv" data-v="0" data-main>Start level 1</button>':`<button class="cbig" data-k="tnext" data-main ${done?'':'disabled'}>${s.next||'Next'}</button>`}</div></div></div>`}
+function tGo(i){T={i:Math.max(0,Math.min(TUT.length-1,i)),bad:[],done:false};C.tut=T.i;if(TUT[T.i].end){C.tutDone=true;C.tut=0}cSave();if(TUT[T.i].cards)snap(0);cRender();if(innerWidth<=760)$('cc').scrollIntoView({block:'start'})}
+function tAns(v){const s=TUT[T.i];if(T.done||T.bad.includes(v))return;if(v===s.a){T.done=true;bell()}else{T.bad.push(v);buzz()}cRender()}
+
+/* drills */
+function dStart(l){
+  clearTimeout(ctm);const lv=LV[l],shoe=newShoe(),pre=lv.tc?ri(52,150):0,burn=shoe.splice(0,pre),rc=vsum(burn);
+  D={l,shoe,pre,i:0,rc,from:rc,start:rc,seg:[],shown:[],checks:[],phase:'ready',paused:false,pace:lv.ms?C.pace:1};dPlan();cs='drill';cRender()}
+function dPlan(){const lv=LV[D.l],g=ri(...lv.gap);D.next=lv.cards-D.i-g<lv.gap[0]?lv.cards:D.i+g}
+const dLeft=()=>(312-D.pre-D.i)/52;
+function dStep(){
+  clearTimeout(ctm);if(cs!=='drill'||D.paused)return;const lv=LV[D.l];
+  if(D.i>=D.next){D.phase='ask';D.shown=[];D.msg='';cRender();return}
+  const k=Math.min(ri(...lv.g),D.next-D.i);D.shown=D.shoe.splice(0,k);D.i+=k;D.seg.push(...D.shown);D.rc+=vsum(D.shown);D.phase='deal';
+  D.shown.forEach((_,n)=>snap(n*.07));cRender();if(lv.ms)ctm=setTimeout(dStep,lv.ms*D.pace)}
+function dPause(on){if(!D||cs!=='drill'||D.phase!=='deal'||!LV[D.l].ms)return;D.paused=on;clearTimeout(ctm);if(!on)ctm=setTimeout(dStep,500);cRender()}
+const num=t=>{t=t.trim().replace(/[\u2212\u2013]/g,'-');return/^[+-]?\d{1,3}$/.test(t)?+t:null};
+function dCheck(){
+  const lv=LV[D.l],a=num($('c-rc').value),b=lv.tc?num($('c-tc').value):null;
+  if(a===null||(lv.tc&&b===null)){$('c-msg').textContent='Enter a whole number'+(lv.tc?' in both boxes':'')+', such as 4 or −2.';return}
+  const ex=D.rc/dLeft(),r={at:D.i,rc:D.rc,a,okR:a===D.rc,ex,b,okT:lv.tc?Math.abs(b-ex)<1:null,left:dLeft()};
+  D.checks.push(r);D.phase='result';const good=r.okR&&r.okT!==false;good?bell():buzz();cRender()}
+function dTip(r){const d=Math.abs(r.a-r.rc);
+  if(r.a===-r.rc)return'Right number, wrong sign. Low cards push the count up and high cards pull it down.';
+  if(d===1)return'You were off by 1. Usually that means one card was missed, or a 7, 8 or 9 got counted.';
+  if(d===2)return'You were off by 2. Often that is a single card counted the wrong way, such as adding 1 for a King.';
+  return`You were off by ${d}, so several cards slipped by. Try cancelling high and low pairs, or a slower pace.`}
+function dNext(){D.seg=[];D.from=D.rc;if(D.i>=LV[D.l].cards){dFinish();return}dPlan();D.shown=[];D.phase='deal';cRender();if(LV[D.l].ms)ctm=setTimeout(dStep,700);else dStep()}
+function dScore(){let ok=0,n=0;for(const r of D.checks){n++;ok+=r.okR;if(r.okT!==null){n++;ok+=r.okT}}return{ok,n,p:Math.round(ok/n*100)}}
+function dFinish(){const s=dScore(),r=C.rec[D.l]??={best:0,plays:0,pass:false};D.pass=s.p>=80&&D.pace<=1;D.phase='done';r.plays++;r.best=Math.max(r.best,s.p);r.pass=r.pass||D.pass;C.ok+=s.ok;C.n+=s.n;cSave();cRender()}
+const numBox=(id,l)=>`<div><label for="${id}">${l}</label><div class="nin"><button type="button" data-k="bump" data-v="-1" data-t="${id}" aria-label="${l}: down 1">−1</button><input id="${id}" inputmode="numeric" autocomplete="off" maxlength="4"><button type="button" data-k="bump" data-v="1" data-t="${id}" aria-label="${l}: up 1">+1</button><button type="button" data-k="sign" data-t="${id}" aria-label="${l}: switch plus and minus">±</button></div></div>`;
+function drillHTML(){
+  const lv=LV[D.l],r=D.checks[D.checks.length-1];let mid='',say='';
+  if(D.phase==='deal')mid=D.paused?'<b>Paused. The cards are hidden.</b>':D.shown.length?grp(D.shown,lv.labels,true):'<b>Here come the next cards…</b>';
+  else if(D.phase==='ready')mid='<div class="cgrp one"><div class="cx"><div class="card back"></div></div></div>';
+  else if(D.phase==='ask')mid='<b>The dealer has stopped.</b>';
+  else if(D.phase==='result')mid=`<div class="head"><span>Running count</span><b>${sg(r.rc)}</b></div>`;
+  else mid=`<div class="head"><span>Your score</span><b>${dScore().p}%</b></div>`;
+  if(lv.tc&&D.phase!=='done')mid+=trayBox((D.pre+D.i)/52);
+  if(D.phase==='ready')say=`<h2>${lv.n}</h2><p>${lv.d}</p>${lv.tc?`<p>You're joining partway through a shoe. <b>Start from a running count of ${sg(D.rc)}.</b></p><p>Each mark on the tray is one deck, out of 6. True count = running count ÷ decks left.</p>`:'<p>It\'s a fresh shoe, so <b>start from 0</b>.</p>'}<p class="mute">${lv.cards} cards. The dealer stops at random to ask for the count. Get 80% right to pass${lv.ms?' at Normal or Faster pace':''}.</p><div class="nav"><button class="btn" data-k="lobby">Back</button><button class="cbig" data-k="go" data-main>${lv.ms?'Start dealing':'Turn the first card'}</button></div>`;
+  if(D.phase==='deal')say=`<h2>Keep counting</h2><p>${lv.ms?'Update your number as each card lands. Cancel high and low pairs when you can.':'Add the value to your number, then turn the next card.'}</p><p>You started this stretch at <b>${sg(D.from)}</b>.</p><div class="nav">${lv.ms?`<span></span><button class="cbig" data-k="pause" data-main>${D.paused?'Carry on':'Pause'}</button>`:'<span></span><button class="cbig" data-k="step" data-main>Next card</button>'}</div>`;
+  if(D.phase==='ask')say=`<h2>What's the count?</h2><form id="c-form" class="say">${numBox('c-rc','Running count')}${lv.tc?numBox('c-tc','True count, as a whole number')+'<p class="mute">Read the tray to find the decks left. Rounding up or down is fine.</p>':''}<p id="c-msg" role="alert" class="mute"></p><button class="cbig">Check</button></form>`;
+  if(D.phase==='result'){const f=n=>sg(Math.round(n*10)/10);
+    say=`<div class="tell ${r.okR?'ok':'no'}"><b>${r.okR?'Running count correct.':'Running count: you said '+sg(r.a)+', it was '+sg(r.rc)+'.'}</b>${r.okR?'':' '+dTip(r)}</div>${lv.tc?`<div class="tell ${r.okT?'ok':'no'}"><b>${r.okT?'True count correct.':'True count: you said '+sg(r.b)+'.'}</b> ${sg(r.rc)} ÷ ${r.left.toFixed(1)} decks left = ${f(r.ex)}.</div>`:''}<p><b>${r.okR?'The cards you just counted':'See where you drifted'}</b><br><span class="mute">Starting from ${sg(D.from)}, with the count after each card.</span></p>${recapRow(D.seg,D.from)}<div class="nav"><span></span><button class="cbig" data-k="cont" data-main>${D.i>=lv.cards?'See my score':'Carry on from '+sg(D.rc)}</button></div>`}
+  if(D.phase==='done'){const s=dScore();
+    say=`<h2 class="verdict ${D.pass?'ok':''}">${D.pass?'Level passed':s.p>=80?'Good counting':'Keep practising'}</h2><p>${s.ok} of ${s.n} answers right over ${lv.cards} cards.${!D.pass&&s.p>=80?' Play it at Normal pace to pass the level.':s.p<80?' You need 80% to pass.':''}</p><div class="scroll"><table class="cres"><tr><th>After card</th><th>Count</th><th>You said</th>${lv.tc?'<th>True</th><th>You said</th>':''}</tr>${D.checks.map(x=>`<tr><td>${x.at}</td><td>${sg(x.rc)}</td><td>${sg(x.a)} ${x.okR?'✓':'✗'}</td>${lv.tc?`<td>${sg(Math.round(x.ex*10)/10)}</td><td>${sg(x.b)} ${x.okT?'✓':'✗'}</td>`:''}</tr>`).join('')}</table></div><div class="nav"><button class="btn" data-k="lobby">All levels</button>${D.pass&&D.l<LV.length-1?`<button class="btn" data-k="lv" data-v="${D.l}">Play again</button><button class="cbig" data-k="lv" data-v="${D.l+1}" data-main>Next level</button>`:`<button class="cbig" data-k="lv" data-v="${D.l}" data-main>Play again</button>`}</div>`}
+  return`<div class="play2"><div class="mat"><div class="mbar"><span>Level ${D.l+1}: ${lv.n}</span><span>Card ${D.i} of ${lv.cards}</span><button data-k="lobby">Leave</button></div><div class="mid">${mid}</div></div><div class="pane say">${say}</div></div>`}
+
+function lobbyHTML(){
+  const mid=C.tut>0;
+  return`<div class="tutcard"><div><h2>Guided tutorial</h2><p>${C.tutDone?'You\'ve finished it, and you can run through it again any time.':'New to counting? Start here.'} It walks you through a scripted scenario one click at a time: what each card is worth, the number to hold in your head, a full round at the table, and the true count.</p></div><div class="opts"><button class="cbig" data-k="tut" data-v="${C.tut}" style="font:700 17px Figtree,sans-serif">${mid?'Continue tutorial':C.tutDone?'Replay tutorial':'Start tutorial'}</button>${mid?'<button class="btn" data-k="tut" data-v="0" style="font:600 15px Figtree,sans-serif">Start over</button>':''}</div></div>
+<div class="chead"><h2>Levels</h2><div class="seg" role="group" aria-label="Dealing pace"><span>Pace</span>${PACE.map(([n,v])=>`<button data-k="pace" data-v="${v}" aria-pressed="${C.pace===v}">${n}</button>`).join('')}</div><button class="btn" data-k="snd" aria-pressed="${!!S.sound}">${S.sound?'Sound on':'Sound off'}</button></div>
+<div class="lvs">${LV.map((l,i)=>{const r=C.rec[i];return`<div class="lv"><h3>${i+1}. ${l.n}</h3><p>${l.d}</p><p class="mute">${l.cards} cards, ${l.ms?`${l.g[1]>1?'a group':'one'} every ${+(l.ms*C.pace/1000).toFixed(1)}\u00a0s`:'at your own speed'}</p><span class="rec${r?.pass?' pass':''}">${r?`${r.pass?'Passed, best':'Best'} ${r.best}%`:'Not played yet'}</span><button class="btn" data-k="lv" data-v="${i}" aria-label="Play level ${i+1}, ${l.n}">Play</button></div>`}).join('')}</div>
+<div class="chead"><h2>Hi-Lo values</h2>${C.n?`<span class="mute">All levels so far: ${C.ok} of ${C.n} answers right (${Math.round(C.ok/C.n*100)}%)</span>`:''}</div>
+<div class="hilo"><div><b>+1</b>2, 3, 4, 5, 6</div><div><b>0</b>7, 8, 9</div><div><b>−1</b>10, J, Q, K, A</div></div>
+${C.n||C.tutDone?'<p style="margin-top:28px"><button class="btn" data-k="wipe">Reset counting progress</button></p>':''}`}
+function cRender(){
+  $('clead').hidden=cs!=='lobby';$('cc').innerHTML=cs==='tut'?tutHTML():cs==='drill'?drillHTML():lobbyHTML();
+  const m=cs==='drill'&&D.phase==='ask'?(matchMedia('(pointer:fine)').matches?$('c-rc'):null):$('cc').querySelector('[data-main]:not(:disabled)');m?.focus({preventScroll:true})}
+function cLobby(){clearTimeout(ctm);cs='lobby';D=T=null;cRender();scrollTo(0,0)}
+$('cc').addEventListener('click',e=>{
+  const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,v=+b.dataset.v;
+  if(k==='lobby')cLobby();
+  else if(k==='tut'){cs='tut';tGo(v);scrollTo(0,0)}
+  else if(k==='tnext')tGo(T.i+1);
+  else if(k==='tback')tGo(T.i-1);
+  else if(k==='opt')tAns(v);
+  else if(k==='lv'){dStart(v);scrollTo(0,0)}
+  else if(k==='go'||k==='step')dStep();
+  else if(k==='pause')dPause(!D.paused);
+  else if(k==='cont')dNext();
+  else if(k==='pace'){C.pace=v;cSave();cRender();$('cc').querySelector(`[data-k=pace][data-v="${v}"]`).focus({preventScroll:true})}
+  else if(k==='snd'){S.sound=!S.sound;if(S.sound)unlock();save();cRender();$('cc').querySelector('[data-k=snd]').focus({preventScroll:true})}
+  else if(k==='bump'){const i=$(b.dataset.t);i.value=sg((num(i.value)??0)+v)}
+  else if(k==='sign'){const i=$(b.dataset.t),n=num(i.value);i.value=n?sg(-n):'\u2212';}
+  else if(k==='wipe'){if(b.dataset.arm){C={rec:{},pace:C.pace,tut:0,tutDone:false,ok:0,n:0};cSave();cRender()}else{b.dataset.arm=1;b.textContent='Tap again to reset';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='Reset counting progress'}},3500)}}
+});
+$('cc').addEventListener('submit',e=>{e.preventDefault();dCheck()});
+document.addEventListener('keydown',e=>{
+  if(view!=='counting'||e.repeat||e.metaKey||e.ctrlKey||e.altKey||/INPUT|BUTTON|A/.test(e.target.tagName))return;
+  if(cs==='tut'&&e.key==='ArrowLeft'&&T.i)tGo(T.i-1);
+  else if(e.key===' '||e.key==='Enter'||e.key==='ArrowRight'){const m=$('cc').querySelector('[data-main]:not(:disabled)');if(m&&cs!=='lobby'){e.preventDefault();m.click()}}
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)dPause(true)});
+
 const VIEWS={menu:'Blackjack Trainer',counting:'Counting Coach',coach:'Blackjack Coach',casino:'Casino Floor'};
 let view='menu';
 function route(){
@@ -640,6 +858,8 @@ function route(){
   if(view==='menu'&&S){const st=S.stats;$('menu-live').textContent=st.n?`Your accuracy: ${Math.round(st.ok/st.n*100)}% over ${st.n} decision${st.n>1?'s':''}`:'Start with the count hidden'}
   if(view!=='coach')for(const t of document.querySelectorAll('body>.tag'))for(const an of t.getAnimations())an.finish();
   if(view==='coach'&&S)render();
+  if(view==='counting'){if(cs!=='drill')cRender()}else dPause(true);
+  if(view==='menu')$('menu-count').textContent=C.n?`Your accuracy: ${Math.round(C.ok/C.n*100)}% over ${C.n} answers`:C.tut?'Tutorial in progress':'Start with the tutorial';
   scrollTo(0,0);
 }
 addEventListener('hashchange',route);
