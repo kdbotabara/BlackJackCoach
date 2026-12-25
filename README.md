@@ -28,7 +28,7 @@ True counts are marked right if they round the exact figure up or down.
 - **Settings**: show the count, sound, practise only hard hands, soft hands or pairs
 - **Hi-Lo card counting** (hidden until you turn it on): running and true count at the top left, with +1 / 0 / −1 tags that move from each card to the count, and a suggested bet
 - **Insurance and even money** whenever the dealer shows an Ace, graded by the count (take it only at a true count of +3 or more)
-- **Sound effects** (synthesized, no audio files): soft taps for cards, a bell for correct plays and a buzzer for mistakes
+- **Sound effects** (synthesized, no audio files): soft taps for cards, a bell for correct plays and a buzzer for mistakes, quiet notes for menus and buttons, and a speaker button beside Back on every screen to mute it all
 - **Strategy chart** with your last decision outlined
 - Works on phones and computers, in light and dark mode, and respects reduced motion
 
@@ -38,7 +38,7 @@ True counts are marked right if they round the exact figure up or down.
 
 ### Keyboard
 
-H hit, S stand, D double, P split, R surrender, ? hint, Y/N insurance, C show/hide count, M sound on/off, Enter deal or next hand, Esc back.
+H hit, S stand, D double, P split, R surrender, ? hint, Y/N insurance, C show/hide count, M sound on/off (on any screen), Enter deal or next hand, Esc back.
 
 ## Running it
 

@@ -30,9 +30,11 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .tbl,.pg{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:max(16px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
 .tbl{background:radial-gradient(ellipse at 50% 38%,#1b7d55 0,#0f5f3f 55%,#0a4830 100%);color:#fff}
 .nav{display:grid;grid-template-columns:96px 1fr 96px;align-items:center;min-height:44px}
-.nav.one{grid-template-columns:44px 1fr 44px}
 .nav b{text-align:center;font-weight:600}
-.nav div{display:flex;gap:8px;justify-content:flex-end}
+@media(max-width:350px){.nav{grid-template-columns:92px 1fr 92px}.nav div{gap:4px}.nav b{font-size:15px;line-height:1.2}}
+.nav div{display:flex;gap:8px;justify-content:flex-end}.nav div:first-child{justify-content:flex-start}
+.off,.muted .on{display:none}.muted .off{display:inline}.muted [data-spk]{color:var(--mute)}.muted .tbl [data-spk]{color:#c3dccf}
+.mh{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1000px!important;margin-bottom:20px}
 .ib{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;text-decoration:none;color:inherit;background:var(--soft);transition:background .2s}
 .tbl .ib{background:rgba(0,0,0,.18)}.tbl .ib:hover{background:rgba(0,0,0,.32)}
 .pg>*{width:100%;max-width:620px;margin-inline:auto}
@@ -197,7 +199,7 @@ details[open]>summary::after{transform:rotate(-45deg)}
 .li .txt{display:block;font-size:15px}
 /* menu */
 .menu{display:grid;gap:14px;grid-template-rows:1fr 1fr auto;flex:1;max-width:1000px!important}
-#v-menu h1{max-width:1000px;margin:10px auto 20px}
+#v-menu h1{margin:0}
 .mode{border-radius:26px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;gap:16px;min-height:236px;color:#fff;text-decoration:none;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#1b7d55 0,#0f5f3f 55%,#0a4830 100%);transition:transform .25s var(--ease)}
 .mode:hover{transform:translateY(-2px)}.mode:active{transform:scale(.985)}
 .mode .art{display:flex;justify-content:center;--cw:100px;padding-top:8px;flex:1;align-items:center}
@@ -249,11 +251,11 @@ th.hit{color:var(--ink);font-weight:700}
 @media(max-height:720px){.bx{height:76px}.tbl{padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(14px,env(safe-area-inset-bottom))}.pills{margin-top:8px}.steps,.bar1{margin-top:8px}.mid{min-height:112px;gap:8px}.bub{min-height:60px;padding-block:8px}.tw .bub{min-height:76px}.foot{min-height:142px;gap:8px}.tbl .b{min-height:52px}.mode{min-height:200px}.mode .art{--cw:78px}.stage{gap:6px;padding:6px 0}.zone,.hand{gap:6px}.chip{width:60px;height:60px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after,dialog[open]{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}.gl,.tbl .b.sug{box-shadow:0 0 0 4px #ffe27a}.count em{display:none}}
 </style></head><body>
-<div class="view" id="v-menu"><div class="pg"><h1>Blackjack Trainer</h1><div class="menu" id="menu"></div></div></div>
+<div class="view" id="v-menu"><div class="pg"><div class="mh"><h1>Blackjack Trainer</h1><button class="ib" data-sound data-spk aria-label="Turn sound off"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button></div><div class="menu" id="menu"></div></div></div>
 <div class="view" id="v-counting" hidden><div id="cc"></div><p class="sr" id="tlive" aria-live="polite"></p></div>
 <div class="view" id="v-coach" hidden>
 <main class="tbl" id="tbl">
-<div class="nav"><a class="ib" href="#menu" aria-label="Menu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><b>Blackjack</b><div><a class="ib" href="#progress" aria-label="Progress"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20v-11"/></svg></a><button class="ib" data-sheet="settings" aria-label="Settings"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.5"/><circle cx="8" cy="16" r="2.5"/></svg></button></div></div>
+<div class="nav"><div><a class="ib" href="#menu" aria-label="Menu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><button class="ib" data-sound data-spk aria-label="Turn sound off"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button></div><b>Blackjack</b><div><a class="ib" href="#progress" aria-label="Progress"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20v-11"/></svg></a><button class="ib" data-sheet="settings" aria-label="Settings"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.5"/><circle cx="8" cy="16" r="2.5"/></svg></button></div></div>
 <div class="pills"><div style="min-height:32px"><div class="pl count" id="count"></div></div><div class="pl bank" id="bank"></div></div>
 <div class="stage">
 <div class="zone"><div class="lbl" id="dlbl">Dealer</div><div class="cards" id="dealer"></div></div>
@@ -262,11 +264,11 @@ th.hit{color:var(--ink);font-weight:700}
 </div>
 <div class="foot end" id="foot"><div class="msg" id="msg" aria-live="polite"></div><div id="ctrl" style="display:contents"></div></div>
 </main></div>
-<div class="view" id="v-progress" hidden><main class="pg"><div class="nav"><a class="ib" id="pback" href="#coach" aria-label="Back"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><b>Progress</b><span></span></div><div id="stats"></div></main></div>
-<div class="view" id="v-chart" hidden><main class="pg"><div class="nav"><a class="ib" id="cback" href="#progress" aria-label="Back"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><b>Strategy chart</b><span></span></div>
+<div class="view" id="v-progress" hidden><main class="pg"><div class="nav"><div><a class="ib" id="pback" href="#coach" aria-label="Back"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><button class="ib" data-sound data-spk aria-label="Turn sound off"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button></div><b>Progress</b><span></span></div><div id="stats"></div></main></div>
+<div class="view" id="v-chart" hidden><main class="pg"><div class="nav"><div><a class="ib" id="cback" href="#progress" aria-label="Back"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><button class="ib" data-sound data-spk aria-label="Turn sound off"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button></div><b>Strategy chart</b><span></span></div>
 <p class="mute" id="cnote" style="margin-top:18px"></p><div class="charts" id="chart"></div>
 <div class="legend"><span><i style="background:var(--cH)"></i>H hit</span><span><i style="background:var(--cS)"></i>S stand</span><span><i style="background:var(--cD)"></i>D double, else hit</span><span><i style="background:var(--cD)"></i>Ds double, else stand</span><span><i style="background:var(--cP)"></i>P split</span><span><i style="background:var(--cR)"></i>R surrender, else hit</span></div></main></div>
-<div class="view" id="v-casino" hidden><main class="pg"><div class="nav"><a class="ib" href="#menu" aria-label="Menu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><b>Casino floor</b><span></span></div><h1>Coming soon</h1><div class="mock"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><pattern id="cb5" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#b31d33"/><rect width="4" height="8" fill="#8f1427"/></pattern><radialGradient id="fg5" cx="50%" cy="30%" r="80%"><stop offset="0" stop-color="#16754c"/><stop offset="1" stop-color="#08402a"/></radialGradient></defs>
+<div class="view" id="v-casino" hidden><main class="pg"><div class="nav"><div><a class="ib" href="#menu" aria-label="Menu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><button class="ib" data-sound data-spk aria-label="Turn sound off"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button></div><b>Casino floor</b><span></span></div><h1>Coming soon</h1><div class="mock"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><pattern id="cb5" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#b31d33"/><rect width="4" height="8" fill="#8f1427"/></pattern><radialGradient id="fg5" cx="50%" cy="30%" r="80%"><stop offset="0" stop-color="#16754c"/><stop offset="1" stop-color="#08402a"/></radialGradient></defs>
 <defs><linearGradient id="heat25"><stop offset="0" stop-color="#45d184"/><stop offset=".6" stop-color="#ffd166"/><stop offset="1" stop-color="#ff5c70"/></linearGradient></defs>
 <g transform="translate(356.62384398360274 91.90348250165943)"><circle r="22" fill="#0a3322" stroke="rgba(255,255,255,.55)" stroke-width="3"/><text y="5" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="Inter,sans-serif">P1</text></g><g transform="translate(312.5664992024562 160.63906190493782)"><circle r="22" fill="#0a3322" stroke="rgba(255,255,255,.55)" stroke-width="3"/><text y="5" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="Inter,sans-serif">P2</text></g><g transform="translate(240.94894952264153 199.83799151951376)"><circle r="22" fill="#0a3322" stroke="rgba(255,255,255,.55)" stroke-width="3"/><text y="5" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="Inter,sans-serif">P3</text></g><g transform="translate(159.3056688551424 199.90300626527528)"><circle r="22" fill="#d7263d" stroke="rgba(255,255,255,.55)" stroke-width="3"/><text y="5" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="Inter,sans-serif">You</text></g><g transform="translate(87.62577971631984 160.81818826499148)"><circle r="22" fill="#0a3322" stroke="rgba(255,255,255,.55)" stroke-width="3"/><text y="5" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="Inter,sans-serif">P4</text></g><g transform="translate(43.459018890887336 92.15286409581387)"><circle r="22" fill="#0a3322" stroke="rgba(255,255,255,.55)" stroke-width="3"/><text y="5" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="Inter,sans-serif">P5</text></g>
 <g transform="translate(200 46)"><g transform="translate(-14 0) rotate(0)"><rect x="-15.0" y="-21.0" width="30" height="42" rx="6" fill="#fdfcf8" stroke="rgba(0,0,0,.15)"/><text x="-9.0" y="-5.0" font-size="14" font-weight="700" fill="#c8102e" font-family="Inter,sans-serif">9</text><text x="0" y="7.0" font-size="22" text-anchor="middle" fill="#c8102e">♦&#xFE0E;</text></g><g transform="translate(14 0) rotate(0)"><rect x="-15.0" y="-21.0" width="30" height="42" rx="6" fill="url(#cb5)" stroke="#fdfcf8" stroke-width="3"/></g></g>
@@ -416,6 +418,23 @@ let AC=null,soundSeen=new Set();
 function unlock(){if(!S||!S.sound)return;try{AC??=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 function au(){return S.sound&&AC&&AC.state==='running'?AC:null}
 function env(a,g,t,peak,att,dec){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+att);g.gain.exponentialRampToValueAtTime(0.0001,t+att+dec)}
+/* interface sounds: short, quiet sine notes. A rise goes forward or on, a fall goes back or off. */
+const UI={tick:[[660,0,.05]],go:[[523,0,.09],[784,.07,.14]],back:[[659,0,.09],[440,.07,.14]],on:[[587,0,.06],[880,.05,.1]],off:[[587,0,.06],[392,.05,.1]]};
+function ui(k){
+  if(!S||!S.sound)return;unlock();if(!AC)return;
+  const play=()=>{const a=au();if(!a)return;for(const[f,at,d]of typeof k==='number'?[[k,0,.09]]:UI[k]){const t=a.currentTime+.005+at,o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f;env(g,g,t,.06,.006,d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.03)}};
+  AC.state==='running'?play():AC.resume().then(play).catch(()=>{})}
+/* which sound a control makes. Deal, moves and answers stay silent here: cards, bell and buzzer cover them. */
+function uiFor(b){
+  const d=b.dataset;
+  if(b.tagName==='SUMMARY')return'tick';
+  if(b.tagName==='A')return/^(Back|Menu)$/.test(b.ariaLabel||b.getAttribute('aria-label')||'')?'back':'go';
+  if('close' in d||d.k==='lobby'||b.id==='sheet')return'back';
+  if(d.sheet||'hint' in d||'drill' in d||['tut','lv'].includes(d.k))return'go';
+  if('count' in d)return S.showCount?'off':'on';
+  if(d.b)return{10:523,25:587,50:659,100:784}[d.b];
+  if(d.f||d.pace||'next' in d||'rebuy' in d||['reset','wipe'].includes(b.id)||['go','pause','cont','bump','sign','tset'].includes(d.k))return'tick'}
+document.addEventListener('click',e=>{const b=e.target.id==='sheet'?e.target:e.target.closest('a,button,summary'),k=b&&uiFor(b);if(k)ui(k)},true);
 function snap(delay,soft){const a=au();if(!a)return;const t=a.currentTime+delay,r=Math.random(),f=(soft?190:230)*(.94+r*.12);
   const o=a.createOscillator(),lp=a.createBiquadFilter(),g=a.createGain();o.type='sine';
   o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.6,t+.06);
@@ -622,7 +641,7 @@ function sheetHTML(){
   if(sheet==='why'&&f)return`<h1 id="sheet-t">${f.q}</h1><p>${f.w}</p>${evBars(f)}${!f.ok&&f.cost>=.01?`<p class="mute">You chose ${NAME[f.c].toLowerCase()}. Over time that costs about ${m2(f.cost)} each time.</p>`:''}${f.key?'<a class="txt" href="#chart" style="display:flex;align-items:center;text-decoration:none">See it on the chart</a>':''}${got}`;
   if(sheet==='hint'&&S.hint)return`<h1 id="sheet-t">Things to think about</h1>${S.hint.map(x=>`<p>${x}</p>`).join('')}${got}`;
   const cnt=view==='counting',fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
-  return`<h1 id="sheet-t">Settings</h1><div>${cnt?'':sw('data-count',S.showCount,'Show the count','Top left of the table')}${sw('data-sound',S.sound,'Sound','Cards, bell and buzzer')}</div>${cnt?seg('Dealing pace','data-pace',PACE.map(([n,v])=>[v,n]),C.pace)+`<p class="mute">From the next level you start. Levels 2 to 5 need Normal or Faster to pass.</p>`:seg('Practise','data-f',[['any','All'],['hard','Hard'],['soft','Soft'],['pair','Pairs']],S.focus)+(S.focus==='any'?'':'<p class="mute">From the next hand. Practice hands aren\'t dealt from the shoe, so only the dealer\'s cards are counted.</p>')}${cnt?'':`<div><details><summary>Table rules</summary><p class="mute">6 decks. Dealer stands on soft 17. Blackjack pays 3 to 2. Double on any first two cards, also after a split. Split up to 4 hands. Late surrender.</p></details>${fine?'<details><summary>Keyboard shortcuts</summary><p class="mute">H hit, S stand, D double, P split, R surrender. ? for a hint, Y or N for insurance, Enter to deal, C for the count, M for sound.</p></details>':''}</div>`}${done}`}
+  return`<h1 id="sheet-t">Settings</h1><div>${cnt?'':sw('data-count',S.showCount,'Show the count','Top left of the table')}${sw('data-sound',S.sound,'Sound','Cards, menus and coach')}</div>${cnt?seg('Dealing pace','data-pace',PACE.map(([n,v])=>[v,n]),C.pace)+`<p class="mute">From the next level you start. Levels 2 to 5 need Normal or Faster to pass.</p>`:seg('Practise','data-f',[['any','All'],['hard','Hard'],['soft','Soft'],['pair','Pairs']],S.focus)+(S.focus==='any'?'':'<p class="mute">From the next hand. Practice hands aren\'t dealt from the shoe, so only the dealer\'s cards are counted.</p>')}${cnt?'':`<div><details><summary>Table rules</summary><p class="mute">6 decks. Dealer stands on soft 17. Blackjack pays 3 to 2. Double on any first two cards, also after a split. Split up to 4 hands. Late surrender.</p></details>${fine?'<details><summary>Keyboard shortcuts</summary><p class="mute">H hit, S stand, D double, P split, R surrender. ? for a hint, Y or N for insurance, Enter to deal, C for the count, M for sound.</p></details>':''}</div>`}${done}`}
 function drawSheet(){const o=[...document.querySelectorAll('#sheet details')].map(d=>d.open);refocus('#sheet',()=>put('sheet-in',sheetHTML()));document.querySelectorAll('#sheet details').forEach((d,i)=>{if(o[i])d.open=true})}
 function openSheet(k){sheet=k;dPause(true);$('sheet-in')._h='';$('sheet').scrollTop=0;drawSheet();$('sheet').showModal()}
 $('sheet').addEventListener('click',e=>{if(e.target===$('sheet')||e.target.closest('[data-close],a'))$('sheet').close()});
@@ -657,7 +676,9 @@ function nextHand(){
   if(S.phase!=='done')return;S.phase='bet';S.dealer=[];S.hands=[];S.fbNow=false;S.msg='';S.msg2='';
   if(S.bank>=10&&S.bank<S.bet)S.bet=[100,50,25,10].find(b=>b<=S.bank);render()}
 const arm=(b,t,go)=>{if(b.dataset.arm){go();return}const o=b.textContent;b.dataset.arm=1;b.textContent=t;setTimeout(()=>{if(b.isConnected&&b.dataset.arm){delete b.dataset.arm;b.textContent=o}},3500)};
-const toggle=k=>{S[k]=!S[k];if(k==='sound'&&S.sound)unlock();save();render()};
+const showSound=()=>{document.documentElement.classList.toggle('muted',!S.sound);for(const b of document.querySelectorAll('[data-spk]'))b.setAttribute('aria-label','Turn sound '+(S.sound?'off':'on'))};
+const toggle=k=>{S[k]=!S[k];if(k==='sound'){showSound();ui('on')}save();render()};
+$('sheet').addEventListener('cancel',()=>ui('back'));
 document.addEventListener('click',e=>{
   unlock();
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -679,17 +700,17 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{
   unlock();
   if($('sheet').open)return;
-  if(e.key==='Escape'&&view!=='menu'){location.hash=view==='progress'?origin:view==='chart'?'progress':'menu';return}
-  if(view!=='coach')return;
+  if(e.key==='Escape'&&view!=='menu'){ui('back');location.hash=view==='progress'?origin:view==='chart'?'progress':'menu';return}
   if(e.repeat||e.metaKey||e.ctrlKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+  if(e.key.toLowerCase()==='m'){toggle('sound');return}
+  if(view!=='coach')return;
   const a=KEYS[e.key.toLowerCase()],P=S.phase,btn=/BUTTON|^A$/.test(e.target.tagName);
   if(e.key===' '&&!btn)e.preventDefault();
   if(P==='ins'&&/^[yn]$/i.test(e.key)){e.preventDefault();insure(e.key.toLowerCase()==='y');return}
   if(a&&P==='play'){e.preventDefault();act(a)}
   else if(e.key==='?'&&['play','ins'].includes(P)){e.preventDefault();showHint()}
-  else if(e.key.toLowerCase()==='c')toggle('showCount');
-  else if(e.key.toLowerCase()==='m')toggle('sound');
-  else if((e.key==='Enter'||e.key===' ')&&!btn){e.preventDefault();if(P==='done')nextHand();else if(P==='bet'&&S.bank>=10)deal()}
+  else if(e.key.toLowerCase()==='c'){ui(S.showCount?'off':'on');toggle('showCount')}
+  else if((e.key==='Enter'||e.key===' ')&&!btn){e.preventDefault();if(P==='done'){ui('tick');nextHand()}else if(P==='bet'&&S.bank>=10)deal()}
 });
 function start(d){
   const saved=load()||{};
@@ -697,6 +718,7 @@ function start(d){
   S.rc??=0;S.showCount??=saved.ui===2?saved.showCount??false:false;S.sound??=saved.sound??true;
   for(const c of S.dealer)soundSeen.add(c.id+''),soundSeen.add('b'+c.id);for(const h of S.hands)for(const c of h.cards)soundSeen.add(c.id+'');
   for(const h of S.hands)for(const c of h.cards)seen.add(c.id);for(const c of S.dealer)seen.add(c.id);
+  showSound();
   if(S.phase==='dealer')dealerPlay();
   if(S.phase==='bet'){if(S.bank<10)S.bank=1000;if(S.bank<S.bet)S.bet=[100,50,25,10].find(b=>b<=S.bank)}
   render()}
@@ -720,7 +742,7 @@ const trayBox=(k,t='Discard tray')=>`<div class="tray"><div class="bx" role="img
 const recapRow=(cards,from)=>{let t=from;return`<div class="recap">${cards.map(c=>{t+=hl(c);return`<span><span class="${isRed(c)?'r':''}" style="padding:0;display:block">${c.r}${c.s}\uFE0E</span><em>${sg(t)}</em></span>`}).join('')}</div>`};
 
 /* playable tutorial: five scripted hands on the blackjack table. Every wait is a move the player makes. */
-const RND=['Count one card at a time','Count a whole table','Cancel pairs','Count in your head','Bet with the count'],BASE=[0,1,-1,0,6],BANK=[1000,1010,1000,1020,1010];
+const RND=['Count each card','Count a whole table','Cancel pairs','Count in your head','Bet the count'],BASE=[0,1,-1,0,6],BANK=[1000,1010,1000,1020,1010];
 let B=null;
 const you=()=>B.seats[B.seats.length-1];
 const still=b=>{if(B!==b)throw'left'};
@@ -840,7 +862,8 @@ function railHTML(){
   if(r.m==='set')return row(`<button class="b v" data-k="tset" data-v="-1" aria-label="Down 1">−</button><span class="start" style="padding:0;flex:1.2;display:grid;place-items:center;border-radius:16px"><b>${sg(B.val)}</b></span><button class="b v" data-k="tset" data-v="1" aria-label="Up 1">+</button>`)+row(btn('lock','Lock it in',' w'));
   if(r.m==='end')return row(btn('l1','Play level 1',' w','data-main'))+row(btn('again','Play it again'));
   return r.m==='pair'?'<p class="msg">Tap two cards on the table</p>':''}
-const cNav=(t,lobby)=>`<div class="nav${lobby?'':' one'}">${lobby?`<a class="ib" href="#menu" aria-label="Menu">${IC.back}</a>`:`<button class="ib" data-k="lobby" aria-label="All levels">${IC.back}</button>`}<b>${t}</b><div>${lobby?`<a class="ib" href="#progress" aria-label="Progress">${IC.bars}</a>`:''}<button class="ib" data-sheet="settings" aria-label="Settings">${IC.gear}</button></div></div>`;
+const SPK=()=>`<button class="ib" data-sound data-spk aria-label="Turn sound ${S.sound?'off':'on'}">${document.querySelector('[data-spk] svg').outerHTML}</button>`;
+const cNav=(t,lobby)=>`<div class="nav"><div>${lobby?`<a class="ib" href="#menu" aria-label="Menu">${IC.back}</a>`:`<button class="ib" data-k="lobby" aria-label="All levels">${IC.back}</button>`}${SPK()}</div><b>${t}</b><div>${lobby?`<a class="ib" href="#progress" aria-label="Progress">${IC.bars}</a>`:''}<button class="ib" data-sheet="settings" aria-label="Settings">${IC.gear}</button></div></div>`;
 function tutHTML(){
   const b=B,n=b.badge==='show'?sg(b.rc):'?',bump=b.bump;b.bump=false;
   const dt=b.dealer.length?total(b.dealer).t:0,dl=!b.dealer.length?'Dealer':b.dealer.some(c=>c.down)||b.dealer.length<2?`Dealer shows <b>${uname(val(b.dealer[0].r))}</b>`:`Dealer <b>${dt>21?'busts, '+dt:dt}</b>`;
