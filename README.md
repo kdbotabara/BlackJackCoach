@@ -1,8 +1,16 @@
-# Blackjack Coach
+# Blackjack Trainer
 
-A single-page blackjack trainer. Play hands and get instant feedback on every decision against basic strategy.
+A single-page blackjack trainer in three stages, chosen from a menu when the app opens:
 
-## Features
+1. **Counting coach** (in development): practise keeping the Hi-Lo count yourself, with surprise count checks.
+2. **Blackjack coach** (ready): play hands and get instant feedback on every decision against basic strategy.
+3. **Casino floor** (in development): a full table with simulated players, real betting and a pit boss heat meter.
+
+Each stage has its own address (`#counting`, `#coach`, `#casino`), and Esc returns to the menu.
+
+## Blackjack coach
+
+### Features
 
 - **Strategy feedback** on every hit, stand, double, split or surrender, with an explanation of the best play and why
 - **Instant animations**: a green stamp and chip burst for correct plays, a shake and red stamp naming the best play for mistakes
@@ -17,13 +25,13 @@ A single-page blackjack trainer. Play hands and get instant feedback on every de
 - **Bet size advice** from the true count, with the suggested chip outlined and a running tally of how often you followed it
 - **Basic strategy chart** with your last decision highlighted
 
-## Table rules
+### Table rules
 
 6 decks, dealer stands on soft 17, double on any two cards (including after a split), late surrender, split up to 4 hands (split aces get one card), blackjack pays 3 to 2.
 
-## Keyboard
+### Keyboard
 
-H hit, S stand, D double, P split, R surrender, ? hint, Y/N insurance, C show/hide count, M sound on/off, Enter deal.
+H hit, S stand, D double, P split, R surrender, ? hint, Y/N insurance, C show/hide count, M sound on/off, Enter deal, Esc menu.
 
 ## Running it
 
