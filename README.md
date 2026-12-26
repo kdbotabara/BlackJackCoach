@@ -4,7 +4,7 @@ A single-page blackjack trainer in three stages, chosen from a menu when the app
 
 1. **Counting coach** (ready): learn to keep the Hi-Lo count yourself, with a guided tutorial and five levels.
 2. **Blackjack coach** (ready): play hands and get instant feedback on every decision against basic strategy.
-3. **Casino floor** (in development): a full table with simulated players, real betting and a pit boss heat meter.
+3. **Casino floor** (ready): the test. A living table with other players and a pit boss, no help, and a report when you leave.
 
 Each stage has its own address (`#counting`, `#coach`, `#casino`, plus `#progress` and `#chart`), and Esc goes back.
 
@@ -32,6 +32,18 @@ True counts are marked right if they round the exact figure up or down.
 - **Sound effects** (synthesized, no audio files): soft taps for cards, a bell for correct plays and a buzzer for mistakes, quiet notes for menus and buttons, and a speaker button beside Back on every screen to mute it all
 - **Strategy chart** with your last decision outlined
 - Works on phones and computers, in light and dark mode, and respects reduced motion
+
+## Casino floor
+
+- **Three tables**: Corner table ($10), Main floor ($25) and High limit ($100), which unlocks with a score of 80 over 20 hands on the main floor. Harder tables deal faster, put a clock on your turn and have a stricter pit boss
+- **A living table**: the dealer deals by hand, and other players join and leave at random, even mid-hand
+- **No help**: no count, totals, hints or coach. The dealer asks for your count at each shuffle, and you see the answer in the report
+- **The pit boss** reacts to how your bets change, most of all when they follow the count. Watch what he does: he can have you asked to leave
+- **Every move**: hit, stand, double, split up to 4 hands, double after a split, surrender, insurance and even money
+- **A report** with four scores (Counting, Playing, Betting, Unnoticed), how much of your result was luck, and the moments that mattered most. Well-known count-based plays are marked right
+- **A saved bankroll**. Going broke or being asked to leave starts you again at $1,000, and Start fresh clears the casino without touching your other progress
+
+Keyboard at the table: 1 to 4 pick a bet, Enter deals, then H, S, D, P, R, and Y/N for insurance.
 
 ### Table rules
 
