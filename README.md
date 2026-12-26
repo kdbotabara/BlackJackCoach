@@ -28,14 +28,14 @@ True counts are marked right if they round the exact figure up or down.
 - **Progress screen**: accuracy by hard hands, soft hands and pairs, the one thing to work on next with a practice button, habits, recent mistakes and what they cost
 - **Settings**: show the count, sound, practise only hard hands, soft hands or pairs
 - **Hi-Lo card counting** (hidden until you turn it on): running and true count at the top left, with +1 / 0 / −1 tags that move from each card to the count, and a suggested bet
-- **Insurance and even money** whenever the dealer shows an Ace, graded by the count (take it only at a true count of +3 or more)
+- **Insurance and even money** whenever the dealer shows an Ace, graded by the count when it's showing (take it only at a true count of +3 or more), and by basic strategy when it's hidden
 - **Sound effects** (synthesized, no audio files): soft taps for cards, a bell for correct plays and a buzzer for mistakes, quiet notes for menus and buttons, and a speaker button beside Back on every screen to mute it all
 - **Strategy chart** with your last decision outlined
 - Works on phones and computers, in light and dark mode, and respects reduced motion
 
 ### Table rules
 
-6 decks, dealer stands on soft 17, double on any two cards (including after a split), late surrender, split up to 4 hands (split aces get one card), blackjack pays 3 to 2.
+6 decks, shuffled only between hands, dealer stands on soft 17, double on any two cards (including after a split), late surrender, split up to 4 hands (split aces get one card), blackjack pays 3 to 2.
 
 ### Keyboard
 

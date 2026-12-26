@@ -278,7 +278,7 @@ th.hit{color:var(--ink);font-weight:700}
 <script>
 {
 const RANKS=['A','2','3','4','5','6','7','8','9','10','J','Q','K'],SUITS=['♠','♥','♦','♣'];
-const BUST={2:35,3:37,4:40,5:42,6:42,7:26,8:24,9:23,10:21,11:17};
+const BUST={2:35,3:37,4:40,5:42,6:42,7:26,8:24,9:23,10:23,11:17};
 const HARD={8:'HHHHHHHHHH',9:'HDDDDHHHHH',10:'DDDDDDDDHH',11:'DDDDDDDDDH',12:'HHSSSHHHHH',13:'SSSSSHHHHH',14:'SSSSSHHHHH',15:'SSSSSHHHRH',16:'SSSSSHHRRR',17:'SSSSSSSSSS'};
 const SOFT={13:'HHHDDHHHHH',14:'HHHDDHHHHH',15:'HHDDDHHHHH',16:'HHDDDHHHHH',17:'HDDDDHHHHH',18:'SddddSSHHH',19:'SSSSSSSSSS',20:'SSSSSSSSSS'};
 const PAIR={11:'PPPPPPPPPP',10:'SSSSSSSSSS',9:'PPPPPSPPSS',8:'PPPPPPPPPP',7:'PPPPPPHHHH',6:'PPPPPHHHHH',5:'DDDDDDDDHH',4:'HHHPPHHHHH',3:'PPPPPPHHHH',2:'PPPPPPHHHH'};
@@ -297,21 +297,21 @@ const CON={basics:['Automatic hands','Always hit hard 8 or less and always stand
 dbl:['Doubling on 9, 10 and 11','Double 11 against everything except an Ace, 10 against 2 to 9, and 9 against 3 to 6. Anywhere else, or after a third card, just hit.','hard'],
 stiffWeak:['Hard 12 to 16 vs dealer 2 to 6','Stand on 13 to 16 against 2 to 6 and let the dealer bust, because the dealer has to draw to 17. The one exception: hit 12 against a 2 or 3.','hard'],
 stiffStrong:['Hard 12 to 16 vs dealer 7 to Ace','Against 7 through Ace, assume the dealer makes 17 or better. Standing on 12 to 16 only wins on a dealer bust, so keep hitting, even though the bust risk feels scary.','hard'],
-surr:['Surrender spots','Surrender only three hands: 16 against 9, 10 or Ace, and 15 against 10, and only as your first move. Every other hand gets played out.','hard'],
+surr:['Surrender spots','Surrender in only four spots: 16 against 9, 10 or Ace, and 15 against 10, and only as your first move. Every other hand gets played out.','hard'],
 softLow:['Soft 13 to 17 (A,2 to A,6)','Never stand on soft 17 or less: the ace means you cannot bust on the next card. Double against the dealer\'s weakest cards (A,2 and A,3 vs 5 to 6, A,4 and A,5 vs 4 to 6, A,6 vs 3 to 6), otherwise hit.','soft'],
 soft18:['Soft 18 (A,7)','A,7 is the trickiest hand in the chart. Double against 3 to 6, stand against 2, 7 and 8, and hit against 9, 10 and Ace.','soft'],
-alwaysSplit:['Aces and 8s','Always split Aces and 8s, against any upcard. A soft 12 and a hard 16 are both far worse than two fresh hands.','pair'],
+alwaysSplit:['Aces and 8s','Always split Aces and 8s, against any upcard. A soft 12 and a hard 16 are both worse than two fresh hands.','pair'],
 neverSplit:['10s and 5s','Never split 10s (stand on your 20) or 5s (play them as a hard 10 and double against 2 to 9).','pair'],
 ins:['Insurance','Insurance is a side bet that the hole card is a 10. A fresh shoe gives that about 31% of the time, but you need over 33% to profit, so basic strategy never takes it. Card counters take it only at a true count of +3 or more.',null],
 condSplit:['Splitting 2s, 3s, 4s, 6s, 7s and 9s','Split 2s, 3s and 7s against 2 to 7, 6s against 2 to 6, 4s only against 5 or 6, and 9s against 2 to 9 except 7. Against stronger upcards, don\'t split.','pair']};
-const TEND={overHit:['You hit when you should stand','Before taking a card on 12 or more, check the dealer: against 2 to 6, the dealer\'s bust chance usually beats yours.'],
+const TEND={overHit:['You hit when you should stand','Before taking a card on 12 or more, check the dealer: against 2 to 6 the dealer busts 35% to 42% of the time. So standing on 13 to 16, or on 12 against 4 to 6, loses less than hitting.'],
 underHit:['You stand when you should hit','Standing on a weak total only wins if the dealer busts. Against a strong upcard that is rarely enough, so take the card.'],
-missDbl:['You miss doubles','Doubles are where basic strategy earns most of its edge. When you have 9 to 11 or a soft hand against a weak dealer, put the extra bet out.'],
+missDbl:['You miss doubles','Doubles are a big part of what basic strategy earns, second only to knowing when to hit or stand. When you have 9 to 11 or a soft hand against a weak dealer, put the extra bet out.'],
 overDbl:['You double when you shouldn\'t','Doubling locks you to one card for twice the money. Save it for 9 to 11 and soft hands against weak upcards.'],
 missSplit:['You miss splits','Splitting is about escaping a bad total (16, soft 12) or attacking a weak dealer with two hands.'],
 overSplit:['You split when you shouldn\'t','Don\'t break up good totals (20) or turn a good doubling hand (two 5s) into two bad ones.'],
 missSurr:['You miss surrenders','Hard 16 vs 9, 10 or Ace and hard 15 vs 10 lose so often that giving up half the bet is cheaper.'],
-tookIns:['You take insurance when you shouldn\'t','Below a true count of +3, insurance loses about 7.7% of what you put on it. Decline it, including even money on a blackjack.'],
+tookIns:['You take insurance when you shouldn\'t','Insurance only pays at a true count of +3 or more. In a fresh shoe it loses over 7% of what you put on it. Below +3, decline it, including even money on a blackjack.'],
 skipIns:['You skip insurance at high counts','At a true count of +3 or more the shoe is rich in 10s and insurance becomes a winning bet. That\'s one of the most valuable count plays.'],
 overSurr:['You surrender too much','Surrender only helps in four spots: hard 16 vs 9, 10 or Ace and hard 15 vs 10. Everywhere else, playing on loses less than half.']};
 function concept(a,u){
@@ -335,7 +335,9 @@ const evS=(t,u)=>{if(t>21)return-1;const D=dealerDist(u);let e=D[5];for(let i=0;
 function evH(t,s,u){const k=t+'|'+s+'|'+u;if(k in HM)return HM[k];let e=0;for(const c of CV){const[n,ns]=addc(t,s,c);e+=PR[c]*(n>21?-1:Math.max(evS(n,u),evH(n,ns,u)))}return HM[k]=e}
 function evD(t,s,u){let e=0;for(const c of CV)e+=PR[c]*evS(addc(t,s,c)[0],u);return 2*e}
 function evP(v,u){let e=0;for(const c of CV){const[n,ns]=addc(v,v===11,c);e+=PR[c]*(v===11?evS(n,u):Math.max(evS(n,u),evH(n,ns,u),evD(n,ns,u)))}return 2*e}
-function evAll(h,u,o){const T=total(h.cards),r={H:evH(T.t,T.soft,u),S:evS(T.t,u)};if(o.dbl)r.D=evD(T.t,T.soft,u);if(o.split)r.P=evP(val(h.cards[0].r),u);if(o.surr)r.R=-.5;return r}
+/* A,2 v 5 and A,4 v 4 are too close for the estimate, so they use exact 6-deck figures */
+const EXACT={'13-5':{H:.1373,S:-.1594,D:.1399},'15-4':{H:.0594,S:-.2040,D:.0624}};
+function evAll(h,u,o){const T=total(h.cards),x=h.cards.length===2&&T.soft&&EXACT[T.t+'-'+u],r=x?{H:x.H,S:x.S}:{H:evH(T.t,T.soft,u),S:evS(T.t,u)};if(o.dbl)r.D=x?x.D:evD(T.t,T.soft,u);if(o.split)r.P=evP(val(h.cards[0].r),u);if(o.surr)r.R=-.5;return r}
 const m2=n=>'$'+n.toFixed(2);
 const decksLeft=()=>(S.shoe?S.shoe.length:312)/52;
 const trueCount=(rc=S.rc)=>rc/Math.max(decksLeft(),.5);
@@ -346,7 +348,9 @@ const inPlay=()=>['done','bet'].includes(S.phase)?0:S.hands.reduce((s,h)=>s+h.be
 function save(){try{localStorage.setItem('bj-coach',JSON.stringify({ui:2,bank:S.bank+inPlay(),bet:S.bet,focus:S.focus,showCount:S.showCount,sound:S.sound,stats:S.stats}))}catch(e){}}
 function newShoe(){const a=[];for(let d=0;d<6;d++)for(const r of RANKS)for(const s of SUITS)a.push({r,s});for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const hl=c=>{const v=val(c.r);return v<=6?1:v>=10?-1:0};
-function draw(hole){if(!S.shoe||S.shoe.length<78){S.shoe=newShoe();S.rc=0;S.msg2='Fresh shoe. The count is back to 0.'}const c=S.shoe.pop();c.id=++S.cid;if(!hole)S.rc+=hl(c);return c}
+function draw(hole){if(!S.shoe||!S.shoe.length){S.shoe=newShoe();S.rc=0}const c=S.shoe.pop();c.id=++S.cid;if(!hole)S.rc+=hl(c);return c}
+/* the shoe is only shuffled between hands, before the next bet, as in a casino */
+function freshen(){if(S.shoe&&S.shoe.length<78){S.shoe=newShoe();S.rc=0;S.msg2='Fresh shoe. The count is back to 0.'}}
 function reveal(){if(!S.reveal){S.reveal=true;S.rc+=hl(S.dealer[1])}}
 const rc=r=>({r,s:SUITS[Math.floor(Math.random()*4)],id:++S.cid,nc:1});
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -357,10 +361,12 @@ function rig(f){
 }
 
 function opts(h){return{dbl:h.cards.length===2&&!h.aces,split:isPair(h)&&S.hands.length<4&&!h.aces,surr:h.cards.length===2&&S.hands.length===1}}
+/* doubling and splitting need a second bet: without the chips for it, coach the best move that's left */
+const afford=(h,o)=>S.bank>=h.bet?o:{...o,dbl:false,split:false,noD:o.dbl,noP:o.split};
 function advise(h,u,o){
   const col=u-2,T=total(h.cards);let kind,row,code,note='';
   if(isPair(h)){const pv=val(h.cards[0].r);
-    if(PAIR[pv][col]==='P'&&!o.split)note="You already have four hands, so you can't split again. ";
+    if(PAIR[pv][col]==='P'&&!o.split)note=o.noP?"You don't have the chips to split, so play it as one hand. ":"You already have four hands, so you can't split again. ";
     else{kind='pair';row=pv;code=PAIR[pv][col]}}
   if(!kind){
     if(T.soft&&T.t>=13&&T.t<=20){kind='soft';row=T.t;code=SOFT[row][col]}
@@ -368,16 +374,16 @@ function advise(h,u,o){
     else{kind='hard';row=Math.min(17,Math.max(8,T.t));code=T.t>=17?'S':HARD[row][col]}
   }
   const act=code==='D'?(o.dbl?'D':'H'):code==='d'?(o.dbl?'D':'S'):code==='R'?(o.surr?'R':'H'):code;
-  return{kind,row,col,code,act,t:T.t,soft:T.soft,note};
+  return{kind,row,col,code,act,t:T.t,soft:T.soft,note,noD:o.noD};
 }
 function why(a,u){
   const t=a.t,bu=BUST[u],U=art(u),bp=bustPct(t),un=uname(u);let x;
-  const fb=(a.code==='D'&&a.act==='H')?' You can only double on your first two cards, so hit instead.':(a.code==='d'&&a.act==='S')?' You can only double on your first two cards, so stand instead.':(a.code==='R'&&a.act==='H')?' Surrender is only allowed as your first move on an unsplit hand, so hit instead.':'';
+  const fb=(a.noD&&/^d$/i.test(a.code))?` You don't have the chips to double, so ${a.act==='H'?'hit':'stand'} instead.`:(a.code==='D'&&a.act==='H')?' You can only double on your first two cards, so hit instead.':(a.code==='d'&&a.act==='S')?' You can only double on your first two cards, so stand instead.':(a.code==='R'&&a.act==='H')?' Surrender is only allowed as your first move on an unsplit hand, so hit instead.':'';
   if(a.kind==='pair'){const p=a.row;
     if(p===11)x='Never play two aces as a soft 12. Split them: each ace starts a new hand where any 10-value card (4 of every 13) makes 21.';
-    else if(p===10)x='Your 20 already wins about 4 hands in 5. Splitting trades a near-certain winner for two average hands. Stand.';
-    else if(p===9)x=a.code==='P'?`Two hands starting from 9 earn more than one 18 against ${U}; 18 is only a middling total there.`:u===7?'Against a 7 the dealer most often makes 17, which your 18 already beats. Stand.':`${cap(U)} often ends on 19 or 20. Splitting would only put twice the money on two hands that are behind. Stand.`;
-    else if(p===8)x='16 is the worst total in blackjack: hitting busts 62% of the time and standing rarely wins. Two hands starting from 8 do far better, against any upcard.';
+    else if(p===10)x='Your 20 wins about 73% of the time and usually ties when it doesn\'t. Splitting swaps that for two weaker hands. Stand.';
+    else if(p===9)x=a.code==='P'?`Two hands starting from 9 do better than one 18 against ${U}; 18 is only a middling total there.`:u===7?'Against a 7 the dealer most often makes 17, which your 18 already beats. Stand.':`${cap(U)} often ends on 19 or 20. Splitting would only put twice the money on two hands that are behind. Stand.`;
+    else if(p===8)x='16 is a losing total: hitting busts 62% of the time and standing only wins if the dealer busts. Two hands starting from 8 do better, against any upcard.';
     else if(p===5)x='Two 5s are a hard 10, not a pair worth splitting. '+(a.code==='D'?`A 10-value card makes 20, and against ${U} you're the favourite, so double.`:`The dealer's ${un} is too strong to double into. Hit.`);
     else if(p===4)x=a.code==='P'?'Only against a 5 or 6, the dealer\'s weakest cards, are 4s worth splitting: each new hand often draws a 5, 6 or 7 and can then be doubled.':'8 is a better starting total than two hands of 4. Hit it as a hard 8.';
     else x=a.code==='P'?(u===7?`Against a 7, two hands starting from ${p} lose less than one hard ${t}, which the dealer's likely 17 beats.`:`The dealer's ${un} busts about ${bu}% of the time. Splitting puts more money out while the dealer is weak, and with double after split allowed, each new hand can be doubled too.`):`Against ${U} the dealer is too strong to put twice the money on weak starting cards. Play it as a hard ${t} and hit.`;
@@ -387,14 +393,14 @@ function why(a,u){
     else if(t===12)x='A soft 12 cannot bust with one more card. Hit.';
     else if(t===18){
       if(a.code==='d')x=`The dealer's ${un} busts about ${bu}% of the time, and soft 18 can't bust on one card. Double to get more money on a strong hand while the dealer is weak.`;
-      else if(a.code==='H')x=`Soft 18 is an underdog against ${U}, which usually finishes on 19 or 20. Hitting can't bust you on the next card and gives you a chance to improve.`;
+      else if(a.code==='H')x=`Standing on soft 18 against ${U} loses about ${u===11?46:53}% of the time and wins only about ${u===11?36:35}%. Hitting can't bust you on the next card and gives you a chance to improve.`;
       else x=u===2?'Against a 2 the dealer busts only about 35%, too rarely to make doubling soft 18 pay. Stand on a solid hand.':u===7?'Against a 7 the dealer most often makes 17, which your 18 beats. Stand.':'Against an 8 the dealer most often makes 18, which ties you, and hitting doesn\'t improve that on average. Stand.';
     }
-    else x=a.code==='D'?`A soft ${t} can't bust on the next card, and the dealer's ${un} busts about ${bu}% of the time. Doubling puts more money on a safe draw while the dealer is weak.`:`A soft ${t} rarely wins standing and can't bust on the next card, so always take another. Against ${U} the dealer isn't weak enough to double.`;
+    else x=a.code==='D'?`A soft ${t} can't bust on the next card, and the dealer's ${un} busts about ${bu}% of the time. Doubling puts more money on a safe draw while the dealer is weak.`:`If you stand, soft ${t} only wins when the dealer busts. One more card can't bust you, so take it. Against ${U} the dealer isn't weak enough to double.`;
     return a.note+x+fb;}
-  if(t<=8)x='With 8 or less you can\'t bust and can\'t win by standing. Hit.';
+  if(t<=8)x='With 8 or less one more card can\'t bust you, and standing only wins if the dealer busts. Hit.';
   else if(t===9)x=a.code==='D'?`9 becomes 19 with any 10-value card, and the dealer's ${un} busts about ${bu}% of the time. That edge is worth doubling.`:u===2?'Against a 2 the dealer busts only about 35%, not quite enough to double a 9. Hit.':`Against ${U} the dealer is too strong to double a 9. Hit.`;
-  else if(t===10||t===11)x=a.code==='D'?`${t} is a great starting total: a 10-value card (4 in every 13) makes ${t+10}, and no single card can hurt you. Against ${U} you're the favourite, so double the bet.`:t===11?'With the dealer standing on soft 17, 11 against an Ace is slightly better hit than doubled: the Ace makes the dealer strong enough that one card for twice the money is a losing trade.':`The dealer's ${un} is strong enough that doubling 10 doesn't pay. Hit.`;
+  else if(t===10||t===11)x=a.code==='D'?`${t} is a great starting total: a 10-value card (4 in every 13) makes ${t+10}, and no single card can bust you. Against ${U} you're the favourite, so double the bet.`:t===11?'11 against an Ace makes money either way, but hitting makes a little more. The Ace is strong, and doubling would limit you to one card.':`The dealer's ${un} is strong enough that doubling 10 doesn't pay. Hit.`;
   else if(t>=17)x=`Hard ${t} busts ${bp}% of the time if you hit. Always stand.`;
   else if(a.code==='R')x=`Hard ${t} against ${U} is one of the worst spots in blackjack: you lose more than half your bet on average whether you hit or stand. Surrender gives back half, which loses less.`;
   else if(t===12)x=a.code==='S'?`The dealer's ${un} busts about ${bu}% of the time, while hitting 12 busts on any 10-value card (31%). Stand and let the dealer take the risk.`:u<=3?`Against ${U} the dealer busts only about ${bu}%. Your 12 busts only on a 10-value card, so hitting comes out slightly ahead.`:`${cap(U)} usually makes 17 or better, so standing on 12 only wins if the dealer busts (about ${bu}%). Take a card.`;
@@ -406,7 +412,7 @@ function hint(h,u,o){
   L.push(u<=6?`The dealer shows ${art(u)}, one of the weak upcards (2 to 6). The dealer must keep drawing until reaching 17, and from here busts about ${bu}% of the time.`:`The dealer shows ${art(u)}, a strong upcard. From here the dealer busts only about ${bu}% of the time and usually finishes on 17 or better.`);
   if(pr&&pv===5)L.push('Your two 5s add up to 10. Think of them as a total, not as a pair.');
   else if(pr&&pv===10)L.push('Your two 10-value cards make 20. Think about how often 20 already wins before breaking it up.');
-  else if(pr){L.push(`You hold a pair of ${pv===11?'aces':pv+'s'}. Compare one hand of ${T.soft?'soft ':''}${t} with two separate hands that each start from ${pv===11?'an ace':pv}.`+(o.split?'':" You can't split again here, though."));if(o.split&&pv!==11)L.push('Double after split is allowed, so a hand you split can still be doubled.')}
+  else if(pr){L.push(`You hold a pair of ${pv===11?'aces':pv+'s'}. Compare one hand of ${T.soft?'soft ':''}${t} with two separate hands that each start from ${pv===11?'an ace':pv}.`+(o.split?'':o.noP?" You don't have the chips to split, though.":" You can't split again here, though."));if(o.split&&pv!==11)L.push('Double after split is allowed, so a hand you split can still be doubled.')}
   else if(T.soft)L.push(t>=19?`Soft ${t} is already a strong total.`:`Your hand is soft ${t}: the ace can drop to count as 1, so one more card can't bust you.`);
   else if(t<=11)L.push(`No single card can bust a hard ${t}. A 10-value card (4 of every 13 ranks) would make it ${t+10}.`);
   else L.push(`Hitting hard ${t} busts ${bustPct(t)}% of the time.`+(t<=16?` Standing on ${t} only wins when the dealer busts, since the dealer never stops below 17.`:''));
@@ -454,7 +460,7 @@ function cardSounds(){
 }
 function showHint(){if(!['play','ins'].includes(S.phase)||S.hint)return;
   if(S.phase==='ins'){S.hs='It pays 2 to 1. Is a 10 underneath more than 1 time in 3?';S.hint=['Insurance is a side bet of half your bet. It pays 2 to 1, but only if the dealer\'s hole card is a 10-value card.','A fresh shoe has 10-value cards about 31% of the time. A 2 to 1 payout needs better than 1 in 3 to make money.',S.showCount?'Check the true count: the higher it is, the more 10s are left in the shoe.':'If you\'re counting, a high true count means more 10s are left in the shoe.'];render();return}
-  const h=S.hands[S.active];const u=val(S.dealer[0].r);S.hs=nudge(h,u,opts(h));S.hint=hint(h,u,opts(h));render()}
+  const h=S.hands[S.active],u=val(S.dealer[0].r),o=afford(h,opts(h));S.hs=nudge(h,u,o);S.hint=hint(h,u,o);render()}
 function desc(a,h,u){const vs=' vs '+uname(u);if(a.kind==='pair'){const r=h.cards[0].r;return'Pair of '+(r==='A'?'Aces':val(r)===10?'10s':r+'s')+vs}return(a.soft?'Soft ':'Hard ')+a.t+vs}
 
 function deal(){
@@ -478,11 +484,11 @@ function insure(take){
   if(S.phase!=='ins')return;
   const h=S.hands[0],amt=h.bet/2;
   if(take&&S.bank<amt){S.msg='Not enough chips for insurance.';render();return}
-  S.msg='';const tc=trueCount(),p10=Math.min(.6,Math.max(.1,4/13+tc*.00855)),ev=3*p10-1,b=tc>=3?'I':'N',c=take?'I':'N',ok=c===b;
+  S.msg='';const real=trueCount(),read=!S.showCount&&take&&real>=3,seen10=S.showCount||read,tc=seen10?real:0,p10=Math.min(.6,Math.max(.1,4/13+tc*.00855)),ev=3*p10-1,broke=S.bank<amt,b=tc>=3&&!broke?'I':'N',c=take?'I':'N',ok=c===b;
   const pbj=total(h.cards).t===21,sgn=n=>(n>0?'+':n<0?'\u2212':'')+Math.abs(Math.round(n*10)/10);
-  const d=(pbj?'Even money':'Insurance')+' vs Ace, true count '+sgn(tc);
-  const w=`Insurance costs half your bet and pays 2 to 1 only if the hole card is a 10-value card. You need better than a 1 in 3 chance for that to profit. A fresh shoe has 10s about 31% of the time; at a true count of ${sgn(tc)} it's roughly ${Math.round(p10*100)}%, so insurance ${ev>=0?'returns about '+(ev*100).toFixed(1)+'% on what you put on it. Take it.':'loses about '+(-ev*100).toFixed(1)+'% of what you put on it. Decline it.'}`+(pbj?' With a blackjack, even money is the same bet as insurance, so the same rule applies.':'');
-  record({cat:'ins',ck:'ins',ok,c,b,d,w,key:'',cost:Math.abs(ev)*amt,tk:c==='I'?'tookIns':'skipIns',ev:{I:ev*amt,N:0},s:b==='N'?'The odds are against it.':'Plenty of 10s are left.',q:b==='N'?'Why decline insurance?':'Why take insurance?'});
+  const d=(pbj?'Even money':'Insurance')+' vs Ace'+(seen10?', true count '+sgn(tc):'');
+  const w='Insurance costs half your bet and pays 2 to 1 only if the hole card is a 10-value card. You need better than a 1 in 3 chance for that to profit. A fresh shoe has 10s about 31% of the time'+(broke&&tc>=3?`. At a true count of ${sgn(tc)} it would be worth taking, but you don't have the chips for it.`:seen10?`; at a true count of ${sgn(tc)} it's roughly ${Math.round(p10*100)}%, so insurance ${ev>=0?'returns about '+(ev*100).toFixed(1)+'% on what you put on it. Take it.':'loses about '+(-ev*100).toFixed(1)+'% of what you put on it. Decline it.'}`:', so it loses money on average. Unless you\'re counting and the true count is +3 or more, always decline it.')+(pbj?' With a blackjack, even money is the same bet as insurance, so the same rule applies.':'');
+  record({cat:'ins',ck:'ins',ok,c,b,d,w,key:'',cost:Math.abs(ev)*amt,tk:c==='I'?'tookIns':'skipIns',ev:broke?{N:0}:{I:ev*amt,N:0},s:b==='N'?(broke&&tc>=3?'You don\'t have the chips for it.':'The odds are against it.'):'Plenty of 10s are left.',q:b==='N'?'Why decline insurance?':'Why take insurance?'});
   if(take){S.bank-=amt;S.ins=amt}
   S.phase='play';peek();save();render();
 }
@@ -502,7 +508,7 @@ function act(a){
   if((a==='D'&&!o.dbl)||(a==='P'&&!o.split)||(a==='R'&&!o.surr))return;
   if((a==='D'||a==='P')&&S.bank<h.bet){S.msg='Not enough chips to '+NAME[a].toLowerCase()+'.';render();return}
   S.msg='';
-  const u=val(S.dealer[0].r),adv=advise(h,u,o),ok=a===adv.act,ev=evAll(h,u,o);
+  const u=val(S.dealer[0].r),oa=afford(h,o),adv=advise(h,u,oa),ok=a===adv.act,ev=evAll(h,u,oa);
   const cost=Math.max(0,(ev[adv.act]-ev[a])*h.bet);
   record({cat:adv.kind,ck:concept(adv,u),ok,c:a,b:adv.act,d:desc(adv,h,u),w:why(adv,u),key:adv.kind+'-'+adv.row+'-'+adv.col,cost,bet:h.bet,ev:Object.fromEntries(Object.entries(ev).map(([k,v])=>[k,v*h.bet])),s:short(adv,u),q:question(adv,h,u),tk:tendency(a,adv.act)});
   if(a==='H'){h.cards.push(draw());const t=total(h.cards).t;if(t>21){h.done=true;h.res='Bust'}else if(t===21)h.done=true}
@@ -548,6 +554,7 @@ const tl=h=>{const T=total(h.cards);if(h.res==='Blackjack')return'Blackjack';ret
 /* one short reason per decision; the full one is behind "Why?" */
 function short(a,u){
   const t=a.t,weak=u<=6;
+  if(a.noD&&/^d$/i.test(a.code))return`Not enough chips to double, so ${a.act==='H'?'hit':'stand'}.`;
   if((a.code==='D'&&a.act==='H'))return'It\'s too late to double, so just hit.';
   if((a.code==='d'&&a.act==='S'))return'It\'s too late to double, so stand.';
   if((a.code==='R'&&a.act==='H'))return'It\'s too late to surrender, so hit.';
@@ -641,7 +648,7 @@ function sheetHTML(){
   if(sheet==='why'&&f)return`<h1 id="sheet-t">${f.q}</h1><p>${f.w}</p>${evBars(f)}${!f.ok&&f.cost>=.01?`<p class="mute">You chose ${NAME[f.c].toLowerCase()}. Over time that costs about ${m2(f.cost)} each time.</p>`:''}${f.key?'<a class="txt" href="#chart" style="display:flex;align-items:center;text-decoration:none">See it on the chart</a>':''}${got}`;
   if(sheet==='hint'&&S.hint)return`<h1 id="sheet-t">Things to think about</h1>${S.hint.map(x=>`<p>${x}</p>`).join('')}${got}`;
   const cnt=view==='counting',fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
-  return`<h1 id="sheet-t">Settings</h1><div>${cnt?'':sw('data-count',S.showCount,'Show the count','Top left of the table')}${sw('data-sound',S.sound,'Sound','Cards, menus and coach')}</div>${cnt?seg('Dealing pace','data-pace',PACE.map(([n,v])=>[v,n]),C.pace)+`<p class="mute">From the next level you start. Levels 2 to 5 need Normal or Faster to pass.</p>`:seg('Practise','data-f',[['any','All'],['hard','Hard'],['soft','Soft'],['pair','Pairs']],S.focus)+(S.focus==='any'?'':'<p class="mute">From the next hand. Practice hands aren\'t dealt from the shoe, so only the dealer\'s cards are counted.</p>')}${cnt?'':`<div><details><summary>Table rules</summary><p class="mute">6 decks. Dealer stands on soft 17. Blackjack pays 3 to 2. Double on any first two cards, also after a split. Split up to 4 hands. Late surrender.</p></details>${fine?'<details><summary>Keyboard shortcuts</summary><p class="mute">H hit, S stand, D double, P split, R surrender. ? for a hint, Y or N for insurance, Enter to deal, C for the count, M for sound.</p></details>':''}</div>`}${done}`}
+  return`<h1 id="sheet-t">Settings</h1><div>${cnt?'':sw('data-count',S.showCount,'Show the count','Top left of the table')}${sw('data-sound',S.sound,'Sound','Cards, menus and coach')}</div>${cnt?seg('Dealing pace','data-pace',PACE.map(([n,v])=>[v,n]),C.pace)+`<p class="mute">From the next level you start. Levels 2 to 5 need Normal or Faster to pass.</p>`:seg('Practise','data-f',[['any','All'],['hard','Hard'],['soft','Soft'],['pair','Pairs']],S.focus)+(S.focus==='any'?'':'<p class="mute">From the next hand. Practice hands aren\'t dealt from the shoe, so only the dealer\'s cards are counted.</p>')}${cnt?'':`<div><details><summary>Table rules</summary><p class="mute">6 decks. Dealer stands on soft 17. Blackjack pays 3 to 2. Double on any first two cards, also after a split. Split up to 4 hands. Split Aces get one card each. Late surrender.</p></details>${fine?'<details><summary>Keyboard shortcuts</summary><p class="mute">H hit, S stand, D double, P split, R surrender. ? for a hint, Y or N for insurance, Enter to deal, C for the count, M for sound.</p></details>':''}</div>`}${done}`}
 function drawSheet(){const o=[...document.querySelectorAll('#sheet details')].map(d=>d.open);refocus('#sheet',()=>put('sheet-in',sheetHTML()));document.querySelectorAll('#sheet details').forEach((d,i)=>{if(o[i])d.open=true})}
 function openSheet(k){sheet=k;dPause(true);$('sheet-in')._h='';$('sheet').scrollTop=0;drawSheet();$('sheet').showModal()}
 $('sheet').addEventListener('click',e=>{if(e.target===$('sheet')||e.target.closest('[data-close],a'))$('sheet').close()});
@@ -680,7 +687,7 @@ function drawChart(){
   put('chart',tbl('Hard hands','hard',[8,9,10,11,12,13,14,15,16,17],HARD,r=>r===8?'5–8':r===17?'17+':r)+tbl('Soft hands','soft',[13,14,15,16,17,18,19,20],SOFT,r=>'A,'+(r-11))+tbl('Pairs','pair',[11,10,9,8,7,6,5,4,3,2],PAIR,r=>r===11?'A,A':r+','+r))}
 
 function nextHand(){
-  if(S.phase!=='done')return;S.phase='bet';S.dealer=[];S.hands=[];S.fbNow=false;S.msg='';S.msg2='';
+  if(S.phase!=='done')return;S.phase='bet';S.dealer=[];S.hands=[];S.fbNow=false;S.msg='';S.msg2='';freshen();
   if(S.bank>=10&&S.bank<S.bet)S.bet=[100,50,25,10].find(b=>b<=S.bank);render()}
 const arm=(b,t,go)=>{if(b.dataset.arm){go();return}const o=b.textContent;b.dataset.arm=1;b.textContent=t;setTimeout(()=>{if(b.isConnected&&b.dataset.arm){delete b.dataset.arm;b.textContent=o}},3500)};
 const showSound=()=>{document.documentElement.classList.toggle('muted',!S.sound);for(const b of document.querySelectorAll('[data-spk]'))b.setAttribute('aria-label','Turn sound '+(S.sound?'off':'on'))};
@@ -727,7 +734,7 @@ function start(d){
   for(const h of S.hands)for(const c of h.cards)seen.add(c.id);for(const c of S.dealer)seen.add(c.id);
   showSound();
   if(S.phase==='dealer')dealerPlay();
-  if(S.phase==='bet'){if(S.bank<10)S.bank=1000;if(S.bank<S.bet)S.bet=[100,50,25,10].find(b=>b<=S.bank)}
+  if(S.phase==='bet'){freshen();if(S.bank<10)S.bank=1000;if(S.bank<S.bet)S.bet=[100,50,25,10].find(b=>b<=S.bank)}
   render()}
 /* ---------- counting coach ---------- */
 const LV=[
@@ -836,7 +843,7 @@ async()=>{
   say('Keep counting as the dealer plays.');let c=await flip(1500);B.rc+=hl(c);c=await dealTo('dealer','9♠',{ms:1500});B.rc+=hl(c);
   settle();await tReport();say('That\'s right, <b>+3</b>, and you did it in your head. The dealer\'s 18 took this hand, but the count is what matters.');await next('Next hand')},
 async()=>{
-  table(['Sam','You'],0);B.vals=false;B.tray=.7;say('Let\'s jump ahead a few hands…');for(let i=0;i<10;i++){await rest(130);B.tray=Math.min(3,B.tray+.24);cRender()}B.tray=3;
+  table(['Sam','You'],0);B.vals=false;B.tray=.7;say('Let\'s jump ahead a few hands…');for(let i=0;i<10;i++){await rest(130);B.tray=Math.min(3,B.tray+.24);cRender()}B.tray=3;B.rc=B.base=BASE[4];B.bump=true;
   say('Your count is <b>+6</b>. Used cards go in the tray, which has a mark for each of the shoe\'s 6 decks. <b>How many decks are left?</b>',{glow:'tray'});
   await until({m:'opts',o:[2,3,4,5],f:n=>n+' decks'},v=>v===3||'The cards in the tray reach the third mark, so 3 decks are used. Take that away from 6.');bell();
   say('Yes, 3 left. Share your +6 across those 3 decks: <b class="nb">6 ÷ 3</b>. That\'s the <b>true count</b>.',{glow:'count'});
