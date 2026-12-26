@@ -3,7 +3,7 @@
 A single-page blackjack trainer in three stages, chosen from a menu when the app opens:
 
 1. **Counting coach** (ready): learn to keep the Hi-Lo count yourself, with a guided tutorial and five levels.
-2. **Blackjack coach** (ready): play hands and get instant feedback on every decision against basic strategy.
+2. **Learn strategy** (ready): play hands and get instant feedback on every decision against basic strategy.
 3. **Casino floor** (ready): the test. A living table with other players and a pit boss, no help, and a report when you leave.
 
 Each stage has its own address (`#counting`, `#coach`, `#casino`, plus `#progress` and `#chart`), and Esc goes back.
@@ -14,11 +14,11 @@ Each stage has its own address (`#counting`, `#coach`, `#casino`, plus `#progres
 - **Five levels**: Learner (self-paced, values shown), Steady, Quick, True count (discard tray, part-used shoe) and Casino pace (groups of cards)
 - **Surprise checks** with a card-by-card recap showing where the count drifted
 - **Pace setting**, best scores and pass marks, saved in the browser
-- **Its own progress screen** with best scores per level and a reset that leaves blackjack progress alone
+- **Its own progress screen** with best scores per level and a reset that leaves strategy progress alone
 
 True counts are marked right if they round the exact figure up or down.
 
-## Blackjack coach
+## Learn strategy
 
 ### Features
 
