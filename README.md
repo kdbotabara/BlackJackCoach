@@ -41,6 +41,8 @@ True counts are marked right if they round the exact figure up or down.
 - **The pit boss** reacts to how your bets change, most of all when they follow the count. Watch what he does: he can have you asked to leave
 - **Every move**: hit, stand, double, split up to 4 hands, double after a split, surrender, insurance and even money
 - **A report** with four scores (Counting, Playing, Betting, Unnoticed), how much of your result was luck, and the moments that mattered most. Well-known count-based plays are marked right
+- **Its own sounds**: cards slide out of the shoe and land with a flick, chips click home, and a blackjack gets a short chime
+- **Small touches**: your bet shown as a number, winnings that count up, and tap the table to deal faster
 - **A saved bankroll**. Going broke or being asked to leave starts you again at $1,000, and Start fresh clears the casino without touching your other progress
 
 Keyboard at the table: 1 to 4 pick a bet, Enter deals, then H, S, D, P, R, and Y/N for insurance.
