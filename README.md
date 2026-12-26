@@ -26,7 +26,8 @@ True counts are marked right if they round the exact figure up or down.
 - **A coach on every move**: a tick or cross with a one-line reason, and a "Why?" panel with the full explanation and the average result of every option in dollars
 - **Hints** that describe the situation without giving away the answer
 - **Progress screen**: accuracy by hard hands, soft hands and pairs, the one thing to work on next with a practice button, habits, recent mistakes and what they cost
-- **Settings**: show the count, sound, practise only hard hands, soft hands or pairs
+- **Fix my mistakes**: hands you misplay go on a list and are dealt again, the most missed most often. Each leaves the list after you play it right twice in a row without a hint
+- **Settings**: show the count, sound, practise only hard hands, soft hands or pairs, or practise your mistakes
 - **Hi-Lo card counting** (hidden until you turn it on): running and true count at the top left, with +1 / 0 / −1 tags that move from each card to the count, and a suggested bet
 - **Insurance and even money** whenever the dealer shows an Ace, graded by the count when it's showing (take it only at a true count of +3 or more), and by basic strategy when it's hidden
 - **Sound effects** (synthesized, no audio files): soft taps for cards, a bell for correct plays and a buzzer for mistakes, quiet notes for menus and buttons, and a speaker button beside Back on every screen to mute it all
