@@ -381,7 +381,7 @@ function evAll(h,u,o){const T=total(h.cards),x=h.cards.length===2&&T.soft&&EXACT
 const m2=n=>'$'+n.toFixed(2);
 const decksLeft=()=>(S.shoe?S.shoe.length:312)/52;
 const trueCount=(rc=S.rc)=>rc/Math.max(decksLeft(),.5);
-const betAdvice=()=>{const tc=trueCount();return{tc,b:tc>=4?100:tc>=3?50:tc>=2?25:10}};
+const betAdvice=()=>{const tc=trueCount();const w=tc>=4?100:tc>=3?50:tc>=2?25:10;return{tc,b:[100,50,25,10].find(v=>v<=w&&v<=S.bank)||10}};
 
 function load(){try{const j=JSON.parse(localStorage.getItem('bj-coach')||'null');if(j)return j}catch(e){}return null}
 const inPlay=()=>['done','bet'].includes(S.phase)?0:S.hands.reduce((s,h)=>s+h.bet,0)+(S.ins||0);
@@ -390,7 +390,7 @@ function newShoe(){const a=[];for(let d=0;d<6;d++)for(const r of RANKS)for(const
 const hl=c=>{const v=val(c.r);return v<=6?1:v>=10?-1:0};
 function draw(hole){if(!S.shoe||!S.shoe.length){S.shoe=newShoe();S.rc=0}const c=S.shoe.pop();c.id=++S.cid;if(!hole)S.rc+=hl(c);return c}
 /* the shoe is only shuffled between hands, before the next bet, as in a casino */
-function freshen(){if(S.shoe&&S.shoe.length<78){S.shoe=newShoe();S.rc=0;S.msg2='Fresh shoe. The count is back to 0.'}}
+function freshen(){if(S.shoe&&S.shoe.length<78){S.shoe=newShoe();S.rc=0;pend=0;shoeNo++;S.msg2='Fresh shoe. The count is back to 0.'}}
 function reveal(){if(!S.reveal){S.reveal=true;S.rc+=hl(S.dealer[1])}}
 const rc=r=>({r,s:SUITS[Math.floor(Math.random()*4)],id:++S.cid,nc:1});
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -624,7 +624,7 @@ function question(a,h,u){
 function flash(ok){
   if(ok)bell();else buzz();
   const f=$('tbl');f.classList.remove('ok2','no2');void f.offsetWidth;f.classList.add(ok?'ok2':'no2');clearTimeout(flash.t);flash.t=setTimeout(()=>f.classList.remove('ok2','no2'),1000)}
-let pend=0;
+let pend=0,shoeNo=0;
 function paintCount(bump,math){
   const c=$('count');c.hidden=!S.showCount;if(!S.showCount)return;
   const v=S.rc-pend,tc=trueCount(v);
@@ -640,9 +640,9 @@ function flyCounts(){
   if(view!=='coach')return;
   const els=[...document.querySelectorAll('#tbl .card.new[data-v]')].filter(e=>!e._f);els.forEach(e=>e._f=1);
   if(!S.showCount||!els.length||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  els.forEach((el,i)=>{const v=+el.dataset.v;pend+=v;
+  els.forEach((el,i)=>{const v=+el.dataset.v,no=shoeNo;pend+=v;
     setTimeout(()=>{
-      const land=()=>{const old=S.rc-pend;pend-=v;paintCount(true,`${sg(old)} ${v<0?'\u2212':'+'} ${Math.abs(v)} = ${sg(old+v)}`)};
+      const land=()=>{if(no!==shoeNo)return;const old=S.rc-pend;pend-=v;paintCount(true,`${sg(old)} ${v<0?'\u2212':'+'} ${Math.abs(v)} = ${sg(old+v)}`)};
       if(view!=='coach'||!S.showCount||!el.isConnected||$('count').hidden){land();return}
       sendTag($('v-coach'),el,$('count'),v,850).then(land)},300+i*200)})}
 const put=(id,h)=>{const e=$(id);if(e._h!==h){e._h=h;e.innerHTML=h}};
@@ -749,7 +749,7 @@ document.addEventListener('click',e=>{
   else if('count' in d)toggle('showCount');
   else if('sound' in d)toggle('sound');
   else if('rebuy' in d){S.bank=1000;save();render()}
-  else if(b.id==='reset')arm(b,'Tap again to reset',()=>{S.stats=blank();S.fb=null;S.fbNow=false;S.bank=1000-inPlay();if(['done','bet'].includes(S.phase)){S.shoe=null;S.rc=0}save();$('stats')._h='';render()});
+  else if(b.id==='reset')arm(b,'Tap again to reset',()=>{S.stats=blank();S.fb=null;S.fbNow=false;S.bank=1000-inPlay();if(['done','bet'].includes(S.phase)){S.shoe=null;S.rc=0;pend=0;shoeNo++}save();$('stats')._h='';render()});
   else if(b.id==='wipe')arm(b,'Tap again to reset',()=>{C={rec:{},pace:C.pace,round:0,tdone:false,ok:0,n:0};cSave();$('stats')._h='';drawStats()});
 });
 document.addEventListener('keydown',e=>{
@@ -935,12 +935,12 @@ function tutHTML(){
 function dStart(l){
   clearTimeout(ctm);B=null;const lv=LV[l],shoe=newShoe(),pre=lv.tc?ri(52,150):0,burn=shoe.splice(0,pre),rc=vsum(burn);
   D={l,shoe,pre,i:0,rc,from:rc,start:rc,seg:[],shown:[],checks:[],phase:'ready',paused:false,pace:lv.ms?C.pace:1};dPlan();cs='drill';cRender()}
-function dPlan(){const lv=LV[D.l],g=ri(...lv.gap);D.next=lv.cards-D.i-g<lv.gap[0]?lv.cards:D.i+g}
+function dPlan(){const lv=LV[D.l];let g=ri(...lv.gap);if(lv.g[0]===2&&lv.g[1]===2)g-=g%2;D.next=lv.cards-D.i-g<lv.gap[0]?lv.cards:D.i+g}
 const dLeft=()=>(312-D.pre-D.i)/52;
 function dStep(){
   clearTimeout(ctm);if(cs!=='drill'||D.paused)return;const lv=LV[D.l];
   if(D.i>=D.next){D.phase='ask';D.shown=[];D.msg='';cRender();return}
-  const k=Math.min(ri(...lv.g),D.next-D.i);D.shown=D.shoe.splice(0,k);D.i+=k;D.seg.push(...D.shown);D.rc+=vsum(D.shown);D.phase='deal';
+  const m=D.next-D.i;let k=Math.min(ri(...lv.g),m);if(lv.g[1]>1&&m-k===1)k+=k<lv.g[1]?1:-1;D.shown=D.shoe.splice(0,k);D.i+=k;D.seg.push(...D.shown);D.rc+=vsum(D.shown);D.phase='deal';
   D.shown.forEach((_,n)=>snap(n*.07));cRender();if(lv.ms)ctm=setTimeout(dStep,lv.ms*D.pace)}
 function dPause(on){if(!D||cs!=='drill'||D.phase!=='deal'||!LV[D.l].ms)return;D.paused=on;clearTimeout(ctm);if(!on)ctm=setTimeout(dStep,500);cRender()}
 const num=t=>{t=t.trim().replace(/[\u2212\u2013]/g,'-');return/^[+-]?\d{1,3}$/.test(t)?+t:null};
@@ -1033,23 +1033,29 @@ let NB;function puff(a,t,dur,f0,f1,q,peak,att,x){if(!NB||NB.sampleRate!==a.sampl
 function thump(a,t,peak){const o=a.createOscillator(),g=a.createGain();o.frequency.setValueAtTime(185*(.94+Math.random()*.12),t);o.frequency.exponentialRampToValueAtTime(105,t+.05);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(peak,t+.003);g.gain.exponentialRampToValueAtTime(.0001,t+.06);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.08)}
 function cardSnd(k,x,a=au()){if(!a)return;const t=a.currentTime+.004;
  if(k==='draw')puff(a,t,.1,900,2300,.8,.27,.045,x);
- else if(k==='place'){puff(a,t,.024,3000,1600,.9,.62,.001,x);puff(a,t+.024,.018,2200,1400,1,.2,.002,x);thump(a,t,.034)}
- else if(k==='flip'){puff(a,t,.07,900,2300,.8,.26,.03,x);puff(a,t+.085,.026,2800,1500,.9,.62,.001,x);thump(a,t+.085,.036)}
+ else if(k==='place'){puff(a,t,.024,3000,1600,.9,.62,.001,x);puff(a,t+.024,.018,2200,1400,1,.2,.002,x);thump(a,t,.011)}
+ else if(k==='flip'){puff(a,t,.07,900,2300,.8,.26,.03,x);puff(a,t+.085,.026,2800,1500,.9,.62,.001,x);thump(a,t+.085,.012)}
  else if(k==='sweep')puff(a,t,.2,700,1500,.7,.2,.06,x);
  else for(let i=0,d=0;i<13;i++){puff(a,t+d,.012,2100,1500,1.2,.1+i*.006,.0015,x);d+=.021-i*.0007}}
-/* background: a low murmur of people talking and far-off chips, made once and looped. It only plays at the table. */
+/* background: other tables, heard from across the room. Chips stacked and riffled, a deck shuffled, a little air. No voices: faked ones sound eerie. */
 let murmur=null,room=null;
-async function makeRoom(){const R=22050,N=12,F=1,a=new OfflineAudioContext(2,R*(N+F),R),out=a.createBiquadFilter(),q=(x,y)=>x+Math.random()*(y-x);out.type='lowpass';out.frequency.value=1500;out.connect(a.destination);
- for(let v=0;v<14;v++){const o=a.createOscillator(),g=a.createGain(),p=a.createStereoPanner?a.createStereoPanner():null,base=q(95,210),f1=a.createBiquadFilter(),f2=a.createBiquadFilter(),m=a.createGain();o.type='sawtooth';f1.type=f2.type='bandpass';f1.Q.value=4;f2.Q.value=6;m.gain.value=.5;g.gain.value=0;
-  let t=q(0,1.5);while(t<N+F){const words=q(3,11)|0;for(let k=0;k<words&&t<N+F;k++){const d=q(.1,.26);o.frequency.setTargetAtTime(base*q(.85,1.25)*(1-k/words*.12),t,.04);f1.frequency.setTargetAtTime(q(280,720),t,.03);f2.frequency.setTargetAtTime(q(850,1700),t,.03);g.gain.setTargetAtTime(q(.05,.12),t,.025);g.gain.setTargetAtTime(.004,t+d*.7,.03);t+=d}g.gain.setTargetAtTime(0,t,.05);t+=q(.5,2.6)}
-  o.connect(f1).connect(g);o.connect(f2).connect(m).connect(g);if(p){p.pan.value=q(-.8,.8);g.connect(p).connect(out)}else g.connect(out);o.start()}
- for(let k=0;k<7;k++){const t=q(.3,N);for(let j=0,n=q(2,6)|0;j<n;j++){const o=a.createOscillator(),g=a.createGain(),u=t+j*q(.05,.09);o.frequency.value=q(2100,2900);g.gain.setValueAtTime(0,u);g.gain.linearRampToValueAtTime(.012,u+.002);g.gain.exponentialRampToValueAtTime(.0001,u+.05);o.connect(g).connect(a.destination);o.start(u);o.stop(u+.06)}}
- const b=await a.startRendering(),L=new AudioBuffer({numberOfChannels:2,length:R*N,sampleRate:R});/* fold the tail into the start so the loop has no seam */for(let c=0;c<2;c++){const x=b.getChannelData(c),y=L.getChannelData(c);y.set(x.subarray(0,R*N));for(let i=0;i<R*F;i++){const w=i/(R*F);y[i]=x[i]*Math.sqrt(w)+x[R*N+i]*Math.sqrt(1-w)}}return L}
+async function makeRoom(){const R=32000,N=24,F=1,a=new OfflineAudioContext(2,R*(N+F),R),q=(x,y)=>x+Math.random()*(y-x),far=a.createBiquadFilter(),dry=a.createGain(),wet=a.createGain(),cv=a.createConvolver();
+ const nb=(sec,fn)=>{const b=a.createBuffer(2,R*sec|0,R);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*fn(i/d.length)}return b};
+ far.type='lowpass';far.frequency.value=3400;dry.gain.value=.75;wet.gain.value=.55;cv.buffer=nb(.7,x=>(1-x)**4);far.connect(dry).connect(a.destination);far.connect(cv).connect(wet).connect(a.destination);
+ const grain=nb(1,()=>1),out=p=>{if(!a.createStereoPanner)return far;const n=a.createStereoPanner();n.pan.value=p;n.connect(far);return n};
+ const chipAt=(t,v,f,d)=>{for(const[m,k]of[[1,1],[1.62,.5]]){const o=a.createOscillator(),g=a.createGain();o.frequency.value=f*m;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*k*.3,t+.001);g.gain.exponentialRampToValueAtTime(.00001,t+.028);o.connect(g).connect(d);o.start(t);o.stop(t+.04)}
+  const n=a.createBufferSource(),b=a.createBiquadFilter(),g=a.createGain();n.buffer=grain;b.type='bandpass';b.frequency.value=f*1.1;b.Q.value=1.4;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.00001,t+.014);n.connect(b).connect(g).connect(d);n.start(t,Math.random()*.9,.03)};
+ const EV=[(t,d,v)=>{/* a stack riffled together */const f=q(1900,2500);let u=t;for(let k=0,n=q(8,14)|0;k<n;k++){chipAt(u,v*q(.5,1),f*q(.94,1.08),d);u+=q(.026,.046)}},
+  (t,d,v)=>{/* a few chips put down */const f=q(1700,2400);let u=t;for(let k=0,n=q(2,5)|0;k<n;k++){chipAt(u,v*q(.7,1.2),f*q(.93,1.1),d);u+=q(.07,.16)}},
+  (t,d,v)=>{/* a deck shuffled */for(let h=0;h<2;h++)for(let k=0;k<20;k++){const u=t+h*.75+k*.018,n=a.createBufferSource(),b=a.createBiquadFilter(),g=a.createGain();n.buffer=grain;b.type='bandpass';b.frequency.value=q(1300,1900);b.Q.value=1;g.gain.setValueAtTime(v*.45*(.4+k/33),u);g.gain.exponentialRampToValueAtTime(.00001,u+.013);n.connect(b).connect(g).connect(d);n.start(u,Math.random()*.9,.02)}}];
+ for(let t=q(.2,1);t<N-.2;t+=q(.5,2.1))EV[Math.random()<.42?0:Math.random()<.8?1:2](t,out(q(-.85,.85)),q(.035,.11));
+ /* steady air, faded at both ends so the loop closes on itself */const air=a.createBufferSource(),lo=a.createBiquadFilter(),g=a.createGain(),c1=new Float32Array(33).map((_,i)=>Math.sin(i/32*Math.PI/2)*.011);air.buffer=nb(3,()=>1);air.loop=true;lo.type='lowpass';lo.frequency.value=520;g.gain.value=0;g.gain.setValueCurveAtTime(c1,0,F);g.gain.setValueCurveAtTime(c1.slice().reverse(),N,F);air.connect(lo).connect(g).connect(a.destination);air.start();
+ const b=await a.startRendering(),L=new AudioBuffer({numberOfChannels:2,length:R*N,sampleRate:R});for(let c=0;c<2;c++){const x=b.getChannelData(c),y=L.getChannelData(c);y.set(x.subarray(0,R*N));for(let i=0;i<R*F;i++)y[i]+=x[R*N+i]}return L}
 const wantRoom=()=>S.sound&&cz.bg!==false&&stage==='table'&&view==='casino'&&!document.hidden;
 async function amb(){const b=$('ct-amb');b.setAttribute('aria-pressed',S.sound&&cz.bg!==false);
  if(!wantRoom()){if(room){const r=room,t=AC.currentTime;room=null;r.g.gain.cancelScheduledValues(t);r.g.gain.setTargetAtTime(0,t,.12);r.o.stop(t+.8)}return}
- if(room)return;unlock();if(!AC)return;try{murmur??=makeRoom();const buf=await murmur;if(room||!wantRoom()||!AC)return;const o=AC.createBufferSource(),g=AC.createGain(),t=AC.currentTime;o.buffer=buf;o.loop=true;g.gain.setValueAtTime(0,t);g.gain.setTargetAtTime(ROOMV,t,.9);o.connect(g).connect(AC.destination);o.start(t,Math.random()*8);room={o,g}}catch(e){murmur=null}}
-const ROOMV=.5;
+ if(room)return;unlock();if(!AC)return;try{murmur??=makeRoom();const buf=await murmur;if(room||!wantRoom()||!AC)return;const o=AC.createBufferSource(),g=AC.createGain(),t=AC.currentTime;o.buffer=buf;o.loop=true;g.gain.setValueAtTime(0,t);g.gain.setTargetAtTime(ROOMV,t,.9);o.connect(g).connect(AC.destination);o.start(t,Math.random()*20);room={o,g}}catch(e){murmur=null}}
+const ROOMV=.7;
 document.addEventListener('visibilitychange',()=>amb());
 $('ct-amb').addEventListener('click',()=>{if(!S.sound){cz.bg=true;toggle('sound')}else cz.bg=cz.bg===false;czSave();amb();const m=cz.bg===false?'Background sound off':'Background sound on',was=$('ct-msg').textContent;say(m);rest_(1500).then(()=>$('ct-msg').textContent===m&&say(/^Background/.test(was)?'':was))});
 function chime(){const a=au();if(!a)return;[784,988,1175,1568].forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+.02+i*.085;o.frequency.value=f;env(g,g,t,.05,.006,i===3?.5:.22);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.6)})}
@@ -1413,10 +1419,10 @@ function histHTML(){const a=cz.h||[];if(a.length<2)return'';const av=l=>Math.rou
 const hPick=e=>{const b=e.target.closest('.cz-hb');if(!b)return;for(const x of $('cf').querySelectorAll('.cz-hb'))x.setAttribute('aria-pressed',x===b);$('hi').innerHTML=hInfo(+b.dataset.hb)};
 for(const k of['click','pointerover','focusin'])$('cf').addEventListener(k,hPick);
 function floorHTML(){return`<main class="pg">${bk(backA)}<b>Casino floor</b><span></span></div><p class="mute" style="font-size:17px;margin-top:22px">Your bankroll</p><p class="big">${money(cz.bank)}</p>
-<div class="tbs">${TB.map((t,i)=>{const lk=t.id==='high'&&!cz.un,lo=cz.bank<t.buy[0],b=cz.best[t.id],off=lk||lo;return`<button class="tb${off?' lk':''}" data-c="set" data-i="${i}" data-cu="go" ${off?'disabled':''}><span class="tbh"><b>${t.n}</b><span>${money(t.bets[0])} minimum</span></span><span class="tbf"><small>${lk?`Score ${PASS} over ${NEED} hands on the main floor to unlock.`:lo?`You need at least ${money(t.buy[0])} to sit here.`:t.d.join('<br>')}</small>${off?'':`<span class="go">${b?`Best ${b}`:'Sit down'}</span>`}</span></button>`}).join('')}</div>
+<div class="tbs">${TB.map((t,i)=>{const lk=t.id==='high'&&!cz.un,lo=cz.bank<(i?t.buy[0]:t.bets[0]),b=cz.best[t.id],off=lk||lo;return`<button class="tb${off?' lk':''}" data-c="set" data-i="${i}" data-cu="go" ${off?'disabled':''}><span class="tbh"><b>${t.n}</b><span>${money(t.bets[0])} minimum</span></span><span class="tbf"><small>${lk?`Score ${PASS} over ${NEED} hands on the main floor to unlock.`:lo?`You need at least ${money(t.buy[0])} to sit here.`:t.d.join('<br>')}</small>${off?'':`<span class="go">${b?`Best ${b}`:'Sit down'}</span>`}</span></button>`}).join('')}</div>
 ${histHTML()}${cz.n||cz.bank!==1000?'<p style="text-align:center;margin-top:18px"><button class="txt bad" data-c="fresh" data-cu="tick">Start fresh</button></p>':''}</main>`}
 let buy=0,ti=0;
-function setup(i){ti=i;const t=TB[i],o=t.buy.filter(v=>v<=cz.bank);buy=o.includes(cz.buy[t.id])?cz.buy[t.id]:o[Math.min(1,o.length-1)];
+function setup(i){ti=i;const t=TB[i],o=t.buy.filter(v=>v<=cz.bank);if(!o.length)o.push(cz.bank);buy=o.includes(cz.buy[t.id])?cz.buy[t.id]:o[Math.min(1,o.length-1)];
  const paint=()=>dlg(`<h1 id="cd-t">${t.n}</h1><div><h3 style="margin-bottom:8px">Bring to the table</h3><div class="seg">${o.map(v=>`<button data-q="${v}" data-cu="tick" aria-pressed="${v===buy}">${money(v)}</button>`).join('')}</div></div><div><div class="li" style="border-top:0"><b>No help until you leave</b><span>No count, totals or coach. Your report comes after.</span></div><div class="li"><b>Watch the pit boss</b><span>Big jumps in your bets draw attention. If he\u2019s sure you\u2019re counting, you\u2019ll be asked to leave.</span></div><div class="li"><b>${t.d[1]}</b><span>${t.ck}</span></div></div><div class="r"><button class="b g" data-q="go" data-cu="go">Take a seat</button></div>`);
  paint();cd.onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;if(b.dataset.q==='go'){cd.onclick=null;cd.close();sitDown(t,buy);return}buy=+b.dataset.q;for(const x of cd.querySelectorAll('.seg button'))x.setAttribute('aria-pressed',x===b)}}
 function freshAsk(){dlg(`<h1 id="cd-t">Start fresh?</h1><p>Your bankroll goes back to $1,000, and your casino scores and unlocked tables are cleared. Your counting and strategy progress stay.</p><div class="r"><button class="b" style="background:#b3202b;color:#fff" data-q="y" data-cu="tick">Start fresh</button></div><div class="r"><button class="b" data-q="n" data-cu="back" autofocus>Keep playing</button></div>`);
@@ -1424,7 +1430,7 @@ function freshAsk(){dlg(`<h1 id="cd-t">Start fresh?</h1><p>Your bankroll goes ba
 const about=n=>money(Math.abs(n)<10?Math.round(Math.abs(n)*100)/100:Math.round(Math.abs(n)));
 function moneyText(R){const l=R.net-R.exp,e=`Playing this way ${R.exp>=0?'earns':'loses'} about ${about(R.exp)} on average over ${R.h} hand${R.h===1?'':'s'}.`,m=R.cost>=.5?` Mistakes cost about ${about(R.cost)} of that.`:'';
  return[R.net>0?`You won ${money(R.net)}`+(R.exp<=0||l>R.exp?', mostly by luck':''):R.net<0?`You lost ${money(-R.net)}`+(R.exp>=0||-l>-R.exp?', mostly bad luck':''):'You broke even',e+(R.cost>=.5&&R.exp<0?m:'')+(Math.abs(l)<1?'':` The other ${about(l)} was ${l>=0?'good':'bad'} cards.`)]}
-function workOn(R){const a=Object.entries(R.S4).filter(([,v])=>v!==null).sort((x,y)=>x[1]-y[1])[0];if(!a||a[1]>=90)return['Nothing stands out',R.t.id==='high'?'That was a strong session at the hardest table.':'That was a strong session. Try a harder table next.',''];
+function workOn(R){const a=Object.entries(R.S4).filter(([,v])=>v!==null).sort((x,y)=>x[1]-y[1])[0];if(!a||a[1]>=90)return['Nothing stands out',R.t.id==='high'?'That was a strong session at the hardest table.':R.t.id==='main'&&!cz.un?`That was a strong session. Play ${NEED} hands like that to unlock High limit.`:'That was a strong session. Try a harder table next.',''];
  if(a[0]==='count')return['Work on counting','Your count drifted from the real one. The counting drills build up the speed you need at a busy table.','<a class="b g" href="#counting">Practise counting</a>'];
  if(a[0]==='play'){const w=Object.entries(R.cat).filter(([k])=>k!=='ins').map(([k,[o,n]])=>[k,n-o]).sort((x,y)=>y[1]-x[1])[0],D_={hard:'hard hands',soft:'soft hands',pair:'pairs'};return w&&w[1]?[`Work on ${D_[w[0]]}`,`That\u2019s where most of your wrong moves were: ${w[1]} this session.`,`<button class="b g" data-f="${w[0]}" data-drill>Practise ${D_[w[0]]}</button>`]:['Work on insurance','Take it only at a true count of +3 or more, and turn it down the rest of the time.','']}
  if(a[0]==='bet')return['Work on betting','Bet the minimum until the true count reaches +2, then go up one step for each point.','<button class="b g" data-c="betting">Practise with the count on</button>'];
