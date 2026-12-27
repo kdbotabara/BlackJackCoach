@@ -27,7 +27,7 @@ True counts are marked right if they round the exact figure up or down.
 - **Hints** that describe the situation without giving away the answer
 - **Progress screen**: accuracy by hard hands, soft hands and pairs, the one thing to work on next with a practice button, habits, recent mistakes and what they cost
 - **Fix my mistakes**: hands you misplay go on a list and are dealt again, the most missed most often. Each leaves the list after you play it right twice in a row without a hint
-- **Count plays**: six close hands whose best move changes with the true count (insurance, 16 against a 10, 12 against a 3 or 2, 11 against an Ace, 10 against a 10). The count is given, there's one decision per hand, and they have their own score
+- **Count plays**: six close hands whose best move changes with the true count (insurance, 16 against a 10, 12 against a 3 or 2, 11 against an Ace, 10 against a 10). The count is given, there's one decision per hand, and they have their own score. Six more open once the first six are learned: 13 against a 2, 12 against a 4 or 6, 9 against a 2 or 7, and 10 against an Ace
 - **One step at a time**: the menu points to the next thing to learn. Strategy comes first (45 of the last 50 moves right, without hints), then counting (pass level 4), then count plays, then the casino floor. Counting options and count plays stay out of sight until then, unless "Show advanced practice" is on in Settings
 - **Settings**: show the count, sound, practise only hard hands, soft hands or pairs, or practise your mistakes
 - **Hi-Lo card counting** (hidden until you turn it on): running and true count at the top left, with +1 / 0 / −1 tags that move from each card to the count, and a suggested bet
@@ -45,7 +45,7 @@ True counts are marked right if they round the exact figure up or down.
 - **Every move**: hit, stand, double, split up to 4 hands, double after a split, surrender, insurance and even money
 - **A report** with four scores (Counting, Playing, Betting, Unnoticed), how much of your result was luck, and the moments that mattered most. Well-known count-based plays are marked right
 - **Its own sounds**: cards slide out of the shoe and land with a flick, chips click home, and a blackjack gets a short chime
-- **Background sound**: chips and cards from other tables, heard quietly from across the room while you're at a table, with its own button beside the speaker
+- **Background sound**: chips and cards from other tables, heard quietly from across the room while you're at a table, with its own volume slider beside the speaker
 - **Your last 10 scores** charted on the casino floor, from sessions of 20 hands or more
 - **Small touches**: your bet shown as a number, winnings that count up, and tap the table to deal faster
 - **A saved bankroll**. Going broke or being asked to leave starts you again at $1,000, and Start fresh clears the casino without touching your other progress
