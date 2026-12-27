@@ -23,6 +23,7 @@ True counts are marked right if they round the exact figure up or down.
 ### Features
 
 - **One calm table**: place a bet, deal, play. Only the moves you can make are shown
+- **How to play**: six short scenes on the real table for someone who has never played (card values, Aces, hit, stand, double, split). New players see it first, can skip it, and can open it again from Settings
 - **A coach on every move**: a tick or cross with a one-line reason, and a "Why?" panel with the full explanation and the average result of every option in dollars
 - **Hints** that describe the situation without giving away the answer
 - **Progress screen**: accuracy by hard hands, soft hands and pairs, the one thing to work on next with a practice button, habits, recent mistakes and what they cost
