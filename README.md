@@ -27,6 +27,8 @@ True counts are marked right if they round the exact figure up or down.
 - **Hints** that describe the situation without giving away the answer
 - **Progress screen**: accuracy by hard hands, soft hands and pairs, the one thing to work on next with a practice button, habits, recent mistakes and what they cost
 - **Fix my mistakes**: hands you misplay go on a list and are dealt again, the most missed most often. Each leaves the list after you play it right twice in a row without a hint
+- **Count plays**: six close hands whose best move changes with the true count (insurance, 16 against a 10, 12 against a 3 or 2, 11 against an Ace, 10 against a 10). The count is given, there's one decision per hand, and they have their own score
+- **One step at a time**: the menu points to the next thing to learn. Strategy comes first (45 of the last 50 moves right, without hints), then counting (pass level 4), then count plays, then the casino floor. Counting options and count plays stay out of sight until then, unless "Show advanced practice" is on in Settings
 - **Settings**: show the count, sound, practise only hard hands, soft hands or pairs, or practise your mistakes
 - **Hi-Lo card counting** (hidden until you turn it on): running and true count at the top left, with +1 / 0 / −1 tags that move from each card to the count, and a suggested bet
 - **Insurance and even money** whenever the dealer shows an Ace, graded by the count when it's showing (take it only at a true count of +3 or more), and by basic strategy when it's hidden
