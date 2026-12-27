@@ -292,6 +292,7 @@ th.hit{color:var(--ink);font-weight:700}
 .cz-hb{position:relative;height:100%;display:flex;align-items:flex-end;justify-content:center;border-radius:6px}
 .cz-hb u{display:block;width:min(22px,70%);background:var(--acc);border-radius:4px 4px 0 0;opacity:.75;transition:opacity .2s}.cz-hb[aria-pressed=true] u,.cz-hb:hover u{opacity:1}
 .cz-hb[aria-pressed=true] em{opacity:1!important}.cz-hb em{position:absolute;font-style:normal;font-size:15px;font-weight:700;opacity:0}
+.cz-wn{border-radius:16px;padding:14px 16px;background:#fdf0d5;color:#4a3200;font-size:15px;line-height:1.4}.cz-wn b{display:block;font-size:17px;margin-bottom:2px}@media(prefers-color-scheme:dark){.cz-wn{background:#3a2d10;color:#ffe3a8}}
 .cz-hi{margin-top:12px}.cz-hi b{display:block;font-weight:600}.cz-hi small{font-size:15px;color:var(--mute)}
 .ct-pl.up{animation:won .9s var(--ease)}@keyframes won{25%{transform:scale(1.14);background:#ffd27a;color:#0b1d16}70%{background:#ffd27a;color:#0b1d16}}
 .ct .b{background:#04100bd9;color:#fff;padding:0 8px}.ct .b.w{background:#fff;color:#0c4f35}.ct .b:disabled{opacity:1;color:#8fa399}
@@ -302,6 +303,13 @@ th.hit{color:var(--ink);font-weight:700}
 @media(min-width:560px) and (min-aspect-ratio:95/100){#ct-ctl{min-height:58px}#ct-ctl.play{flex-direction:row}#ct-ctl.play .r{flex:2}#ct-ctl.play .r+.r{flex:3}#ct-ctl.bet{flex-direction:row;align-items:center;gap:24px}#ct-ctl.bet .r,.ct-chips{flex:1}.ct-ui>*{max-width:680px}}
 @media(max-height:720px){.bx{height:76px}.tbl{padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(14px,env(safe-area-inset-bottom))}.pills{margin-top:8px}.steps,.bar1{margin-top:8px}.mid{min-height:112px;gap:8px}.bub{min-height:60px;padding-block:8px}.tw .bub{min-height:76px}.foot{min-height:142px;gap:8px}.tbl .b{min-height:52px}.mode{min-height:200px}.mode .art{--cw:78px}.stage{gap:6px;padding:6px 0}.zone,.hand{gap:6px}.chip{width:60px;height:60px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after,dialog[open]{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}.gl,.tbl .b.sug{box-shadow:0 0 0 4px #ffe27a}.count em{display:none}}
+/* Learn strategy on a phone held sideways: cards on the left, coach and buttons on the right */
+@media(max-height:519px) and (orientation:landscape){#tbl{display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1.1fr) minmax(0,1fr);gap:6px 24px;padding:max(8px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right),calc(50vw - 480px)) max(12px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left),calc(50vw - 480px))}
+#tbl .nav{grid-area:1/1/2/3}#tbl .pills{grid-area:1/1/2/3;margin:0 112px;align-items:center;pointer-events:none}#tbl .pills>*{pointer-events:auto}#tbl .stage{display:contents}
+#tbl .zone{grid-area:2/1;justify-content:center;gap:4px}#tbl .hands{grid-area:3/1;flex-wrap:nowrap;gap:10px;align-self:end}#tbl .hand{gap:6px}#tbl .mid{grid-area:2/2;min-height:0;gap:8px}#tbl .foot{grid-area:3/2;min-height:0;max-width:none;justify-content:flex-end;gap:8px}
+#tbl .mid h2{font-size:22px}#tbl .mid .sub{font-size:15px;line-height:1.35}#tbl .bub{min-height:52px;padding:6px 8px 6px 14px;font-size:15px;line-height:1.3;gap:10px}#tbl .b{min-height:48px}#tbl .chip{width:54px;height:54px;font-size:15px}#tbl .msg.big{font-size:22px}#tbl .msg:empty{display:none}
+#tbl .hands:has(.hand:nth-child(3)) .meta{flex-direction:column;align-items:center;gap:3px}#tbl .hands:has(.hand:nth-child(3)) .pl{padding:3px 8px}#tbl.snug .msg:not(.big){display:none}#tbl.snug .bub>span{display:none}}
+@media(max-height:519px) and (orientation:landscape) and (max-width:719px){#tbl .nav>b{visibility:hidden}}
 </style></head><body>
 <div class="view" id="v-menu"><div class="pg"><div class="mh"><h1>Blackjack Trainer</h1><button class="ib" data-sound data-spk aria-label="Turn sound off"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button></div><div class="menu" id="menu"></div></div></div>
 <div class="view" id="v-counting" hidden><div id="cc"></div><p class="sr" id="tlive" aria-live="polite"></p></div>
@@ -641,8 +649,10 @@ const inner=c=>`<span class="ix">${c.r}<i>${c.s}\uFE0E</i></span><span class="pi
 const BACKC='<div class="card back" role="img" aria-label="Face-down card"></div>';
 const card=(c,hide)=>{if(hide)return BACKC;const nw=!seen.has(c.id);seen.add(c.id);return`<div class="card${c.s==='♥'||c.s==='♦'?' red':''}${nw?' new':''}"${c.nc?'':` data-v="${hl(c)}"`} role="img" aria-label="${c.r}${c.s}">${inner(c)}</div>`};
 /* card width and overlap that let n hands of up to k cards fit both the width and the height of the screen */
-const perRow=n=>Math.min(n,innerWidth<760?2:4);
+const sideways=()=>view==='coach'&&innerHeight<520&&innerWidth>=innerHeight,perRow=n=>sideways()?n:Math.min(n,innerWidth<760?2:4);
 function fit(n,k,o={}){
+  if(sideways()){const w=($('hands').clientWidth||innerWidth*.48)-(n-1)*10,av=w/n,c=Math.max(34,Math.min(112,(innerHeight-(o.hands>2?192:160))/2.8,innerHeight/1.4-164,av/(1+(k===2?.54:.36)*(k-1))));
+    return`--cw:${c.toFixed(1)}px;--st:${(k>1?Math.min(c*.64,(av-c)/(k-1)):c).toFixed(1)}px`}
   const W=Math.min(innerWidth,1000)-40,H=innerHeight,small=H<=720,per=o.nw?n:perRow(n),rows=o.rows||Math.ceil(n/per),av=(W-(per-1)*(o.nw?10:16))/per;
   const tall=(H-(small?478:544)-(o.more||0)-(rows-1)*(small?46:54))/(1.4*(1+rows));
   const c=Math.max(40,Math.min(innerWidth>=760?112:88,tall,av/(1+(k===2?.54:.36)*(k-1))));
@@ -709,11 +719,11 @@ function draw2(){
   if(cpOn()){cpDraw();return}
   $('bank').hidden=false;
   const P=S.phase,u=S.dealer.length?val(S.dealer[0].r):0,n=S.hands.length,idle=P==='bet';
-  $('dealer').style=fit(1,Math.max(2,S.dealer.length),{rows:Math.ceil((n||1)/perRow(n||1))});
+  $('dealer').style=fit(1,Math.max(2,S.dealer.length),{hands:n,rows:Math.ceil((n||1)/perRow(n||1))});
   put('dealer',idle?BACKC+BACKC:S.dealer.map((c,i)=>card(c,i===1&&!S.reveal)).join(''));
   const dt=S.dealer.length?total(S.dealer).t:0;
   put('dlbl',idle?'Dealer':S.reveal?`Dealer <b>${dt>21?'busts, '+dt:dt}</b>`:`Dealer shows <b>${uname(u)}</b>`);
-  $('hands').style=fit(n||1,Math.max(2,...S.hands.map(h=>h.cards.length)));$('hands').className='hands'+(P==='play'&&n>1?' act':'');
+  $('hands').style=fit(n||1,Math.max(2,...S.hands.map(h=>h.cards.length)),{hands:n});$('hands').className='hands'+(P==='play'&&n>1?' act':'');
   put('hands',idle?`<div class="hand"><div class="cards">${BACKC+BACKC}</div></div>`:S.hands.map((h,i)=>`<div class="hand${P==='play'&&i===S.active?' on':''}"><div class="cards">${h.cards.map(c=>card(c)).join('')}</div><div class="meta"><span class="pl tot">${tl(h)}</span>${n>1&&h.res?'':`<span class="pl bet">${money(h.bet)}</span>`}${h.res&&(n>1||h.res==='Bust'||h.res==='Dealer blackjack')?`<span class="pl res${['Win','Blackjack'].includes(h.res)?' w':''}">${h.res}</span>`:''}</div></div>`).join(''));
   /* the middle of the table: the coach, or a prompt */
   const f=S.fbNow?S.fb:null,hb=`<button class="hb" data-hint>${IC.bulb}Hint</button>`,ba=S.showCount?betAdvice():null,st=S.stats;
@@ -737,8 +747,8 @@ function draw2(){
   squeeze();flyCounts();paintCount();cardSounds()}
 /* split hands can outgrow a phone: tuck the hint into the coach's bubble and shrink the cards until the buttons fit */
 function squeeze(){
-  const t=$('tbl'),over=()=>document.documentElement.scrollHeight>innerHeight+1,E=[$('dealer'),$('hands')];t.classList.remove('tight');
-  if(view!=='coach'||innerHeight<500||!over())return;t.classList.add('tight');
+  const t=$('tbl'),over=()=>document.documentElement.scrollHeight>innerHeight+1,E=[$('dealer'),$('hands')];t.classList.remove('tight','snug');
+  if(view!=='coach'||!over())return;t.classList.add(sideways()?'snug':'tight');
   for(let k=0;k<9&&over();k++)for(const e of E)for(const v of['--cw','--st'])e.style.setProperty(v,Math.max(v==='--cw'?34:18,parseFloat(e.style.getPropertyValue(v))*.93).toFixed(1)+'px')}
 
 /* ---------- sheets ---------- */
@@ -1355,6 +1365,8 @@ const TB=[
  {id:'main',n:'Main floor',bets:[25,50,100,200],buy:[250,500,1000],max:4,seats:3,boss:1,pace:1.25,clock:10,d:['Up to 4 other players','Quick dealer','Watchful pit boss'],ck:'Take too long and the dealer hurries you, which draws a little attention.'},
  {id:'high',n:'High limit',bets:[100,200,300,500],buy:[1000,2000,5000],max:3,seats:2,boss:1.3,pace:1.45,clock:9,auto:true,d:['Up to 3 other players','Fast dealer who won\u2019t wait','Strict pit boss'],ck:'When the time bar runs out, the dealer stands for you.'}];
 const NEED=20,PASS=80;
+/* High limit is open to anyone who can afford it; this only decides whether to warn. cz.cnt is the best counting score over NEED hands. Players who unlocked it under the old rule aren't warned until they have one */
+const cntReady=()=>cz.cnt==null?!!cz.un:cz.cnt>=PASS;
 let cz={bank:1000,best:{},un:false,n:0,buy:{}},stage='floor',T=TB[0],Z=null,Y=null,seats=[],reserve=0,bank=0,bet=0,rep=null,answer=null,ck=0;
 try{Object.assign(cz,JSON.parse(localStorage.getItem('bj-casino')||'{}'))}catch(e){}
 const czSave=()=>{try{localStorage.setItem('bj-casino',JSON.stringify(cz))}catch(e){}};
@@ -1496,9 +1508,9 @@ function sitDown(t,buy){T=t;bet=T.bets[0];reserve=cz.bank-buy;bank=buy;cz.buy[T.
  const me_=Z;(async()=>{let r;while(!r&&Z===me_)r=await round();if(Z===me_)await finishUp(r)})()}
 async function finishUp(r){if(r!=='out'&&Z.since>=3||Z.hands>=3&&!Z.checks.length)await check(r==='out'?'One last question':'Before you go');boss.run++;
  const all=reserve+bank,h=Z.hands;if(!h){cz.bank=all;czSave();stage='floor';show();return}
- const avg=a=>a.reduce((x,y)=>x+y,0)/a.length,c=Z.checks.length?Math.round(avg(Z.checks.map(k=>k.a===null?0:Math.max(0,100-12*Math.abs(k.a-k.rc))))):null,p=Z.pn?Math.round(Z.pok/Z.pn*100):null,b=Math.round(Z.bs/Z.bw*100),q=r==='out'?0:Math.round(100*(1-Math.min(1,.5*Math.max(...Z.sus)+.5*avg(Z.sus)))),S4={count:c,play:p,bet:b,hid:q},sc=Math.round(avg(Object.values(S4).filter(v=>v!==null)));
- const net=bank-Z.buy,old=cz.best[T.id]||0,full=h>=NEED,un=!cz.un&&T.id==='main'&&full&&sc>=PASS;rep={t:T,r,h,sc,S4,net,exp:Z.exp,cost:Z.cost,checks:Z.checks,mom:Z.mom,cat:Z.cat,why:boss.why,old,full,un,all};
- if(full)cz.h=[...(cz.h||[]),{t:T.id,s:sc,n:h,d:Date.now(),o:r==='out'?1:0}].slice(-10);if(full)cz.best[T.id]=Math.max(old,sc);if(un)cz.un=true;cz.n++;const fresh_=r==='out'||all<TB[0].bets[0];rep.fresh=fresh_;cz.bank=fresh_?1000:all;czSave();Z=null;Y=null;stage='report';show()}
+ const avg=a=>a.reduce((x,y)=>x+y,0)/a.length,c=Z.checks.length?Math.round(avg(Z.checks.map(k=>k.a===null?0:Math.max(0,100-25*Math.abs(k.a-k.rc))))):null,p=Z.pn?Math.round(Z.pok/Z.pn*100):null,b=Math.round(Z.bs/Z.bw*100),q=r==='out'?0:Math.round(100*(1-Math.min(1,.5*Math.max(...Z.sus)+.5*avg(Z.sus)))),S4={count:c,play:p,bet:b,hid:q},sc=Math.round(avg(Object.values(S4).filter(v=>v!==null)));
+ const net=bank-Z.buy,old=cz.best[T.id]||0,full=h>=NEED,was=cntReady();if(full&&c!==null)cz.cnt=Math.max(cz.cnt??0,c);const un=!was&&cntReady()&&T.id!=='high';rep={t:T,r,h,sc,S4,net,exp:Z.exp,cost:Z.cost,checks:Z.checks,mom:Z.mom,cat:Z.cat,why:boss.why,old,full,un,all};
+ if(full)cz.h=[...(cz.h||[]),{t:T.id,s:sc,n:h,d:Date.now(),o:r==='out'?1:0}].slice(-10);if(full)cz.best[T.id]=Math.max(old,sc);cz.n++;const fresh_=r==='out'||all<TB[0].bets[0];rep.fresh=fresh_;cz.bank=fresh_?1000:all;czSave();Z=null;Y=null;stage='report';show()}
 /* ---------- screens around the table */
 const bk=(l)=>`<div class="nav"><div>${l}<button class="ib" data-sound data-spk aria-label="Turn sound ${S.sound?'off':'on'}">${SPKI}</button></div>`;
 const backB=`<button class="ib" data-c="floor" data-cu="back" aria-label="Back">${IC.back}</button>`,backA=`<a class="ib" href="#menu" aria-label="Menu">${IC.back}</a>`;
@@ -1511,25 +1523,26 @@ function histHTML(){const a=cz.h||[];if(a.length<2)return'';const av=l=>Math.rou
 const hPick=e=>{const b=e.target.closest('.cz-hb');if(!b)return;for(const x of $('cf').querySelectorAll('.cz-hb'))x.setAttribute('aria-pressed',x===b);$('hi').innerHTML=hInfo(+b.dataset.hb)};
 for(const k of['click','pointerover','focusin'])$('cf').addEventListener(k,hPick);
 function floorHTML(){return`<main class="pg">${bk(backA)}<b>Casino floor</b><span></span></div><p class="mute" style="font-size:17px;margin-top:22px">Your bankroll</p><p class="big" style="font-size:min(76px,${(150/money(cz.bank).length).toFixed(1)}vw)">${money(cz.bank)}</p>
-<div class="tbs">${TB.map((t,i)=>{const lk=t.id==='high'&&!cz.un,lo=cz.bank<(i?t.buy[0]:t.bets[0]),b=cz.best[t.id],off=lk||lo;return`<button class="tb${off?' lk':''}" data-c="set" data-i="${i}" data-cu="go" ${off?'disabled':''}><span class="tbh"><b>${t.n}</b><span>${money(t.bets[0])} minimum</span></span><span class="tbf"><small>${lk?`Score ${PASS} over ${NEED} hands on the main floor to unlock.`:lo?`You need at least ${money(t.buy[0])} to sit here.`:t.d.join('<br>')}</small>${off?'':`<span class="go">${b?`Best ${b}`:'Sit down'}</span>`}</span></button>`}).join('')}</div>
+<div class="tbs">${TB.map((t,i)=>{const wn=t.id==='high'&&!cntReady(),lo=cz.bank<(i?t.buy[0]:t.bets[0]),b=cz.best[t.id],off=lo;return`<button class="tb${off?' lk':''}" data-c="set" data-i="${i}" data-cu="go" ${off?'disabled':''}><span class="tbh"><b>${t.n}</b><span>${money(t.bets[0])} minimum</span></span><span class="tbf"><small>${lo?`You need at least ${money(t.buy[0])} to sit here.`:wn?`Best with a counting score of ${PASS} or more.<br>${cz.cnt==null?'You don\u2019t have one yet.':`Your best is ${cz.cnt}.`}`:t.d.join('<br>')}</small>${off?'':`<span class="go">${b?`Best ${b}`:'Sit down'}</span>`}</span></button>`}).join('')}</div>
 ${histHTML()}${cz.n||cz.bank!==1000?'<p style="text-align:center;margin-top:18px"><button class="txt bad" data-c="fresh" data-cu="tick">Start fresh</button></p>':''}</main>`}
 let buy=0,ti=0;
 function setup(i){ti=i;const t=TB[i],o=t.buy.filter(v=>v<=cz.bank);if(!o.length)o.push(cz.bank);buy=o.includes(cz.buy[t.id])?cz.buy[t.id]:o[Math.min(1,o.length-1)];
- const paint=()=>dlg(`<h1 id="cd-t">${t.n}</h1><div><h3 style="margin-bottom:8px">Bring to the table</h3><div class="seg">${o.map(v=>`<button data-q="${v}" data-cu="tick" aria-pressed="${v===buy}">${money(v)}</button>`).join('')}</div></div><div><div class="li" style="border-top:0"><b>No help until you leave</b><span>No count, totals or coach. Your report comes after.</span></div><div class="li"><b>Watch the pit boss</b><span>Big jumps in your bets draw attention. If he\u2019s sure you\u2019re counting, you\u2019ll be asked to leave.</span></div><div class="li"><b>${t.d[1]}</b><span>${t.ck}</span></div></div><div class="r"><button class="b g" data-q="go" data-cu="go">Take a seat</button></div>`);
- paint();cd.onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;if(b.dataset.q==='go'){cd.onclick=null;cd.close();sitDown(t,buy);return}buy=+b.dataset.q;for(const x of cd.querySelectorAll('.seg button'))x.setAttribute('aria-pressed',x===b)}}
-function freshAsk(){dlg(`<h1 id="cd-t">Start fresh?</h1><p>Your bankroll goes back to $1,000, and your casino scores and unlocked tables are cleared. Your counting and strategy progress stay.</p><div class="r"><button class="b" style="background:#b3202b;color:#fff" data-q="y" data-cu="tick">Start fresh</button></div><div class="r"><button class="b" data-q="n" data-cu="back" autofocus>Keep playing</button></div>`);
+ const wn=t.id==='high'&&!cntReady();
+ const paint=()=>dlg(`<h1 id="cd-t">${t.n}</h1>${wn?`<div class="cz-wn" role="note"><b>${cz.cnt==null?'You don\u2019t have a counting score yet':`Your best counting score is ${cz.cnt}`}</b><span>We suggest ${PASS} or more here. Bets start at ${money(t.bets[0])}, so a lost count costs more.</span></div>`:''}<div><h3 style="margin-bottom:8px">Bring to the table</h3><div class="seg">${o.map(v=>`<button data-q="${v}" data-cu="tick" aria-pressed="${v===buy}">${money(v)}</button>`).join('')}</div></div><div><div class="li" style="border-top:0"><b>No help until you leave</b><span>No count, totals or coach. Your report comes after.</span></div><div class="li"><b>Watch the pit boss</b><span>Big jumps in your bets draw attention. If he\u2019s sure you\u2019re counting, you\u2019ll be asked to leave.</span></div><div class="li"><b>${t.d[1]}</b><span>${t.ck}</span></div></div><div class="r"><button class="b g" data-q="go" data-cu="go">Take a seat</button></div>${wn?'<div class="r"><button class="b" data-q="main" data-cu="tick">Go to Main floor instead</button></div>':''}`);
+ paint();cd.onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;if(b.dataset.q==='go'){cd.onclick=null;cd.close();sitDown(t,buy);return}if(b.dataset.q==='main'){setup(1);cd.scrollTop=0;return}buy=+b.dataset.q;for(const x of cd.querySelectorAll('.seg button'))x.setAttribute('aria-pressed',x===b)}}
+function freshAsk(){dlg(`<h1 id="cd-t">Start fresh?</h1><p>Your bankroll goes back to $1,000, and your casino scores are cleared. Your counting and strategy progress stay.</p><div class="r"><button class="b" style="background:#b3202b;color:#fff" data-q="y" data-cu="tick">Start fresh</button></div><div class="r"><button class="b" data-q="n" data-cu="back" autofocus>Keep playing</button></div>`);
  cd.onclick=e=>{const q=e.target.closest('[data-q]')?.dataset.q;if(!q)return;cd.onclick=null;cd.close();if(q==='y'){cz={bank:1000,best:{},un:false,n:0,buy:{},tap:cz.tap,bg:cz.bg,vol:cz.vol};czSave();show()}}}
 const about=n=>money(Math.abs(n)<10?Math.round(Math.abs(n)*100)/100:Math.round(Math.abs(n)));
 function moneyText(R){const l=R.net-R.exp,e=`Playing this way ${R.exp>=0?'earns':'loses'} about ${about(R.exp)} on average over ${R.h} hand${R.h===1?'':'s'}.`,m=R.cost>=.5?` Mistakes cost about ${about(R.cost)} of that.`:'';
  return[R.net>0?`You won ${money(R.net)}`+(R.exp<=0||l>R.exp?', mostly by luck':''):R.net<0?`You lost ${money(-R.net)}`+(R.exp>=0||-l>-R.exp?', mostly bad luck':''):'You broke even',e+(R.cost>=.5&&R.exp<0?m:'')+(Math.abs(l)<1?'':` The other ${about(l)} was ${l>=0?'good':'bad'} cards.`)]}
-function workOn(R){const a=Object.entries(R.S4).filter(([,v])=>v!==null).sort((x,y)=>x[1]-y[1])[0];if(!a||a[1]>=90)return['Nothing stands out',R.t.id==='high'?'That was a strong session at the hardest table.':R.t.id==='main'&&!cz.un?`That was a strong session. Play ${NEED} hands like that to unlock High limit.`:'That was a strong session. Try a harder table next.',''];
+function workOn(R){const a=Object.entries(R.S4).filter(([,v])=>v!==null).sort((x,y)=>x[1]-y[1])[0];if(!a||a[1]>=90)return['Nothing stands out',R.t.id==='high'?'That was a strong session at the hardest table.':R.t.id==='main'?R.S4.count!==null&&cntReady()?'That was a strong session. Try High limit when you\u2019re ready.':`That was a strong session. Play ${NEED} hands or more to set a counting score.`:'That was a strong session. Try a harder table next.',''];
  if(a[0]==='count')return['Work on counting','Your count drifted from the real one. The counting drills build up the speed you need at a busy table.','<a class="b g" href="#counting">Practise counting</a>'];
  if(a[0]==='play'){const w=Object.entries(R.cat).filter(([k])=>k!=='ins').map(([k,[o,n]])=>[k,n-o]).sort((x,y)=>y[1]-x[1])[0],D_={hard:'hard hands',soft:'soft hands',pair:'pairs'};return w&&w[1]?[`Work on ${D_[w[0]]}`,`That\u2019s where most of your wrong moves were: ${w[1]} this session.`,`<button class="b g" data-f="${w[0]}" data-drill>Practise ${D_[w[0]]}</button>`]:['Work on insurance','Take it only at a true count of +3 or more, and turn it down the rest of the time.','']}
  if(a[0]==='bet')return['Work on betting','Bet the minimum until the true count reaches +2, then go up one step for each point.','<button class="b g" data-c="betting">Practise with the count on</button>'];
  return['Work on staying unnoticed',R.why?R.why+(/^You /.test(R.why)?'. Raise and lower your bets one step at a time.':'. Stay on the same bet for a hand or two before you change it again.'):'Raise and lower your bets one step at a time.','']}
 function reportHTML(){const R=rep,[t,s]=moneyText(R),[w,wt,wb]=workOn(R);
  return`<main class="pg">${bk(backB)}<b>Your report</b><span></span></div>${R.r==='out'?'<h1 style="margin-bottom:4px">You were asked to leave</h1><p class="mute" style="font-size:17px">'+(R.why?`What gave you away: ${R.why.replace(/^Y/,'y')}. `:'')+'You start again with $1,000.</p>':R.fresh?'<h1 style="margin-bottom:4px">You\u2019re out of chips</h1><p class="mute" style="font-size:17px">You start again with $1,000.</p>':R.r==='dry'?'<h1 style="margin-bottom:4px">You ran out of chips at the table</h1>':''}
-<div style="margin:22px 0 18px"><div class="big" id="cz-sc">${R.sc}</div><p class="mute" style="font-size:17px;margin-top:6px">${R.full?R.old?R.sc>R.old?`Your best at this table, up from ${R.old}`:`Your best at this table is ${R.old}`:'Your first score at this table':`Session score. Play ${NEED} hands or more to set a best score.`}</p>${R.un?'<p style="font-weight:600;color:var(--acct);margin-top:8px">High limit is unlocked</p>':''}</div>
+<div style="margin:22px 0 18px"><div class="big" id="cz-sc">${R.sc}</div><p class="mute" style="font-size:17px;margin-top:6px">${R.full?R.old?R.sc>R.old?`Your best at this table, up from ${R.old}`:`Your best at this table is ${R.old}`:'Your first score at this table':`Session score. Play ${NEED} hands or more to set a best score.`}</p>${R.un?'<p style="font-weight:600;color:var(--acct);margin-top:8px">Your counting is ready for High limit</p>':''}</div>
 <div class="grp">${Object.entries(R.S4).map(([k,v])=>`<div class="br"><span>${LAB[k]}</span><i><u style="width:${v??0}%"></u></i><em>${v??'\u2013'}</em></div>`).join('')}</div>
 <div class="grp pad"><h2>${t}</h2><p style="margin-top:6px">${s}</p></div><div class="grp pad"><h2>${w}</h2><p style="margin-top:6px">${wt}</p>${wb?`<div class="r" style="margin-top:14px">${wb}</div>`:''}</div>
 <div class="r"><button class="b" data-c="floor" data-cu="back">Casino floor</button><button class="b g" data-c="mom" data-cu="go">What mattered</button></div></main>`}
@@ -1621,7 +1634,7 @@ function cpDraw(){
     if(P==='cpd'){const h=c.b===c.p.hi,t=`${cap(cpBy(c.p,h))}, ${cpDo[c.b]}.`;m+=bubble(c.ok,`<b>${c.ok?c.got?'Right, and that\'s this one learned.':'Right.':c.b==='I'?'Insurance was better.':c.b==='N'?'No insurance was better.':CPN[c.b]+' was better.'}</b> ${t}`,'<button class="why" data-sheet="cpw">Why?</button>','cp'+st.n);f=row('<button class="b w" data-cpgo>Next hand<kbd>Enter</kbd></button>')}
     else{msg=ins?'Insurance?':S.hands[0].cards.length>2?'Too late to double or surrender':'';f=ins?row(bt('I','Y')+bt('N')):row(bt('H')+bt('S'))+(S.hands[0].cards.length===2?row(['D','R'].map(a=>`<button class="b" data-cp="${a}">${NAME[a]}<kbd>${a}</kbd></button>`).join('')):'')}}
   put('mid',m);$('msg').className='msg';$('msg').textContent=msg;put('ctrl',f);$('tbl').classList.remove('cmp');$('foot').className='foot'+(P==='cp'&&!ins?'':' end');
-  $('bank').hidden=true;$('count').hidden=P==='cpi';$('count').title='';$('count').innerHTML=`<button data-sheet="cpl" class="cp-b">${n} of ${cpAll().length} learned</button>`;cardSounds()}
+  $('bank').hidden=true;$('count').hidden=P==='cpi';$('count').title='';$('count').innerHTML=`<button data-sheet="cpl" class="cp-b">${n} of ${cpAll().length} learned</button>`;squeeze();cardSounds()}
 const cpOn=()=>/^cp/.test(S.phase);
 const VIEWS={menu:'Blackjack Trainer',counting:'Learn to count',coach:'Learn strategy',progress:'Progress',chart:'Strategy chart',casino:'Casino floor'};
 let view='menu',origin='coach';try{origin=sessionStorage.getItem('bj-from')||origin}catch(e){}

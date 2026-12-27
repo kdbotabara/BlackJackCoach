@@ -34,11 +34,11 @@ True counts are marked right if they round the exact figure up or down.
 - **Insurance and even money** whenever the dealer shows an Ace, graded by the count when it's showing (take it only at a true count of +3 or more), and by basic strategy when it's hidden
 - **Sound effects** (synthesized, no audio files): soft taps for cards, a bell for correct plays and a buzzer for mistakes, quiet notes for menus and buttons, and a speaker button beside Back on every screen to mute it all
 - **Strategy chart** with your last decision outlined
-- Works on phones and computers, in light and dark mode, and respects reduced motion
+- Works on phones (upright or sideways) and computers, in light and dark mode, and respects reduced motion
 
 ## Casino floor
 
-- **Three tables**: Corner table ($10), Main floor ($25) and High limit ($100), which unlocks with a score of 80 over 20 hands on the main floor. Harder tables deal faster, put a clock on your turn and have a stricter pit boss
+- **Three tables**: Corner table ($10), Main floor ($25) and High limit ($100). High limit is open to anyone who can afford it, with a warning if your best counting score over 20 hands is below 80. Harder tables deal faster, put a clock on your turn and have a stricter pit boss
 - **A living table**: the dealer deals by hand, and other players join and leave at random, even mid-hand
 - **No help**: no count, totals, hints or coach. The dealer asks for your count at each shuffle, and you see the answer in the report
 - **The pit boss** reacts to how your bets change, most of all when they follow the count. Watch what he does: he can have you asked to leave
