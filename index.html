@@ -211,7 +211,8 @@ details[open]>summary::after{transform:rotate(-45deg)}
 .mode .go{flex:none;min-height:44px;padding:0 20px;border-radius:22px;background:#fff;color:#0c4f35;font-weight:600;font-size:17px;display:flex;align-items:center}
 .mode .go.lt,.mode.cas .go.lt{background:rgba(255,255,255,.16);color:#fff}
 .mode.cas{min-height:0}
-@media(min-width:760px){.menu{grid-template:minmax(340px,440px) auto/1fr 1fr;align-content:center}.mode.cas{grid-column:1/-1}.mode .art{--cw:140px}.mode .art .card+.card{margin-left:-40px}.stage{padding-bottom:20px}}
+button.mode{font:inherit;text-align:left;width:100%}button.mode .cap{width:100%}button.mode .cap b{font-size:22px;letter-spacing:-.01em}.menu:has(.wel){grid-template-rows:auto 1fr 1fr auto}.wel h2{font-size:26px;margin:4px 0 0}p.wel{text-align:center;margin:0}@media(max-height:620px){.menu:has(.wel) .mode{min-height:160px;padding:14px 18px;gap:8px}.menu:has(.wel) .art{--cw:62px;padding-top:0}}
+@media(min-width:760px){.wel{grid-column:1/-1}.menu:has(.wel){grid-template:auto minmax(300px,400px) auto/1fr 1fr!important}@media(max-height:620px){.menu:has(.wel){grid-template-rows:auto auto auto!important}}.wel h2{text-align:center}.menu{grid-template:minmax(340px,440px) auto/1fr 1fr;align-content:center}.mode.cas{grid-column:1/-1}.mode .art{--cw:140px}.mode .art .card+.card{margin-left:-40px}.stage{padding-bottom:20px}}
 /* sheets */
 dialog{border:0;padding:0;background:var(--card);color:var(--ink);width:100%;max-width:100%;margin:auto 0 0;border-radius:28px 28px 0 0;max-height:88dvh;overflow:auto;overscroll-behavior:contain}
 dialog[open]{animation:up .34s var(--ease)}
@@ -343,13 +344,20 @@ const uname=u=>u===11?'Ace':String(u);
 const art=u=>u===11?'an Ace':u===8?'an 8':'a '+u;
 const cap=s=>s[0].toUpperCase()+s.slice(1);
 const bustPct=t=>{const vals=[1,2,3,4,5,6,7,8,9,10,10,10,10];return Math.round(vals.filter(v=>v>21-t).length/13*100)};
-/* What a player sees grows with them. Strategy first (45 of the last 50 moves right, without hints), then counting (level 4),
+/* What a player sees grows with them. Strategy first (the three steps below), then counting (level 4),
    then count plays, then the casino. "Show advanced practice" in Settings skips the wait. */
 const stratOK=()=>!!S.stats.sok;
+/* Learn strategy in three steps. Only the first move of a hand counts, never one made with a hint; practice picked in Settings doesn't count. */
+const STEP=[{k:'hard',n:'hard hands',need:18,of:20,t:'These hands have no Ace and no pair.'},{k:'soft',n:'soft hands',need:13,of:15,t:'An Ace can count as 1 or 11, so one more card can\'t bust you.'},{k:'pair',n:'pairs',need:13,of:15,t:'Two cards of the same value. You can split them into two hands.'}];
+const stepping=()=>!S.adv&&!stratOK(),stepOf=()=>STEP[Math.min(2,S.stats.step||0)],stepNo=()=>Math.min(2,S.stats.step||0)+1,ones=x=>(x||'').replace(/0/g,'').length;
+/* every total is as likely as the next, so doubles and splits come up often; one hand in five looks back at an earlier step */
+function stepHand(){const i=stepNo()-1,k=STEP[i&&Math.random()<.2?ri(0,i-1):i].k;return fixCards(`${k}|${k==='hard'?ri(8,16):k==='soft'?ri(13,19):ri(2,11)}|2`)}
+/* 1 is a right move, 2 a right double, split or surrender. A step needs at least one 2, so hitting and standing alone can't pass it */
+function stepMark(kind,ok,act){const st=S.stats,p=stepOf();if(p.k!==kind)return 0;st.sl=((st.sl||'')+(ok?/[DPR]/.test(act)?2:1:0)).slice(-p.of);if(ones(st.sl)<p.need||!/2/.test(st.sl))return 0;const n=stepNo();st.sl='';st.step=n;if(n===3){st.sok=1;S.allDone=true}return n}
 const cntOK=()=>!!(S.adv||S.showCount||C.tdone||C.n||S.stats.betN);
 const cpOpen=()=>!!(S.adv||S.stats.cp?.n||stratOK()&&C.rec[3]?.pass);
 const nextStep=()=>!stratOK()?'coach':!C.rec[3]?.pass?'counting':!cpFirst()?'plays':'casino';
-const blank=()=>({n:0,ok:0,streak:0,best:0,cat:{hard:[0,0],soft:[0,0],pair:[0,0],ins:[0,0]},log:[],con:{},tend:{},cost:0,betOk:0,betN:0,fix:{},mig:1});
+const blank=()=>({n:0,ok:0,streak:0,best:0,cat:{hard:[0,0],soft:[0,0],pair:[0,0],ins:[0,0]},log:[],con:{},tend:{},cost:0,betOk:0,betN:0,fix:{},mig:1,step:0,sl:''});
 const CON={basics:['Automatic hands','Always hit hard 8 or less and always stand on hard 17 or more, soft 19 or soft 20. These should cost you nothing: decide them without thinking.','hard'],
 dbl:['Doubling on 9, 10 and 11','Double 11 against everything except an Ace, 10 against 2 to 9, and 9 against 3 to 6. Anywhere else, or after a third card, just hit.','hard'],
 stiffWeak:['Hard 12 to 16 vs dealer 2 to 6','Stand on 13 to 16 against 2 to 6 and let the dealer bust, because the dealer has to draw to 17. The one exception: hit 12 against a 2 or 3.','hard'],
@@ -402,7 +410,7 @@ const betAdvice=()=>{const tc=trueCount();const w=tc>=4?100:tc>=3?50:tc>=2?25:10
 
 function load(){try{const j=JSON.parse(localStorage.getItem('bj-coach')||'null');if(j)return j}catch(e){}return null}
 const inPlay=()=>['done','bet'].includes(S.phase)?0:S.hands.reduce((s,h)=>s+h.bet,0)+(S.ins||0);
-function save(){try{localStorage.setItem('bj-coach',JSON.stringify({ui:2,bank:S.bank+inPlay(),bet:S.bet,focus:S.focus,showCount:S.showCount,adv:S.adv,sound:S.sound,stats:S.stats}))}catch(e){}}
+function save(){try{localStorage.setItem('bj-coach',JSON.stringify({ui:2,bank:S.bank+inPlay(),bet:S.bet,focus:S.focus,showCount:S.showCount,adv:S.adv,asked:S.asked,sound:S.sound,stats:S.stats}))}catch(e){}}
 function newShoe(){const a=[];for(let d=0;d<6;d++)for(const r of RANKS)for(const s of SUITS)a.push({r,s});for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const hl=c=>{const v=val(c.r);return v<=6?1:v>=10?-1:0};
 function draw(hole){if(!S.shoe||!S.shoe.length){S.shoe=newShoe();S.rc=0}const c=S.shoe.pop();c.id=++S.cid;if(!hole)S.rc+=hl(c);return c}
@@ -556,12 +564,12 @@ function deal(){
   if(S.showCount){const st=S.stats;st.betN=(st.betN||0)+1;if(S.bet===betAdvice().b)st.betOk=(st.betOk||0)+1}
   S.bank-=S.bet;S.msg='';S.msg2='';S.hint=null;S.ins=0;S.insPay=0;seen.clear();soundSeen.clear();
   if(S.focus==='fix'&&!fixN())S.focus='any';
-  const fx=S.focus==='fix'?fixPick():'',p=fx?fixCards(fx):S.focus==='any'?[draw(),draw()]:rig(S.focus);
+  const fx=S.focus==='fix'?fixPick():'',sp=S.focus==='any'&&stepping(),calm=fx||sp&&stepNo()<3,p=fx?fixCards(fx):sp?stepHand():S.focus==='any'?[draw(),draw()]:rig(S.focus);S.allDone=false;
   S.dealer=[fx?rc(rk(+fx.split('|')[2])):draw(),draw(true)];S.reveal=false;
-  /* a practice hand always gets played, so the dealer never has blackjack here */
-  while(fx&&total(S.dealer).t===21){S.shoe.splice(Math.random()*S.shoe.length|0,0,S.dealer[1]);S.dealer[1]=draw(true)}
+  /* a practice hand always gets played, so the dealer never has blackjack here. Insurance waits for step 3 */
+  while(calm&&total(S.dealer).t===21){S.shoe.splice(Math.random()*S.shoe.length|0,0,S.dealer[1]);S.dealer[1]=draw(true)}
   S.hands=[{cards:p,bet:S.bet,done:false,res:null,pay:0,aces:false}];S.active=0;
-  if(S.dealer[0].r==='A'&&!fx){S.phase='ins';render();return}
+  if(S.dealer[0].r==='A'&&!calm){S.phase='ins';render();return}
   S.phase='play';peek();render();
 }
 function peek(){
@@ -586,9 +594,9 @@ function record(r){
   st.con??={};st.tend??={};st.cat[r.cat]??=[0,0];
   const cr=st.con[r.ck]??={ok:0,n:0,last:'',cost:0};cr.n++;
   if(r.ok)cr.ok++;else{cr.cost=(cr.cost||0)+r.cost;st.cost=(st.cost||0)+r.cost;cr.last=`${r.d}: you chose ${NAME[r.c].toLowerCase()}, ${NAME[r.b].toLowerCase()} was best.`;st.tend[r.tk]=(st.tend[r.tk]||0)+1}
-  st.n++;st.cat[r.cat][1]++;if(!used){st.last=((st.last||'')+(r.ok?1:0)).slice(-50);if(st.last.length===50&&st.last.split('1').length>45)st.sok=1}
+  st.n++;st.cat[r.cat][1]++;const sd=r.first&&!used&&stepping()&&S.focus==='any'?stepMark(r.cat,r.ok,r.b):0;
   if(r.ok){st.ok++;st.streak++;st.best=Math.max(st.best,st.streak);st.cat[r.cat][0]++}else{st.streak=0;st.log.unshift({d:r.d,c:r.c,b:r.b,cost:r.cost});st.log=st.log.slice(0,6)}
-  S.fb={fixed:r.fixed,ok:r.ok,c:r.c,b:r.b,d:r.d,w:r.w,key:r.key,hint:used,cost:r.cost,bet:r.bet,ev:r.ev,s:r.s,q:r.q,cat:r.cat};
+  S.fb={step:sd,fixed:r.fixed,ok:r.ok,c:r.c,b:r.b,d:r.d,w:r.w,key:r.key,hint:used,cost:r.cost,bet:r.bet,ev:r.ev,s:r.s,q:r.q,cat:r.cat};
   S.fbNow=true;S.msg2='';flash(r.ok);
 }
 function act(a){
@@ -599,7 +607,7 @@ function act(a){
   S.msg='';
   const u=val(S.dealer[0].r),oa=afford(h,o),adv=advise(h,u,oa),ok=a===adv.act,ev=evAll(h,u,oa);
   const cost=Math.max(0,(ev[adv.act]-ev[a])*h.bet),fixed=fixMark(adv,u,ok,!!S.hint,desc(adv,h,u));
-  record({fixed,cat:adv.kind,ck:concept(adv,u),ok,c:a,b:adv.act,d:desc(adv,h,u),w:why(adv,u),key:adv.kind+'-'+adv.row+'-'+adv.col,cost,bet:h.bet,ev:Object.fromEntries(Object.entries(ev).map(([k,v])=>[k,v*h.bet])),s:short(adv,u),q:question(adv,h,u),tk:tendency(a,adv.act)});
+  record({first:h.cards.length===2&&S.hands.length===1,fixed,cat:adv.kind,ck:concept(adv,u),ok,c:a,b:adv.act,d:desc(adv,h,u),w:why(adv,u),key:adv.kind+'-'+adv.row+'-'+adv.col,cost,bet:h.bet,ev:Object.fromEntries(Object.entries(ev).map(([k,v])=>[k,v*h.bet])),s:short(adv,u),q:question(adv,h,u),tk:tendency(a,adv.act)});
   if(a==='H'){h.cards.push(draw());const t=total(h.cards).t;if(t>21){h.done=true;h.res='Bust'}else if(t===21)h.done=true}
   else if(a==='S')h.done=true;
   else if(a==='D'){S.bank-=h.bet;h.bet*=2;h.cards.push(draw());h.done=true;if(total(h.cards).t>21)h.res='Bust'}
@@ -710,10 +718,11 @@ function draw2(){
   /* the middle of the table: the coach, or a prompt */
   const f=S.fbNow?S.fb:null,hb=`<button class="hb" data-hint>${IC.bulb}Hint</button>`,ba=S.showCount?betAdvice():null,st=S.stats;
   let m='';
-  if(idle)m=`<h2>Place your bet</h2>${cpOpen()&&!st.cpSeen&&!cpS().n&&S.focus==='any'?'<button class="hb" data-f="cp">New: count plays</button>':S.focus==='fix'&&fixN()?`<p class="sub">Fixing your mistakes, ${fixN()} to go</p>`:ba?`<p class="sub">The count suggests ${money(ba.b)}</p>`:S.focus!=='any'?`<p class="sub">Practising ${{hard:'hard hands',soft:'soft hands',pair:'pairs'}[S.focus]}</p>`:''}`;
+  if(idle&&S.focus==='any'&&(S.allDone||stepping()))m=S.allDone?'<h2>All 3 steps done</h2><p class="sub">Now you\'ll get every kind of hand. Learn to count when you\'re ready.</p>':st.sl?`<h2>Place your bet</h2><p class="sub">Step ${stepNo()}, ${stepOf().n}: ${ones(st.sl)} of ${stepOf().need} right</p>`:`<h2>Step ${stepNo()}: ${stepOf().n}</h2><p class="sub">${st.n?'':'Get closer to 21 than the dealer without going over. '}${stepOf().t}</p>`;
+  else if(idle)m=`<h2>Place your bet</h2>${cpOpen()&&!st.cpSeen&&!cpS().n&&S.focus==='any'?'<button class="hb" data-f="cp">New: count plays</button>':S.focus==='fix'&&fixN()?`<p class="sub">Fixing your mistakes, ${fixN()} to go</p>`:ba?`<p class="sub">The count suggests ${money(ba.b)}</p>`:S.focus!=='any'?`<p class="sub">Practising ${{hard:'hard hands',soft:'soft hands',pair:'pairs'}[S.focus]}</p>`:''}`;
   else if(S.hint&&['play','ins'].includes(P))m=bubble(null,S.hs,'<button class="why" data-sheet="hint">More</button>','h'+st.n);
   else if(P==='ins')m=`<h2>${total(S.hands[0].cards).t===21?'Even money?':'Insurance?'}</h2>${hb}`;
-  else{if(f)m=bubble(f.ok,`<b>${f.ok?f.fixed?(fixN()?'Fixed! That one\'s off your list.':'Fixed! That was the last one.'):(st.streak>=3?`Good play, ${st.streak} in a row.`:'Good play.'):NAME[f.b]+' was better.'}</b> ${f.s}`,'<button class="why" data-sheet="why">Why?</button>','f'+st.n);if(P==='play')m+=hb}
+  else{if(f)m=bubble(f.ok,`<b>${f.ok?f.step?`Step ${f.step} done.`:f.fixed?(fixN()?'Fixed! That one\'s off your list.':'Fixed! That was the last one.'):(st.streak>=3?`Good play, ${st.streak} in a row.`:'Good play.'):NAME[f.b]+' was better.'}</b> ${f.s}`,'<button class="why" data-sheet="why">Why?</button>','f'+st.n);if(P==='play')m+=hb}
   put('mid',m);
   const big=P==='done';$('msg').className='msg'+(big?' big':'');
   $('msg').textContent=big?S.msg:P==='dealer'?'Dealer\'s turn':S.msg||(P==='play'&&n>1?`Hand ${S.active+1} of ${n}`:S.showCount||!/shoe/.test(S.msg2)?S.msg2:'');
@@ -745,7 +754,7 @@ function sheetHTML(){
   if(sheet==='why'&&f)return`<h1 id="sheet-t">${f.q}</h1><p>${f.w}</p>${evBars(f)}${!f.ok&&f.cost>=.01?`<p class="mute">You chose ${NAME[f.c].toLowerCase()}. Over time that costs about ${m2(f.cost)} each time.</p>`:''}${f.key?'<a class="txt" href="#chart" style="display:flex;align-items:center;text-decoration:none">See it on the chart</a>':''}${got}`;
   if(sheet==='hint'&&S.hint)return`<h1 id="sheet-t">Things to think about</h1>${S.hint.map(x=>`<p>${x}</p>`).join('')}${got}`;
   const cnt=view==='counting',fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
-  return`<h1 id="sheet-t">Settings</h1><div>${cnt||!cntOK()?'':sw('data-count',S.showCount,'Show the count','Top left of the table')}${sw('data-sound',S.sound,'Sound','Cards, menus and coach')}</div>${cnt?seg('Dealing pace','data-pace',PACE.map(([n,v])=>[v,n]),C.pace)+`<p class="mute">From the next level you start. Levels 2 to 5 need Normal or Faster to pass.</p>`:seg('Practise','data-f',[['any','All'],['hard','Hard'],['soft','Soft'],['pair','Pairs'],...(fixN()?[['fix',`My mistakes (${fixN()})`]]:[]),...(cpOpen()?[['cp','Count plays']]:[])],S.focus)+(S.focus==='cp'?'<p class="mute">Close hands that change with the count. They have their own score.</p>':S.focus==='any'?'':'<p class="mute">From the next hand. Practice hands aren\'t dealt from the shoe, so '+(S.focus==='fix'?'the first cards you see aren\'t counted.':'only the dealer\'s cards are counted.')+'</p>')}${cnt?'':`<div><details><summary>Table rules</summary><p class="mute">6 decks. Dealer stands on soft 17. Blackjack pays 3 to 2. Double on any first two cards, also after a split. Split up to 4 hands. Split Aces get one card each. Late surrender.</p></details>${fine?'<details><summary>Keyboard shortcuts</summary><p class="mute">H hit, S stand, D double, P split, R surrender. ? for a hint, Y or N for insurance, Enter to deal, '+(cntOK()?'C for the count, ':'')+'M for sound.</p></details>':''}${S.adv||!cpOpen()?sw('data-adv',S.adv,'Show advanced practice','It appears by itself once you\'re ready'):''}</div>`}${done}`}
+  return`<h1 id="sheet-t">Settings</h1><div>${cnt||!cntOK()?'':sw('data-count',S.showCount,'Show the count','Top left of the table')}${sw('data-sound',S.sound,'Sound','Cards, menus and coach')}</div>${cnt?seg('Dealing pace','data-pace',PACE.map(([n,v])=>[v,n]),C.pace)+`<p class="mute">From the next level you start. Levels 2 to 5 need Normal or Faster to pass.</p>`:seg('Practise','data-f',[['any',stepping()?'Steps':'All'],['hard','Hard'],['soft','Soft'],['pair','Pairs'],...(fixN()?[['fix',`My mistakes (${fixN()})`]]:[]),...(cpOpen()?[['cp','Count plays']]:[])],S.focus)+(S.focus==='cp'?'<p class="mute">Close hands that change with the count. They have their own score.</p>':S.focus==='any'&&!(stepping()&&S.showCount)?'':'<p class="mute">From the next hand. '+(stepping()&&S.focus!=='any'?'This is extra practice, so it doesn\'t count toward your steps. ':'')+'Practice hands aren\'t dealt from the shoe, so '+(S.focus==='fix'?'the first cards you see aren\'t counted.':'only the dealer\'s cards are counted.')+'</p>')}${cnt?'':`<div><details><summary>Table rules</summary><p class="mute">6 decks. Dealer stands on soft 17. Blackjack pays 3 to 2. Double on any first two cards, also after a split. Split up to 4 hands. Split Aces get one card each. Late surrender.</p></details>${fine?'<details><summary>Keyboard shortcuts</summary><p class="mute">H hit, S stand, D double, P split, R surrender. ? for a hint, Y or N for insurance, Enter to deal, '+(cntOK()?'C for the count, ':'')+'M for sound.</p></details>':''}${S.adv||!cpOpen()?sw('data-adv',S.adv,'Show advanced practice','It appears by itself once you\'re ready'):''}</div>`}${done}`}
 function drawSheet(){const o=[...document.querySelectorAll('#sheet details')].map(d=>d.open);refocus('#sheet',()=>put('sheet-in',sheetHTML()));document.querySelectorAll('#sheet details').forEach((d,i)=>{if(o[i])d.open=true})}
 function openSheet(k){sheet=k;dPause(true);$('sheet-in')._h='';$('sheet').scrollTop=0;drawSheet();$('sheet').showModal();$('sheet').scrollTop=0}
 $('sheet').addEventListener('click',e=>{if(e.target===$('sheet')||e.target.closest('[data-close],a'))$('sheet').close()});
@@ -773,7 +782,7 @@ function drawStats(){
    +det('What you do well',solid.map(r=>li(CON[r.k][0],`${r.n} of ${r.n} right`)).join(''))
    +det('Recent mistakes',st.log.map(m=>li(m.d,`You chose ${NAME[m.c].toLowerCase()}. ${NAME[m.b]} was better.`)).join(''))
    +(st.n?det('Numbers',`${li('Best streak',st.best+' in a row')}${li('Current streak',String(st.streak))}${li('Cost of mistakes','About '+m2(st.cost||0)+' over time')}${st.betN?li('Bets that matched the count',`${st.betOk||0} of ${st.betN}`):''}${st.hinted?li('Moves made after a hint',String(st.hinted)):''}`):'');
-  put('stats',`<div style="margin:26px 0 20px">${st.n?`<div class="big" id="pct">${pct}%</div><p class="mute" style="font-size:17px;margin-top:6px">${st.ok} of ${st.n} moves right</p>${stratOK()?'':`<p class="mute" style="margin-top:6px" id="goal">Next goal: 45 of your last 50 right without hints. ${(st.last||'').length?`So far, ${st.last.split('1').length-1} of ${st.last.length}.`:''}</p>`}`:'<h1 style="margin:0 0 6px">No moves yet</h1><p class="mute" style="font-size:17px">Play a few hands and your results show up here.</p>'}</div>
+  put('stats',`<div style="margin:26px 0 20px">${st.n?`<div class="big" id="pct">${pct}%</div><p class="mute" style="font-size:17px;margin-top:6px">${st.ok} of ${st.n} moves right</p>${!stepping()?'':`<p class="mute" style="margin-top:6px" id="goal">Step ${stepNo()} of 3: ${stepOf().n}. To move on, get ${stepOf().need} of your last ${stepOf().of} right without hints.${st.sl?` So far, ${ones(st.sl)} of ${st.sl.length}.`:''}</p>`}`:'<h1 style="margin:0 0 6px">No moves yet</h1><p class="mute" style="font-size:17px">Play a few hands and your results show up here.</p>'}</div>
 ${bars?`<div class="grp">${bars}</div>`:''}
 ${nf?`<div class="grp pad"><h2>Fix my mistakes</h2><p style="margin:6px 0 14px">${nf===1?'1 hand to fix. It comes':nf+' hands to fix. They come'} back until you play ${nf===1?'it':'each one'} right twice in a row, without a hint.</p><div class="r" style="margin:0"><button class="b g" data-f="fix" data-drill>Practise ${nf===1?'it':'them'}</button></div></div>`:''}
 ${top?`<div class="grp pad"><h2>Work on ${CON[top.k][0].replace(/^[A-Z](?=[a-z])/,m=>m.toLowerCase())}</h2><p style="margin:6px 0 14px">${CON[top.k][1]}</p>${CON[top.k][2]?`<div class="r" style="margin:0">${drill(top)}</div>`:''}</div>`:st.n&&st.n<8?`<div class="grp pad"><p class="mute">Play ${8-st.n} more move${st.n===7?'':'s'} to see what to work on.</p></div>`:''}
@@ -814,6 +823,7 @@ document.addEventListener('click',e=>{
   else if(d.b){S.bet=+d.b;save();render()}
   else if('count' in d)toggle('showCount');
   else if('sound' in d)toggle('sound');
+  else if(d.wel){S.asked=1;S.adv=d.wel==='play';save();if(S.adv){drawMenu();scrollTo(0,0)}else location.hash='coach'}
   else if('adv' in d){S.adv=!S.adv;save();if(!cpOpen()&&S.focus==='cp'){S.focus='any';if(cpOn()){S.phase='done';nextHand()}save()}render()}
   else if('rebuy' in d){S.bank=1000;save();render()}
   else if(b.id==='reset')arm(b,'Tap again to reset',()=>{S.stats=blank();if(S.focus==='fix')S.focus='any';if(cpOn()){cpStart()}S.fb=null;S.fbNow=false;S.bank=1000-inPlay();if(['done','bet'].includes(S.phase)||cpOn()){S.shoe=null;S.rc=0;pend=0;shoeNo++}save();$('stats')._h='';render()});
@@ -841,9 +851,11 @@ function start(d){
   const saved=load()||{};
   S=d&&d.stats&&d.ui===2?d:{ui:2,bank:saved.bank??1000,bet:saved.bet??25,focus:saved.focus??'any',stats:saved.stats??blank(),cid:0,shoe:null,dealer:[],hands:[],active:0,phase:'bet',fb:null,fbNow:false,msg:'',msg2:''};
   /* once, for progress saved before the goal existed: a strong record without hints counts as learned */
-  {const st=S.stats;if(!st.mig){st.mig=1;if(st.n-(st.hinted||0)>=50&&st.ok/st.n>=.9)st.sok=1}}
+  {const st=S.stats;if(!st.mig){st.mig=1;if(st.n-(st.hinted||0)>=50&&st.ok/st.n>=.9)st.sok=1}
+   /* and the steps start after any kind of hand already played well */
+   if(st.step===undefined){st.step=0;st.sl='';while(st.step<2){const[o,n]=st.cat?.[STEP[st.step].k]||[0,0];if(n<15||o/n<.9)break;st.step++}}}
   fixSeed();if(S.focus==='fix'&&!fixN())S.focus='any';
-  S.adv??=saved.adv??false;S.rc??=0;S.showCount??=saved.ui===2?saved.showCount??false:false;S.sound??=saved.sound??true;
+  S.adv??=saved.adv??false;S.asked??=saved.asked;S.rc??=0;S.showCount??=saved.ui===2?saved.showCount??false:false;S.sound??=saved.sound??true;
   for(const c of S.dealer)soundSeen.add(c.id+''),soundSeen.add('b'+c.id);for(const h of S.hands)for(const c of h.cards)soundSeen.add(c.id+'');
   for(const h of S.hands)for(const c of h.cards)seen.add(c.id);for(const c of S.dealer)seen.add(c.id);
   showSound();
@@ -855,7 +867,7 @@ const LV=[
  {n:'Learner',d:'You turn each card yourself. Its value is shown, so you only add up.',cards:24,g:[1,1],ms:0,gap:[5,7],labels:true},
  {n:'Steady',d:'One card every 2 seconds, with no values shown.',cards:40,g:[1,1],ms:2000,gap:[8,11]},
  {n:'Quick',d:'A faster card every 1.1 seconds, with longer gaps between checks.',cards:52,g:[1,1],ms:1100,gap:[10,15]},
- {n:'True count',d:'Pairs of cards from a part-used 6-deck shoe. Read the discard tray and give the true count too.',cards:60,g:[2,2],ms:2000,gap:[12,16],tc:true},
+ {n:'True count',d:'Pairs of cards from a part-used 6-deck shoe. Read the discard tray and give the true count too.',cards:76,g:[2,2],ms:2000,gap:[16,20],tc:true},
  {n:'Casino pace',d:'Two to four cards at a time, long gaps, and the true count at every check.',cards:104,g:[2,4],ms:1800,gap:[20,28],tc:true}];
 const PACE=[['Slower',1.5],['Normal',1],['Faster',.7]];
 let C={rec:{},pace:1,round:0,tdone:false,ok:0,n:0},cs='lobby',D=null,ctm=0,cid2=0;
@@ -1030,7 +1042,7 @@ function dTip(r){const d=Math.abs(r.a-r.rc);
   return`You were off by ${d}, so several cards slipped by. Try cancelling high and low pairs, or a slower pace.`}
 function dNext(){D.seg=[];D.from=D.rc;if(D.i>=LV[D.l].cards){dFinish();return}dPlan();D.shown=[];D.phase='deal';cRender();if(LV[D.l].ms)ctm=setTimeout(dStep,700);else dStep()}
 function dScore(){let ok=0,n=0;for(const r of D.checks){n++;ok+=r.okR;if(r.okT!==null){n++;ok+=r.okT}}return{ok,n,p:Math.round(ok/n*100)}}
-function dFinish(){const s=dScore(),r=C.rec[D.l]??={best:0,plays:0,pass:false};D.pass=s.p>=80&&D.pace<=1;D.phase='done';r.plays++;r.best=Math.max(r.best,s.p);r.pass=r.pass||D.pass;C.ok+=s.ok;C.n+=s.n;cSave();cRender()}
+function dFinish(){const s=dScore(),r=C.rec[D.l]??={best:0,plays:0,pass:false};D.pass=s.n-s.ok<=1&&D.pace<=1;D.phase='done';r.plays++;r.best=Math.max(r.best,s.p);r.pass=r.pass||D.pass;C.ok+=s.ok;C.n+=s.n;cSave();cRender()}
 const numBox=(id,l,v)=>`<div><label for="${id}">${l}</label><div class="nin"><button type="button" data-k="bump" data-v="-1" data-t="${id}" aria-label="${l}: down 1">−</button><input id="${id}" inputmode="${id==='c-tc'?'decimal':'numeric'}" autocomplete="off" maxlength="${id==='c-tc'?6:4}" value="${v}"><button type="button" data-k="bump" data-v="1" data-t="${id}" aria-label="${l}: up 1">+</button><button type="button" data-k="sign" data-t="${id}" aria-label="${l}: switch plus and minus">±</button></div></div>`;
 function drillHTML(){
   const lv=LV[D.l],r=D.checks[D.checks.length-1],P=D.phase,main=(k,t,x='')=>`<button class="b w" data-k="${k}" data-main ${x}>${t}</button>`,row=s=>`<div class="r">${s}</div>`,tray=lv.tc?trayBox((D.pre+D.i)/52):'';
@@ -1043,8 +1055,8 @@ function drillHTML(){
   else if(P==='result'){const a=(ok,t)=>`<div class="ans"><span class="${ok?'ok1':'no1'}">${ok?IC.ok:IC.no}</span><p>${t}</p></div>`;
     mid=`<div class="box in">${a(r.okR,r.okR?`<b>${sg(r.rc)} is right.</b>`:`<b>It was ${sg(r.rc)}, not ${sg(r.a)}.</b> ${dTip(r)}`)}${lv.tc?a(r.okT,`<b>${r.okT?'True count is right.':'True count: not '+sg(r.b)+'.'}</b> ${sg(r.rc)} ÷ ${r.left.toFixed(1)} decks left = ${sg(r1(r.ex))}`):''}<details ${r.okR?'':'open'}><summary>Card by card</summary><p class="mute">From ${sg(D.from)}, with the count after each card.</p>${recapRow(D.seg,D.from)}</details></div>`;
     foot=row(main('cont',D.i>=lv.cards?'See my score':'Carry on from '+sg(D.rc)))}
-  else{const s=dScore(),nx=D.pass&&D.l<LV.length-1;
-    mid=`<div class="big">${s.p}%</div><h1 class="verdict">${D.pass?'Level passed':s.p>=80?'Good counting':'Keep practising'}</h1><p class="sub">${s.ok} of ${s.n} answers right.${!D.pass&&s.p>=80?' Play at Normal pace to pass.':s.p<80?' You need 80% to pass.':''}${D.pass&&D.l===3&&!cpS().n&&cpOpen()?' Count plays are now open in Learn strategy.':''}</p>`;
+  else{const s=dScore(),good=s.n-s.ok<=1,nx=D.pass&&D.l<LV.length-1;
+    mid=`<div class="big">${s.p}%</div><h1 class="verdict">${D.pass?'Level passed':good?'Good counting':'Keep practising'}</h1><p class="sub">${s.ok} of ${s.n} answers right.${good?D.pass?'':' Play at Normal pace to pass.':' You can miss one and still pass.'}${D.pass&&D.l===3&&!cpS().n&&cpOpen()?' Count plays are now open in Learn strategy.':''}</p>`;
     foot=row(nx?main('lv','Next level',`data-v="${D.l+1}"`):main('lv','Play again',`data-v="${D.l}"`))+row(nx?`<button class="b" data-k="lv" data-v="${D.l}">Play again</button>`:'<button class="b" data-k="lobby">All levels</button>')}
   return`<main class="tbl" data-p="${P}">${cNav('Level '+(D.l+1))}<div class="bar1" role="progressbar" aria-label="Cards dealt" aria-valuemin="0" aria-valuemax="${lv.cards}" aria-valuenow="${D.i}"><i style="width:${D.i/lv.cards*100}%"></i></div><div class="dmid" style="--cw:${D.shown.length>1?Math.min(innerWidth<760?78:112,innerHeight/7):Math.min(150,innerHeight/5)}px">${mid}</div>${foot?`<div class="foot" style="min-height:${P==='done'?122:56}px">${foot}</div>`:''}</main>`}
 
@@ -1613,10 +1625,14 @@ function cpDraw(){
 const cpOn=()=>/^cp/.test(S.phase);
 const VIEWS={menu:'Blackjack Trainer',counting:'Learn to count',coach:'Learn strategy',progress:'Progress',chart:'Strategy chart',casino:'Casino floor'};
 let view='menu',origin='coach';try{origin=sessionStorage.getItem('bj-from')||origin}catch(e){}
+/* asked once, on a fresh start */
+const isNew=()=>!S.asked&&!S.adv&&!S.stats.n&&!S.stats.cp?.n&&!C.n&&!C.tdone&&!C.round&&Casino.sub()==='Put it all together';
 function drawMenu(){
+  if(isNew()){const a=(t,r)=>{const c=pc(t);return`<div class="card${isRed(c)?' red':''}" style="--a:${r}deg">${inner(c)}</div>`},m=(k,cards,h,t,g)=>`<button class="mode" data-wel="${k}"><span class="art" aria-hidden="true">${cards}</span><span class="cap"><span><b>${h}</b><small>${t}</small></span><span class="go">${g}</span></span></button>`;
+    put('menu',`<div class="wel"><h2>New to blackjack?</h2></div>${m('new',a('A♠',-6)+a('J♦',6),'Yes, teach me','Start with the basics, one step at a time','Start')}${m('play',a('8♣',-6)+a('8♥',6),'I already play','Open everything, including advanced practice','Open')}<p class="mute wel">You can change this later in Learn strategy, under Settings.</p>`);return}
   const st=S.stats,nl=nextLv(),fr=!C.tdone&&!C.n,adv=S.adv&&!stratOK(),nx=nextStep(),on=nx==='plays'?'coach':nx;
   const cnt=C.round?`Tutorial, hand ${C.round+1} of 5`:fr?(adv?'Start with the tutorial, or pick a level':nx==='coach'?'Comes after strategy':'Next: start with the tutorial'):nl<0?'Every level passed':`Next up: level ${nl+1}`;
-  const str=!st.n?adv?'A coach checks every move':'Start here':nx==='plays'&&cpOpen()?(cpS().n?`${cpN()} of ${CP1.length} count plays learned`:'New: count plays'):`${Math.round(st.ok/st.n*100)}% of your moves are right`;
+  const str=!st.n?adv?'A coach checks every move':'Start here':nx==='plays'&&cpOpen()?(cpS().n?`${cpN()} of ${CP1.length} count plays learned`:'New: count plays'):stepping()?`Step ${stepNo()} of 3: ${stepOf().n}`:`${Math.round(st.ok/st.n*100)}% of your moves are right`;
   const cas=Casino.sub(),go=(k,t)=>`<span class="go${adv||k===on?'':' lt'}">${t}</span>`;
   const a=(t,r,y=0)=>{const c=pc(t);return`<div class="card${isRed(c)?' red':''}" style="--a:${r}deg;--y:${y}px">${inner(c)}</div>`};
   put('menu',`<a class="mode" href="#coach"><div class="art" aria-hidden="true">${a('A♠',-6)+a('J♦',6)}</div><div class="cap"><div><h2>Learn strategy</h2><small id="menu-live">${str}</small></div>${go('coach',st.n?'Continue':'Start')}</div></a>
