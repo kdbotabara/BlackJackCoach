@@ -2,8 +2,69 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Blackjack Trainer</title>
 <meta name="claude:search" content="A blackjack training game. Play hands on a full-screen green table while a coach checks every move against basic strategy, learn Hi-Lo card counting with a guided tutorial and five drill levels, then sit at an animated casino table with other players and a pit boss, and get a report on your counting, playing and betting.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+// Guise SP: is the game inside Guise, and which theme is showing? Everywhere else this stays off and nothing below it changes.
+const GUISE = (() => {
+  const root = document.documentElement;
+  const read = (v) => { try { return (typeof v === 'string' ? JSON.parse(v) : v).guise || null; } catch (_) { return null; } };
+  const G = { on: false, look: null };
+  const wear = (look) => {
+    G.look = look; root.dataset.guise = look.theme;
+    for (const k in look.vars) root.style.setProperty(k, look.vars[k]);
+    for (const [k, v] of Object.entries(G.derive(look))) root.style.setProperty(k, v);
+    if (look.fonts && !document.getElementById('guise-fonts')) {
+      const l = document.createElement('link'); l.id = 'guise-fonts'; l.rel = 'stylesheet'; l.href = look.fonts; document.head.appendChild(l);
+    }
+    window.dispatchEvent(new Event('guise-look'));
+  };
+  /* colors the game works out from the theme's own, so that everything can be read on everything */
+  const hex = (c) => { c = String(c).trim(); let m = c.match(/^#([0-9a-f]{3})$/i); if (m) c = '#' + [...m[1]].map((x) => x + x).join(''); m = c.match(/^#([0-9a-f]{6})/i); if (m) return [0, 2, 4].map((i) => parseInt(m[1].substr(i, 2), 16)); m = c.match(/rgba?\(([^)]+)\)/); return m ? m[1].split(',').slice(0, 3).map(Number) : [128, 128, 128]; };
+  const out = (a) => '#' + a.map((x) => Math.round(Math.max(0, Math.min(255, x))).toString(16).padStart(2, '0')).join('');
+  const mix = (a, b, k) => out(hex(a).map((x, i) => x + (hex(b)[i] - x) * k));
+  const lum = (c) => { const [r, g, b] = hex(c).map((x) => (x /= 255) <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
+  const con = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  /* move a color towards black or white until it stands out enough */
+  const clear = (c, on, want, end) => { end = end || (lum(on) > .2 ? '#000000' : '#ffffff'); let k = 0, r = c; while (con(r, on) < want && k < 1) r = mix(c, end, k += .05); return r; };
+  Object.assign(G, { hex, mix, lum, con, clear });
+  G.derive = (look) => {
+    const v = (k) => look.vars['--g-' + k] || '#888888', w = look.theme === 'watch', dim = w ? '#ff7a66' : 0;
+    const card = v('art-card'), ink = v('panel-ink'), panel = look.theme === 'night' ? '#141b36' : lum(ink) > .2 ? v('paper') : '#efe6d0', felt = mix(v('art-far'), v('art-sky'), .35), on = (bg) => w ? '#e0574a' : con(v('art-light'), bg) >= 4.5 ? v('art-light') : con('#ffffff', bg) >= 4.5 ? '#ffffff' : '#101010';
+    const red = w ? '#ff7a66' : clear(({ night: '#c43a6a', chess: '#a8392b' })[look.theme] || v('art-pop2'), card, 4.6);
+    return { '--gz-red': red, '--gz-pop2d': mix(v('art-pop2'), '#000000', .24), '--gz-on-felt': on(felt), '--gz-on-near': w ? '#e0574a' : on(v('art-near')), '--gz-on-pop': con('#101010', v('art-pop')) > 4.5 ? '#101010' : card, '--gz-on-pop2': w ? '#1a0504' : con('#ffffff', v('art-pop2')) > 3.6 ? '#ffffff' : '#101010',
+      '--gz-acc': w ? '#ff7a66' : clear(v('accent'), panel, 4), '--gz-on-acc': lum(clear(v('accent'), panel, 4)) > .3 || w ? '#101010' : '#ffffff', '--gz-on-ink': lum(ink) > .3 || w ? '#101010' : '#ffffff',
+      '--gz-bad': dim || clear('#c8242f', panel, 4.5), '--gz-good': dim || clear('#1f7a4a', panel, 4.5), '--gz-bad-page': dim || clear('#d8434c', v('page'), 4.5), '--gz-good-card': w ? '#a8382d' : clear('#1f7a4a', card, 4.5), '--gz-deco': G.deco(look.theme, v), '--gz-deco2': G.deco(look.theme, v, 2) };
+  };
+  /* one small thing of each theme's own in the corners of the felt */
+  const CORNER = {
+    minimal: () => '', // plain on purpose
+    tome: (c) => `<path d="M8 62V30C8 17 17 8 30 8h32M8 44c12 0 22-3 22-14 0-7-9-8-10-1-.6 4 4 6 6 3M44 8c0 12-3 22-14 22" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/><circle cx="30" cy="30" r="2.600" fill="${c}"/>`,
+    night: (c) => `<path d="M14 50L26 24 48 16 62 34" fill="none" stroke="${c}" stroke-width="1" opacity=".55"/><g fill="${c}"><circle cx="14" cy="50" r="2"/><circle cx="26" cy="24" r="3"/><circle cx="48" cy="16" r="2"/><circle cx="62" cy="34" r="2.400"/></g>`,
+    aether: (c) => `<g><path d="M6 52V20A14 14 0 0 1 20 6h32l-9 12H26a8 8 0 0 0-8 8v17z" fill="${c}" opacity=".9"/><g fill="#5b3d12"><circle cx="17" cy="17" r="3.400"/><circle cx="38" cy="12" r="2.400"/><circle cx="12" cy="38" r="2.400"/></g></g>`,
+    workshop: (c) => `<path d="M10 34V10h24" fill="none" stroke="${c}" stroke-width="2.500"/><path d="M20 24l7 5-7 5M31 35h9" fill="none" stroke="${c}" stroke-width="1.800" opacity=".7"/>`,
+    watch: (c) => `<g stroke="${c}" stroke-width="2" opacity=".7"><path d="M10 60v-9M13 43l-3-7M22 28l-6-6M36 16l-4-7M52 11V4" transform="translate(4 4)"/></g>`,
+    chess: (c, v) => [0, 1, 2, 3].map((i) => [0, 1, 2, 3].map((j) => i + j < 4 ? `<rect x="${6 + i * 11}" y="${6 + j * 11}" width="11" height="11" fill="${(i + j) % 2 ? v('art-near') : v('art-card')}" opacity=".85"/>` : '').join('')).join(''),
+    math: (c, v, k) => [`<circle cx="30" cy="30" r="15" fill="none" stroke="${v('art-pop2')}" stroke-width="5"/>`, `<rect x="15" y="15" width="28" height="28" fill="none" stroke="${v('art-light')}" stroke-width="4"/>`, `<path d="M30 13l17 30H13z" fill="none" stroke="${v('art-pop')}" stroke-width="5"/>`, `<path d="M14 44A30 30 0 0 1 44 14v30z" fill="none" stroke="${v('art-card')}" stroke-width="4"/>`][k]
+  };
+  G.corner = (id, v, k = 0) => (CORNER[id] || CORNER.minimal)(v('trim'), v, k);
+  G.deco = (id, v, n = 4) => ['', 'translate(72 0) scale(-1 1)', 'translate(0 72) scale(1 -1)', 'translate(72 72) scale(-1 -1)'].map((t, k) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72"><g transform="${id === 'math' ? '' : t}">${G.corner(id, v, k)}</g></svg>`)}") ${k % 2 ? 'right 6px' : 'left 6px'} ${k > 1 ? 'bottom 6px' : 'top 6px'}/72px 72px no-repeat`).slice(0, n).join(',');
+  const first = read(window.name);
+  G.on = !!first || [...(location.ancestorOrigins || [])].pop() === 'file://' || /[?&]guise\b/.test(location.search);
+  if (G.on) {
+    root.classList.add('guise');
+    wear(first || { theme: 'chess', words: {}, vars: { '--g-page': '#2a2017', '--g-page-ink': '#f1e6d2', '--g-trim': '#d2ad74', '--g-accent': '#3d6e4a', '--g-muted': '#6a5a46', '--g-line': '#5c4733', '--g-paper': '#f4ecdc', '--g-head': 'Georgia, serif', '--g-body': 'system-ui, sans-serif', '--g-head-weight': '500',
+      '--g-art-sky': '#2e2015', '--g-art-far': '#6b4a30', '--g-art-near': '#160e08', '--g-art-light': '#f7e5bb', '--g-art-card': '#f7efdf', '--g-art-ink': '#2a2017', '--g-art-pop': '#d2ad74', '--g-art-pop2': '#3f7a50',
+      '--g-panel-bg': '#efe5d1', '--g-panel-border': '2px solid #d2ad74', '--g-panel-shadow': 'none', '--g-panel-ink': '#1f1a14', '--g-panel-radius': '8px', '--g-button-bg': '#f7f0e2', '--g-button-border': '1px solid #b99a68', '--g-button-shadow': 'none', '--g-button-ink': '#2a2017', '--g-button-radius': '6px',
+      '--g-main-bg': '#3d6e4a', '--g-main-border': '1px solid #3d6e4a', '--g-main-shadow': 'none', '--g-main-ink': '#f4ecdc', '--g-main-radius': '6px', '--g-tool-bg': '#33241a', '--g-tool-border': '1px solid #a8854f', '--g-tool-shadow': 'none', '--g-tool-ink': '#f1e6d2', '--g-tool-radius': '6px', '--g-tool-on-bg': '#3d6e4a', '--g-tool-on-border': '1px solid #d2ad74', '--g-tool-on-shadow': 'none', '--g-tool-on-ink': '#f4ecdc', '--g-tool-on-radius': '6px' } });
+    addEventListener('message', (e) => { const l = e.source === parent && parent !== window && read(e.data); if (l) wear(l); });
+    /* moving about inside the game leaves no trail of steps behind: Guise could not close otherwise */
+    G.go = (h) => location.replace(location.href.split('#')[0] + '#' + h);
+    document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('a[href^="#"]'); if (a && !e.defaultPrevented) { e.preventDefault(); const h = a.getAttribute('href').slice(1); setTimeout(() => G.go(h)); } });
+  }
+  return G;
+})();
+/* Inter comes from Google everywhere but in Guise, which brings its own fonts and may have no internet */
+if (!GUISE.on) document.write('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">');
+</script>
 <style>
 /* One calm table: full-screen felt, white main buttons, one decision at a time.
    Everything else (why, settings, progress, chart) opens only when asked for.
@@ -327,6 +388,146 @@ th.hit{color:var(--ink);font-weight:700}
 /* big monitors: everything grows with the window. --z is 1 on phones, tablets and laptops (see zoomFit) */
 #v-menu,#v-coach,#v-counting,#v-progress,#v-chart,#cf,dialog,.ct-top,.ct-ui,.ct-say{zoom:var(--z,1)}
 .big-z :is(.tbl,.pg){min-height:calc(100dvh/var(--z))}.big-z dialog{max-height:calc(88dvh/var(--z))}
+/* ==================== Guise SP ====================
+   Everything from here on only applies inside Guise, Kyle's own full-screen app on a Surface Pro 4 (see README). Nothing here is used on any other device.
+   Two rules shape it: it wears the theme Guise hands over, and it draws nothing while it waits. */
+.guise{color-scheme:normal;background:transparent;--gz-gap:12px}
+.guise body{background:transparent;color:var(--g-page-ink,#f1e6cc);font-family:var(--g-body,sans-serif);font-size:19px;overflow:hidden;--ink:var(--g-page-ink);--mute:color-mix(in srgb,var(--g-page-ink) 78%,transparent);--soft:color-mix(in srgb,var(--g-page-ink) 12%,transparent);--line:color-mix(in srgb,var(--g-page-ink) 20%,transparent);--acc:var(--g-trim);--acct:var(--g-page-ink);--bad:var(--gz-bad-page);--bg:var(--g-page);--card:transparent}
+.guise *,.guise *::before,.guise *::after,.guise dialog[open]{transition:none!important;animation:none!important;letter-spacing:normal}
+.guise :is(h1,h2,h3,.nav b,.mode b,.tb b,.big){font-family:var(--g-head,serif);font-weight:var(--g-head-weight,600)}
+.guise kbd{display:none!important}
+.guise ::selection{background:var(--g-trim);color:var(--g-page)}
+.guise :focus-visible{outline:3px solid var(--g-trim);outline-offset:2px}
+.guise :is(.mute,small,.sub,.lbl,.pl,.msg,.row small,.row em,.key,.br,.li,.li .txt,.ev,.seg button,.cp-w,.cp-r em,.legend,table,th,.why,.hb,.tray,.recap span,.box label,.tb small,.tbh span,.num,.cz-hi small,.cz-hb em,.cz-hr i,.cz-wn,.cp-k,.vt,.b.v small,.count em,.ct-lv,.ct-pl,.ct-ch){font-size:max(16px,1em)}
+.guise :is(.mute,.row small,.li span,.tb small,.mode small){font-size:17px}
+/* --- materials --- */
+.guise :is(.grp,dialog,.mid,.box,.start,#ct-vol,.ct-say,.tb.lk){background:var(--g-panel-bg);border:var(--g-panel-border);box-shadow:var(--g-panel-shadow);border-radius:var(--g-panel-radius);color:var(--g-panel-ink);--ink:var(--g-panel-ink);--mute:color-mix(in srgb,var(--g-panel-ink) 80%,transparent);--soft:color-mix(in srgb,var(--g-panel-ink) 11%,transparent);--line:color-mix(in srgb,var(--g-panel-ink) 20%,transparent);--acc:var(--gz-acc);--acct:var(--gz-acc);--bad:var(--gz-bad);--sg:var(--g-button-bg);--eb:color-mix(in srgb,var(--g-panel-ink) 45%,transparent);--tk:color-mix(in srgb,var(--g-panel-ink) 25%,transparent);--kn:var(--g-panel-ink);--bg:var(--g-paper)}
+.guise :is(.ib,.tbl .ib,.ct .ib,.ct-lv,.tbl .b,.tbl .b.w,.ct .b,.ct .b.w,.pg>.r .b,.tbl .hb,.pl:has(button),.mode .go.lt,.mode.cas .go.lt){background:var(--g-tool-bg);border:var(--g-tool-border);box-shadow:var(--g-tool-shadow);border-radius:var(--g-tool-radius);color:var(--g-tool-ink)}
+.guise :is(.mode .go,.mode.cas .go,.tb .go,.pg>.r .b.g,.tbl .b[data-main],.tbl [data-deal],.tbl [data-next],.tbl [data-cpgo],.tbl [data-in=next],.ct .b[data-main][data-z=deal],.ct .b[data-z=bye],.six [data-hint],#menu .go:not(.lt)){background:var(--g-tool-on-bg);border:var(--g-tool-on-border);box-shadow:var(--g-tool-on-shadow);border-radius:var(--g-tool-radius);color:var(--g-tool-on-ink)}
+.guise :is(dialog,.grp,.box,.mid) :is(.b,.why,.nin button,.hb){background:var(--g-button-bg)!important;border:var(--g-button-border);box-shadow:var(--g-button-shadow);border-radius:var(--g-button-radius);color:var(--g-button-ink)!important}
+.guise :is(dialog,.grp,.box) :is(.b.g,.b[type=submit],#c-form .b,.b[style]){background:var(--g-main-bg)!important;border:var(--g-main-border);box-shadow:var(--g-main-shadow);border-radius:var(--g-main-radius);color:var(--g-main-ink)!important}
+/* pressed shows at once; the pen gets a light edge under it */
+.guise :is(button,a):active:not(:disabled){transform:translateY(2px)!important;filter:brightness(.86)}
+.guise :is(.b,.ib,.mode,.tb,.row,.chip,.ct-ch,.why,.go):hover:not(:disabled){outline:2px solid color-mix(in srgb,var(--g-trim) 65%,transparent);outline-offset:1px}
+/* --- sizes: two centimetres of thumb, arm's length to read --- */
+.guise .ib{width:60px;height:60px}.guise svg.i{width:26px;height:26px}
+.guise .b{min-height:60px;font-size:19px}
+.guise .tbl .foot .b,.guise .ct .b{min-height:76px;font-size:21px;font-weight:600}
+.guise :is(.why,.hb,.txt,.ct-lv,details summary,.mode .go,.tb .go,.seg button){min-height:56px}
+.guise .seg{gap:8px;background:none;padding:0;flex-wrap:wrap}.guise .seg button{border:var(--g-button-border);background:var(--g-button-bg);color:var(--g-button-ink);border-radius:var(--g-button-radius);font-size:18px;min-width:84px}
+.guise .seg button[aria-pressed=true]{background:var(--g-main-bg);border:var(--g-main-border);color:var(--g-main-ink);box-shadow:none}
+.guise .seg [data-f=fix],.guise .seg [data-f=cp]{flex:1 0 40%}
+.guise .row{min-height:68px;font-size:19px}.guise .sw{width:64px;height:36px;background:var(--eb)}.guise .sw::after{width:30px;height:30px;background:var(--g-art-card);border:2px solid var(--g-panel-ink)}.guise [aria-checked=true] .sw{background:var(--acc)}.guise [aria-checked=true] .sw::after{transform:translateX(28px)}
+.guise .txt{padding:0 18px;font-size:18px}
+/* --- cards --- */
+.guise .card{background:var(--g-art-card);color:var(--g-art-ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--g-art-ink) var(--gz-edge,16%),transparent),0 2px 5px rgba(0,0,0,.28);font-family:var(--g-head)}
+.guise .card .ix{font-weight:700}
+.guise .card.red{color:var(--gz-red)}
+.guise .card.back{background:repeating-linear-gradient(45deg,var(--g-art-pop2) 0 6px,var(--gz-pop2d) 6px 12px);border-color:var(--g-art-card)}
+.guise .card.slot{background:none;border-color:color-mix(in srgb,var(--gz-on-felt) 45%,transparent);box-shadow:none}
+.guise .card.new{animation:gz-in .2s steps(6)!important}@keyframes gz-in{from{transform:translate(26px,-30px)}}
+.guise .card.cnt{filter:none;opacity:.72}.guise .card.live,.guise .gl,.guise .tbl .b.sug{box-shadow:0 0 0 4px var(--g-art-pop)!important}.guise .card.sel{box-shadow:0 0 0 6px var(--g-art-pop)!important}
+.guise .vt{background:var(--g-art-ink);color:var(--g-art-card)}.guise .vt.p{background:var(--gz-good-card)}.guise .vt.n{background:var(--gz-red)}
+/* --- the felt: each theme's own table --- */
+.guise :is(.stage,.dmid,.mode,.tb:not(.lk)){color:var(--gz-on-felt);background:var(--gz-deco,none),radial-gradient(ellipse at 50% 42%,var(--g-art-far),var(--g-art-sky) 92%);border:2px solid var(--g-trim);border-radius:max(10px,var(--g-panel-radius));box-shadow:none}
+.guise .tbl{background:none}
+.guise .tbl .big,.guise .stage :is(.lbl,.lbl b),.guise .dmid>:is(h1,h2,.sub),.guise .mode small,.guise .tb small{color:var(--gz-on-felt)}
+.guise .pl,.guise .ct-pl{background:color-mix(in srgb,var(--g-art-near) 82%,transparent);color:var(--gz-on-near);border:1px solid color-mix(in srgb,var(--g-trim) 55%,transparent);border-radius:999px;padding:6px 15px;font-size:18px}
+.guise .res{background:var(--g-art-card);color:var(--g-art-ink)}.guise .res.w{background:var(--g-art-pop);color:var(--gz-on-pop)}
+.guise .lbl{font-size:19px}.guise .hand{gap:10px}.guise .hands{gap:12px 22px}
+.gz-arc{position:absolute;left:0;right:0;top:50%;margin:-32px auto 0;width:min(78%,560px);height:64px;pointer-events:none;overflow:visible}
+.gz-arc text{font:var(--g-head-weight,600) 21px var(--g-head,serif);fill:var(--g-art-light);opacity:.8}.gz-arc path{fill:none}
+/* --- the table screens: strategy, count plays, how to play, counting tutorial --- */
+.guise .tbl{min-height:0;height:100vh;padding:4px;display:grid;gap:var(--gz-gap) 16px;position:relative}
+.guise .tbl .nav{display:flex;gap:10px;min-height:0;justify-content:flex-end;z-index:3}.guise .tbl .nav div{display:contents}.guise .tbl .nav>b{display:none}
+.guise .tb:not(.lk){background:radial-gradient(ellipse at 50% 42%,var(--g-art-far),var(--g-art-sky) 92%)}.guise .mode.mode{background:var(--gz-deco2,none),radial-gradient(ellipse at 50% 42%,var(--g-art-far),var(--g-art-sky) 92%)}
+.guise .tbl .pills{margin:14px 92px 0;align-self:start;z-index:2;pointer-events:none}.guise .tbl .pills>*{pointer-events:auto}
+.guise .tbl .pl:has(button){min-height:58px;padding:0}.guise .cp-b{min-height:56px;padding:0 20px}.guise .cp-b::after{content:none}
+.guise .stage{position:static;padding:22px 16px 18px;justify-content:space-between;min-height:0;gap:10px}
+.guise .stage .gz-arc{position:relative;top:auto;margin:0 auto;flex:none}
+.guise .tbl .foot{max-width:none;min-height:0;margin:0;gap:8px;justify-content:flex-start;z-index:2}
+.guise .msg,.guise .msg.big{color:var(--g-page-ink);font-size:20px;min-height:28px;margin:0;font-weight:600}
+.guise #ctrl,.guise .tw .foot{display:flex!important;gap:12px;align-items:stretch}.guise #ctrl>.r,.guise .tw .foot>.r{flex:1 1 0}.guise .tw .foot{flex-direction:row}
+.guise .chips{margin:0;flex:0 1 352px;gap:10px;max-width:none}.guise .chip,.guise .ct-ch{width:76px;height:76px;font-size:19px;color:var(--g-page-ink);background:color-mix(in srgb,var(--g-art-near) 55%,transparent);border-color:var(--g-trim);color:var(--gz-on-near)}
+.guise :is(.chip,.ct-ch)[aria-pressed=true]{background:var(--g-art-pop2);border:4px solid var(--g-art-card);color:var(--gz-on-pop2);transform:none}
+.six{display:grid;gap:10px;flex:1}.six .b:disabled{opacity:.38}
+/* the coach's note, a page lying next to the table */
+.guise .mid{position:absolute;right:0;min-height:0;padding:22px;justify-content:flex-start;align-items:stretch;gap:14px;overflow:auto;z-index:1}
+.guise .mid h2{text-align:left;font-size:27px}.guise .mid .sub{text-align:left;max-width:none;color:inherit;font-size:19px;line-height:1.42;text-wrap:wrap}
+.guise .mid [data-hint]{display:none}
+.guise .bub,.guise .tw .bub{width:100%;min-height:0;padding:0;background:none;color:inherit;box-shadow:none;border-radius:0;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:16px;text-align:left;font-size:20px;line-height:1.42}.guise .bub p{flex:none;text-wrap:wrap}.guise .bub p b:first-child{display:block;font-size:24px;font-family:var(--g-head);font-weight:var(--g-head-weight);line-height:1.2;margin-bottom:6px}.guise .tw .bub p b{display:inline;font-size:1em;font-family:inherit;font-weight:700}
+.guise .why{width:100%;font-size:19px;min-height:60px}
+/* right or wrong: a stamp, pressed on once */
+.guise .bub :is(.ok1,.no1){width:72px;height:72px;background:none;border:4px solid;color:var(--gz-good);transform:rotate(-9deg);animation:gz-stamp .24s steps(7)!important}.guise .bub .no1{color:var(--gz-bad);border-radius:12px}.guise .bub :is(.ok1,.no1) svg{width:40px;height:40px}.guise .ok1::after{content:none!important}
+@keyframes gz-stamp{from{transform:rotate(-9deg) scale(1.5);opacity:.1}}
+.guise .ans :is(.ok1,.no1){background:none;border:3px solid;color:var(--gz-good);width:38px;height:38px}.guise .ans .no1{color:var(--gz-bad);border-radius:8px}
+.guise .steps{margin:0;max-width:none}.guise .steps i,.guise .bar1{height:6px;background:color-mix(in srgb,var(--g-page-ink) 24%,transparent)}.guise .steps i.on,.guise .bar1 i{background:var(--g-trim)}
+.guise .rside{position:static;flex-direction:row-reverse;align-items:flex-start}.guise .rside .ttray{position:absolute;right:0;top:54px}
+.guise .tray{color:var(--gz-on-felt)}.guise .bx{border-color:var(--gz-on-felt)}.guise .bx i{border-color:var(--gz-on-felt)}.guise .fl{background:repeating-linear-gradient(0deg,var(--g-art-card) 0 2px,var(--g-trim) 2px 3px)}
+.guise .tw .b.v{font-size:24px}.guise .tw .foot .start{min-height:76px}
+/* --- counting levels --- */
+.guise .dmid{min-height:0;padding:20px;gap:18px}.guise .dmid h1{font-size:34px}.guise .dmid .sub{font-size:20px;max-width:44ch}
+.guise .box{width:min(100%,560px);gap:12px;max-height:100%;overflow:auto}.guise .nin input{height:60px;font-size:24px;background:var(--g-art-card);color:var(--g-art-ink);border:2px solid var(--line);border-radius:var(--g-button-radius)}.guise .nin button{width:64px;height:60px}.guise #c-form .b{min-height:72px}
+.guise .box .mute{color:var(--mute)}.guise .recap span{background:var(--soft)}.guise .recap em{color:inherit}.guise .recap .r{color:var(--gz-bad)}.guise .start{padding:10px 26px}
+/* --- pages --- */
+.guise .pg{min-height:0;height:100vh;padding:0 2px 2px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--g-trim) transparent}
+.guise .pg>*{max-width:none}.guise .pg>.nav{flex:none;grid-template-columns:140px 1fr 140px;min-height:60px;margin-bottom:12px}.guise .nav b{font-size:25px}.guise .pg .nav div{gap:10px}
+.guise .pg h1{font-size:28px;margin:4px 0 12px}.guise .grp{padding:6px 22px}.guise .grp.pad{padding:18px 22px}.guise .pg .grp+.grp{margin-top:12px}.guise .pg .r{margin-top:14px}
+.guise .num{width:40px;height:40px}.guise .num.done{background:var(--acc);color:var(--gz-on-acc)}.guise .num.next{background:var(--ink);color:var(--gz-on-ink)}
+.guise .br i,.guise .ev i{background:var(--soft)}.guise .br{grid-template-columns:120px 1fr 52px;font-size:18px}
+#v-menu .pg:has(.gz){display:block}.guise .mh{position:absolute;right:4px;top:2px;margin:0;z-index:3;width:auto;max-width:none!important}.guise .mh h1{display:none}
+.guise .menu,.guise .menu:has(.wel){height:100%;max-width:none!important;gap:16px;align-content:stretch!important}.guise .mode{min-height:0;padding:22px;gap:12px}.guise .mode:hover{transform:none}.guise .mode h2,.guise button.mode .cap b{font-size:27px}.guise .mode small{font-size:18px;line-height:1.35;margin-top:6px}.guise .mode .go{font-size:19px;padding:0 24px;min-height:64px;text-align:center;line-height:1.1}
+.guise .mode .art{--cw:128px}.guise p.wel{color:var(--g-page-ink)}
+.gz-chips{width:210px;height:auto}
+.guise .tb{padding:20px 22px;justify-content:space-between}.guise .tbf{flex-direction:column;align-items:stretch}.guise .tb .go{justify-content:center;min-height:72px;font-size:20px}.guise .tbh{flex-wrap:wrap}.guise .tbs{margin-top:10px!important}
+.guise .big{font-size:60px!important}.guise .cz-hr i{background:none}.guise .cz-hb{min-width:0}.guise .cz-wn{background:var(--soft);color:inherit;border:2px solid var(--gz-bad)}
+.guise table{font-size:17px}.guise th{font-size:16px}.guise caption{font-size:20px;font-family:var(--g-head)}.guise #v-chart .pg>*{max-width:none}.guise .charts{margin-top:8px;gap:24px}.guise :is(th,td){padding:9px 0}.guise th:first-child{width:17%}.guise #cnote{margin-top:0!important}.guise .legend{margin-top:10px!important}.guise .cp-d{min-height:0}
+.guise body{--cH:color-mix(in srgb,var(--g-art-near) 30%,transparent);--cS:color-mix(in srgb,var(--g-art-pop2) 46%,var(--g-art-near));--cD:color-mix(in srgb,var(--g-art-pop) 46%,var(--g-art-near));--cP:color-mix(in srgb,var(--g-art-light) 22%,var(--g-art-far));--cR:color-mix(in srgb,var(--g-art-light) 26%,var(--g-art-near))}
+.guise td{font-weight:700;color:var(--gz-on-near)}.guise td.H{color:var(--g-page-ink);font-weight:500}.guise td.hit{outline-color:var(--g-art-light)}
+.guise dialog{width:600px;max-width:calc(100vw - 24px);max-height:calc(100vh - 20px);margin:auto}.guise dialog::backdrop{background:none}.guise body:has(dialog[open]) :is(.view,.ct-top,.ct-ui){opacity:.34}.guise body:has(dialog[open]) .view :is(.ct-top,.ct-ui){opacity:1}.guise .sh{padding:24px 26px;gap:14px}.guise .sh p{font-size:19px}
+/* --- the casino table stands in the room itself --- */
+.guise.cz-on,.guise.cz-on body,.guise .ct{background:transparent}
+.guise .ct-top{padding:0}.guise .ct-snd{gap:10px}.guise .ct-lv{min-height:60px;padding:0 26px;font-size:19px}.guise .ct-pl{font-size:22px;padding:8px 20px}
+.guise .ct-ui{padding:0 0 2px;gap:6px}.guise .ct-ui>*{max-width:980px}.guise #ct-msg{color:var(--g-page-ink);text-shadow:none;font-size:20px;min-height:28px}
+.guise #ct-ctl.tip span{background:var(--g-tool-bg);border:var(--g-tool-border);color:var(--g-tool-ink);font-size:18px}
+.guise .ct .b:disabled{opacity:.38;color:var(--g-tool-ink)}.guise .ct-chips{gap:12px;justify-content:center}
+.guise .ct-bar{height:8px;background:color-mix(in srgb,var(--g-page-ink) 22%,transparent)}.guise .ct-bar i{background:var(--g-trim)}
+.guise .ct-say{font-size:19px;max-width:360px}.guise .ct-say::before{border-bottom-color:var(--g-trim)}
+.guise #ct-vol{width:300px}.guise #ct-vr{height:60px}.guise #ct-vr::-webkit-slider-runnable-track{height:10px;background:linear-gradient(90deg,var(--gz-acc) var(--v,50%),var(--eb) 0)}.guise #ct-vr::-webkit-slider-thumb{width:38px;height:38px;margin-top:-14px;background:var(--g-art-card);border:2px solid var(--g-panel-ink)}
+.guise .muted [data-spk],.guise.muted [data-spk],.guise #ct-amb.no{color:var(--g-tool-ink)!important;opacity:.7}
+/* held sideways */
+@media(min-aspect-ratio:1/1){
+.guise .tbl{grid-template:minmax(0,1fr) auto/minmax(0,1fr) 340px}
+.guise .tbl .nav{grid-area:1/2;align-self:start}.guise .tbl .pills{grid-area:1/1}.guise .stage{grid-area:1/1}.guise .tbl .foot{grid-area:2/1}
+.guise .mid{top:76px;bottom:4px;right:4px;width:340px}.guise .tw .mid{top:94px}.guise .steps{grid-area:1/2;align-self:start;margin-top:74px}
+.six{grid-template-columns:repeat(6,1fr)}.guise .six .b{padding:0 6px}
+.guise .tbl[data-p]{grid-template-columns:minmax(0,1fr) 60px}.guise .tbl[data-p] .nav{flex-direction:column;justify-content:flex-start}.guise .tbl[data-p] .dmid{grid-area:1/1}.guise .tbl[data-p] .bar1{grid-area:1/1;align-self:end;z-index:2;max-width:none;width:calc(100% - 210px);justify-self:center;margin:0 0 22px}
+.guise .tbl[data-p] .foot{min-height:0!important}.guise .tbl[data-p] .foot{flex-direction:row}.guise .tbl[data-p] .foot .r{flex:1}
+.guise .menu{grid-template:minmax(0,1fr)/repeat(3,minmax(0,1fr))!important;padding-top:72px}.guise .menu .mode.cas{grid-column:auto}.guise .mode .cap{flex-direction:column;align-items:stretch}.guise .mode .go{justify-content:center}
+.guise .menu:has(.wel){grid-template:60px minmax(0,1fr) auto/1fr 1fr!important;padding-top:4px}.guise .wel h2{line-height:60px;margin:0;text-align:center}
+.guise #cc .pg:has(.key){display:grid;grid-template:60px auto auto auto minmax(0,1fr)/minmax(0,1.5fr) minmax(0,1fr);gap:0 20px}.guise #cc .pg .nav{grid-area:1/1/2/3}.guise #cc .pg h1{grid-area:2/1/3/3;margin:8px 0 12px}.guise #cc .pg .grp:not(.key){grid-area:3/1/6/2;align-self:start}.guise #cc .pg .key{grid-area:3/2;margin:0;padding:22px 0}.guise #cc .pg>.r{grid-area:4/2}.guise #cc .pg>.r .b{min-height:76px;font-size:21px}.guise #cc .row{min-height:84px}
+.guise .tbs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.guise .tb{min-height:400px}.guise .pg:has(.cz-hist) .tb{min-height:0}.guise .pg:has(.cz-hist) .tb .art{display:none}
+.guise .pg:has(#cz-sc){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:0 20px;align-content:start}.guise .pg:has(#cz-sc)>:is(.nav,h1,h1+p,.r){grid-column:1/-1}.guise .pg:has(#cz-sc)>div:has(#cz-sc){grid-column:1}.guise .pg:has(#cz-sc)>.grp:not(.pad){grid-column:1;align-self:start}.guise .pg:has(#cz-sc)>.grp.pad{grid-column:2;margin-top:0;margin-bottom:12px}.guise .pg:has(#cz-sc){grid-auto-flow:dense}
+.guise #stats{columns:2;column-gap:20px}.guise #stats>*{break-inside:avoid;margin-bottom:12px!important}
+.guise .charts{grid-template-columns:repeat(3,1fr)}
+.guise .pg:has(.mm){display:grid;grid-template-columns:1fr 1fr;gap:12px 18px;align-content:start}.guise .pg:has(.mm)>:is(.nav,h1,.r){grid-column:1/-1}.guise .pg:has(.mm)>.grp{margin:0}
+}
+/* held upright */
+@media(max-aspect-ratio:1/1){
+.guise .tbl{grid-template:60px minmax(0,1fr) auto/minmax(0,1fr);padding-bottom:276px}
+.guise .tbl .nav{grid-area:1/1}.guise .tbl .nav div:first-child>:first-child{margin-right:auto}.guise .tbl .pills{grid-area:2/1}.guise .stage{grid-area:2/1}.guise .tbl .foot{grid-area:3/1;min-height:190px}
+.guise .mid{left:4px;right:4px;bottom:4px;height:260px}.guise .steps{grid-area:1/1;align-self:center;width:56%;justify-self:center}
+.six{grid-template-columns:repeat(3,1fr)}
+.guise .bub{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:14px 20px}.guise .bub:not(:has(>span)),.guise .tw .bub{display:block}.guise .bub .why{grid-column:1/-1}
+.guise .tw .foot{flex-direction:column}.guise .tw .foot>.r{flex:none}
+.guise .tbl[data-p]{padding-bottom:0}.guise .tbl[data-p] .dmid{grid-area:2/1}.guise .tbl[data-p] .bar1{grid-area:2/1;align-self:end;z-index:2;max-width:none;width:calc(100% - 210px);justify-self:center;margin:0 0 22px}.guise .tbl[data-p] .foot{min-height:76px!important}
+.guise .menu{grid-template:repeat(3,minmax(0,1fr))/1fr!important;padding-top:72px}.guise .menu .mode.cas{grid-column:auto}.guise .menu:has(.wel){grid-template:auto minmax(0,1fr) minmax(0,1fr) auto/1fr!important;padding-top:6px}.guise .wel{grid-column:auto}
+.guise .charts{grid-template-columns:1fr 1fr}.guise #ct-ctl{gap:10px}.guise .ct-ui{gap:4px}
+}
+.guise .tb .art{align-self:center;flex:1;display:flex;align-items:center}.guise .tb .gz-chips{width:170px}
+@media(max-aspect-ratio:1/1){.guise .tb{min-height:308px}.guise .pg:has(.cz-hist) .tb{min-height:0}.guise .tbf{flex-direction:row}.guise .pg:has(.cz-hist) .tb .art{display:none}.guise .tb .go{min-width:190px}.guise :is(th,td){padding:6px 0}.guise #cc .row{min-height:112px}.guise #cc .key{padding:24px 0}.guise #cc .pg>.r .b{min-height:84px;font-size:22px}}
+.guise[data-guise=watch],.guise[data-guise=workshop]{--gz-edge:55%}
+.guise #cf .pg{position:relative}.guise #cf p:has([data-c=fresh]){position:absolute;right:4px;top:78px;width:auto;margin:0!important}
 </style></head><body>
 <div class="view" id="v-menu"><div class="pg"><div class="mh"><h1>Blackjack Trainer</h1><button class="ib" data-sound data-spk aria-label="Turn sound off"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button></div><div class="menu" id="menu"></div></div></div>
 <div class="view" id="v-counting" hidden><div id="cc"></div><p class="sr" id="tlive" aria-live="polite"></p></div>
@@ -539,7 +740,7 @@ function hint(h,u,o){
   return L;
 }
 let AC=null,soundSeen=new Set();
-function unlock(){if(!S||!S.sound)return;try{AC??=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
+function unlock(){if(!S||!S.sound)return;try{AC??=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();if(GUISE.on){clearTimeout(unlock.t);unlock.t=setTimeout(()=>{if(AC&&!Casino.humming())AC.suspend()},15000)}}catch(e){AC=null}}
 function au(){return S.sound&&AC&&AC.state==='running'?AC:null}
 function env(a,g,t,peak,att,dec){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+att);g.gain.exponentialRampToValueAtTime(0.0001,t+att+dec)}
 /* interface sounds: short, quiet sine notes. A rise goes forward or on, a fall goes back or off. */
@@ -670,8 +871,10 @@ const card=(c,hide)=>{if(hide)return BACKC;const nw=!seen.has(c.id);seen.add(c.i
 /* card width and overlap that let n hands of up to k cards fit both the width and the height of the screen */
 /* one number for how much bigger everything is drawn: 1.2 in a full-screen 1080p window, 1.6 at 1440p, 2.4 at 4K */
 let Z1=1;const zoomFit=()=>{const z=CSS.supports('zoom','1.5')?Math.max(1,Math.min(3,Math.floor(Math.min(innerWidth/1440,innerHeight/900)*20)/20)):1;if(z===Z1)return;Z1=z;const e=document.documentElement;e.style.setProperty('--z',z);e.classList.toggle('big-z',z>1)};zoomFit();addEventListener('resize',zoomFit);
-const sideways=()=>(view==='coach'||view==='counting')&&innerHeight<520&&innerWidth>=innerHeight,perRow=n=>sideways()?n:Math.min(n,innerWidth<760?2:4);
+const sideways=()=>(view==='coach'||view==='counting')&&innerHeight<520&&innerWidth>=innerHeight,perRow=n=>GUISE.on||sideways()?n:Math.min(n,innerWidth<760?2:4);
 function fit(n,k,o={}){
+  if(GUISE.on){const st=(view==='coach'?$('tbl'):$('cc')).querySelector('.stage'),up=innerHeight>innerWidth,sw=(st?.clientWidth||(up?764:896))-36,sh=st?.clientHeight||(up?690:662),av=(sw-(n-1)*22)/n,c=Math.max(50,Math.min(148,(sh-(o.lbl?268:236))/2.8,av/(1+(k===2?.54:.36)*(k-1))));
+    return`--cw:${c.toFixed(1)}px;--st:${(k>1?Math.min(c*.64,(av-c)/(k-1)):c).toFixed(1)}px`}
   if(sideways()){const w=((view==='coach'?$('hands'):$('cc').querySelector('.hands'))?.clientWidth||Math.min(innerWidth,1000)*.46)-(n-1)*10,av=w/n,c=Math.max(34,Math.min(112,(innerHeight-(o.hands>2?192:160)-(o.lbl?26:0))/2.8,innerHeight/1.4-164,av/(1+(k===2?.54:.36)*(k-1))));
     return`--cw:${c.toFixed(1)}px;--st:${(k>1?Math.min(c*.64,(av-c)/(k-1)):c).toFixed(1)}px`}
   const W=Math.min(innerWidth/Z1,1000)-40,H=innerHeight/Z1,small=H<=720,per=o.nw?n:perRow(n),rows=o.rows||Math.ceil(n/per),av=(W-(per-1)*(o.nw?10:16))/per;
@@ -708,7 +911,7 @@ function nudge(h,u,o){
 function question(a,h,u){
   const r=h.cards[0].r,pl=r==='A'?'Aces':val(r)===10?'10s':r+'s';
   return`Why ${{H:'hit',S:'stand on',D:'double',P:'split',R:'surrender'}[a.act]} ${a.kind==='pair'?(a.act==='P'?pl:'a pair of '+pl):(a.soft?'soft ':'')+a.t} against ${art(u)}?`}
-function flash(ok){
+function flash(ok){if(GUISE.on)return;
   if(ok)bell();else buzz();
   const f=$('tbl');f.classList.remove('ok2','no2');void f.offsetWidth;f.classList.add(ok?'ok2':'no2');clearTimeout(flash.t);flash.t=setTimeout(()=>f.classList.remove('ok2','no2'),1000)}
 let pend=0,shoeNo=0;
@@ -726,7 +929,7 @@ function sendTag(host,el,to,v,ms){
 function flyCounts(){
   if(view!=='coach')return;
   const els=[...document.querySelectorAll('#tbl .card.new[data-v]')].filter(e=>!e._f);els.forEach(e=>e._f=1);
-  if(!S.showCount||!els.length||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  if(GUISE.on||!S.showCount||!els.length||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   els.forEach((el,i)=>{const v=+el.dataset.v,no=shoeNo;pend+=v;
     setTimeout(()=>{
       const land=()=>{if(no!==shoeNo)return;const old=S.rc-pend;pend-=v;paintCount(true,`${sg(old)} ${v<0?'\u2212':'+'} ${Math.abs(v)} = ${sg(old+v)}`)};
@@ -754,14 +957,15 @@ function draw2(){
   else if(idle)m=`<h2>Place your bet</h2>${cpOpen()&&!st.cpSeen&&!cpS().n&&S.focus==='any'?'<button class="hb" data-f="cp">New: count plays</button>':S.focus==='fix'&&fixN()?`<p class="sub">Fixing your mistakes, ${fixN()} to go</p>`:ba?`<p class="sub">The count suggests ${money(ba.b)}</p>`:S.focus!=='any'?`<p class="sub">Practising ${{hard:'hard hands',soft:'soft hands',pair:'pairs'}[S.focus]}</p>`:''}`;
   else if(S.hint&&['play','ins'].includes(P))m=bubble(null,S.hs,'<button class="why" data-sheet="hint">More</button>','h'+st.n);
   else if(P==='ins')m=`<h2>${total(S.hands[0].cards).t===21?'Even money?':'Insurance?'}</h2>${hb}`;
-  else{if(f)m=bubble(f.ok,`<b>${f.ok?f.step?`Step ${f.step} done.`:f.fixed?(fixN()?'Fixed! That one\'s off your list.':'Fixed! That was the last one.'):(st.streak>=3?`Good play, ${st.streak} in a row.`:'Good play.'):NAME[f.b]+' was better.'}</b> ${f.s}`,'<button class="why" data-sheet="why">Why?</button>','f'+st.n);if(P==='play')m+=hb}
+  else{if(f)m=bubble(f.ok,`<b>${f.ok?f.step?`Step ${f.step} done.`:f.fixed?(fixN()?'Fixed! That one\'s off your list.':'Fixed! That was the last one.'):(st.streak>=3?`Good play, ${st.streak} in a row.`:'Good play.'):NAME[f.b]+' was better.'}</b> ${f.s}`,'<button class="why" data-sheet="why">Why?</button>','f'+st.n);if(P==='play')m+=hb;if(GUISE.on&&!f)m=P==='play'?`<h2>Your move</h2><p class="sub">${S.focus==='any'&&stepping()?`Step ${stepNo()} of 3: ${stepOf().n}. ${ones(st.sl)} of ${stepOf().need} right.`:S.focus==='fix'?`Fixing your mistakes, ${fixN()} to go.`:S.focus!=='any'?`Practising ${{hard:'hard hands',soft:'soft hands',pair:'pairs'}[S.focus]}.`:st.n?`${Math.round(st.ok/st.n*100)}% of your moves are right.`:'I\'ll tell you how you did after each one.'}</p>`:''}
   put('mid',m);
   const big=P==='done';$('msg').className='msg'+(big?' big':'');
   $('msg').textContent=big?S.msg:P==='dealer'?'Dealer\'s turn':S.msg||(P==='play'&&n>1?`Hand ${S.active+1} of ${n}`:S.showCount||!/shoe/.test(S.msg2)?S.msg2:'');
   let c='';
-  if(P==='play'){const o=opts(S.hands[S.active]),x=['D','P','R'].filter(a=>a==='D'?o.dbl:a==='P'?o.split:o.surr),bt=(a,w)=>`<button class="b${w}" data-a="${a}">${NAME[a]}<kbd>${a}</kbd></button>`;
+  if(!GUISE.on&&P==='play'){const o=opts(S.hands[S.active]),x=['D','P','R'].filter(a=>a==='D'?o.dbl:a==='P'?o.split:o.surr),bt=(a,w)=>`<button class="b${w}" data-a="${a}">${NAME[a]}<kbd>${a}</kbd></button>`;
     c=`<div class="r">${bt('H',' w')+bt('S',' w')}</div>${x.length?`<div class="r">${x.map(a=>bt(a,'')).join('')}</div>`:''}`}
-  else if(P==='ins'){const em=total(S.hands[0].cards).t===21;c=`<div class="r"><button class="b w" data-ins="1">${em?'Take it':'Insure '+money(S.hands[0].bet/2)}<kbd>Y</kbd></button><button class="b w" data-ins="0">No thanks<kbd>N</kbd></button></div>`}
+  if(GUISE.on&&P==='play'){const o=opts(S.hands[S.active]),ok={H:1,S:1,D:o.dbl,P:o.split,R:o.surr};c=`<div class="six">${['H','S','D','P','R'].map(a=>`<button class="b" data-a="${a}" ${ok[a]?'':'disabled'}>${NAME[a]}</button>`).join('')}<button class="b" data-hint>Hint</button></div>`}
+  else if(P==='ins'){const em=total(S.hands[0].cards).t===21;c=`<div class="r"><button class="b w" data-ins="1">${em?'Take it':'Insure '+money(S.hands[0].bet/2)}<kbd>Y</kbd></button><button class="b w" data-ins="0">No thanks<kbd>N</kbd></button>${GUISE.on?'<button class="b" data-hint>Hint</button>':''}</div>`}
   else if(idle)c=S.bank<10?'<div class="r"><button class="b w" data-rebuy>Start again with $1,000</button></div>':`<div class="chips" role="group" aria-label="Bet">${[10,25,50,100].map(b=>`<button class="chip" data-b="${b}" aria-pressed="${S.bet===b}" ${b>S.bank?'disabled':''}>$${b}</button>`).join('')}</div><div class="r"><button class="b w" data-deal>Deal<kbd>Enter</kbd></button></div>`;
   else if(P==='done')c='<div class="r"><button class="b w" data-next>Next hand<kbd>Enter</kbd></button></div>';
   put('ctrl',c);$('tbl').classList.toggle('cmp',innerHeight<=720&&n>perRow(n));$('foot').className='foot'+(P==='play'?'':' end');
@@ -770,9 +974,12 @@ function draw2(){
 /* split hands can outgrow a phone: tuck the hint into the coach's bubble and shrink the cards until the buttons fit */
 function squeeze(){
   const t=$('tbl'),over=()=>document.documentElement.scrollHeight>innerHeight+1,E=[$('dealer'),$('hands')];t.classList.remove('tight','snug');
-  if(view!=='coach'||!over())return;t.classList.add(sideways()?'snug':'tight');
+  if(GUISE.on||view!=='coach'||!over())return;t.classList.add(sideways()?'snug':'tight');
   for(let k=0;k<9&&over();k++)for(const e of E)for(const v of['--cw','--st'])e.style.setProperty(v,Math.max(v==='--cw'?34:18,parseFloat(e.style.getPropertyValue(v))*.93).toFixed(1)+'px')}
 
+/* the words on the felt, in the theme's own lettering */
+const gzArc=()=>GUISE.on?'<svg class="gz-arc" viewBox="0 0 560 64" aria-hidden="true"><path id="gz-a" d="M10 12Q280 76 550 12"/><text text-anchor="middle"><textPath href="#gz-a" startOffset="50%">Blackjack pays 3 to 2</textPath></text></svg>':'';
+if(GUISE.on)$('hands').insertAdjacentHTML('beforebegin',gzArc());
 /* ---------- sheets ---------- */
 let sheet='';
 const sw=(a,on,t,s)=>`<button class="row" role="switch" aria-checked="${on}" ${a}><span><b>${t}</b><small>${s}</small></span><span class="sw"></span></button>`;
@@ -785,7 +992,7 @@ function sheetHTML(){
   const done='<div class="r"><button class="b g" data-close>Done</button></div>',got='<div class="r"><button class="b g" data-close>Got it</button></div>',f=S.fb;
   if(sheet==='why'&&f)return`<h1 id="sheet-t">${f.q}</h1><p>${f.w}</p>${evBars(f)}${!f.ok&&f.cost>=.01?`<p class="mute">You chose ${NAME[f.c].toLowerCase()}. Over time that costs about ${m2(f.cost)} each time.</p>`:''}${f.key?'<a class="txt" href="#chart" style="display:flex;align-items:center;text-decoration:none">See it on the chart</a>':''}${got}`;
   if(sheet==='hint'&&S.hint)return`<h1 id="sheet-t">Things to think about</h1>${S.hint.map(x=>`<p>${x}</p>`).join('')}${got}`;
-  const cnt=view==='counting',fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
+  const cnt=view==='counting',fine=!GUISE.on&&matchMedia('(hover:hover) and (pointer:fine)').matches;
   return`<h1 id="sheet-t">Settings</h1><div>${cnt?'':`<button class="row" data-how><span><b>How to play</b><small>Card values and the moves, in about a minute</small></span>${IC.chev}</button>`}${cnt||!cntOK()?'':sw('data-count',S.showCount,'Show the count','Top left of the table')}${sw('data-sound',S.sound,'Sound','Cards, menus and coach')}</div>${cnt?seg('Dealing pace','data-pace',PACE.map(([n,v])=>[v,n]),C.pace)+`<p class="mute">From the next level you start. Levels 2 to 5 need Normal or Faster to pass.</p>`:seg('Practise','data-f',[['any',stepping()?'Steps':'All'],['hard','Hard'],['soft','Soft'],['pair','Pairs'],...(fixN()?[['fix',`My mistakes (${fixN()})`]]:[]),...(cpOpen()?[['cp','Count plays']]:[])],S.focus)+(S.focus==='cp'?'<p class="mute">Close hands that change with the count. They have their own score.</p>':S.focus==='any'&&!(stepping()&&S.showCount)?'':'<p class="mute">From the next hand. '+(stepping()&&S.focus!=='any'?'This is extra practice, so it doesn\'t count toward your steps. ':'')+'Practice hands aren\'t dealt from the shoe, so '+(S.focus==='fix'?'the first cards you see aren\'t counted.':'only the dealer\'s cards are counted.')+'</p>')}${cnt?'':`<div><details><summary>Table rules</summary><p class="mute">Every table here plays by these rules. Other casinos may differ, and that changes a few of the best moves.</p><p class="mute" style="margin-top:8px">6 decks. The dealer stands on every 17. Blackjack pays 3 to 2. Double on any first two cards, also after a split. Split up to 4 hands. Split Aces get one card each. Late surrender.</p></details>${fine?'<details><summary>Keyboard shortcuts</summary><p class="mute">H hit, S stand, D double, P split, R surrender. ? for a hint, Y or N for insurance, Enter to deal, '+(cntOK()?'C for the count, ':'')+'M for sound.</p></details>':''}${S.adv||!cpOpen()?sw('data-adv',S.adv,'Show advanced practice','It appears by itself once you\'re ready'):''}</div>`}${done}`}
 function drawSheet(){const o=[...document.querySelectorAll('#sheet details')].map(d=>d.open);refocus('#sheet',()=>put('sheet-in',sheetHTML()));document.querySelectorAll('#sheet details').forEach((d,i)=>{if(o[i])d.open=true})}
 function openSheet(k){sheet=k;dPause(true);$('sheet-in')._h='';$('sheet').scrollTop=0;drawSheet();$('sheet').showModal();$('sheet').scrollTop=0}
@@ -850,12 +1057,12 @@ document.addEventListener('click',e=>{
   else if('cpgo' in d){if(S.phase==='cpz')S.cpMore=true;cpDeal()}
   else if('cpnext' in d){cpS().set2=1;S.cpMore=false;save();cpDeal()}
   else if(d.cpx)openSheet('cpx'+d.cpx);
-  else if(d.f){S.focus=d.f;save();if('drill' in d&&['play','ins'].includes(S.phase))S.msg='Finish this hand first. Practice starts with the next one.';if(d.f==='cp'){if(['bet','done'].includes(S.phase))cpStart();if('drill' in d)location.hash='coach';else render();return}if(cpOn()){S.phase='done';nextHand();if('drill' in d)location.hash='coach';return}if('drill' in d){nextHand();location.hash='coach'}else render()}
+  else if(d.f){S.focus=d.f;save();if('drill' in d&&['play','ins'].includes(S.phase))S.msg='Finish this hand first. Practice starts with the next one.';if(d.f==='cp'){if(['bet','done'].includes(S.phase))cpStart();if('drill' in d)goTo('coach');else render();return}if(cpOn()){S.phase='done';nextHand();if('drill' in d)goTo('coach');return}if('drill' in d){nextHand();goTo('coach')}else render()}
   else if(d.pace){C.pace=+d.pace;cSave();drawSheet()}
   else if(d.b){S.bet=+d.b;save();render()}
   else if('count' in d)toggle('showCount');
   else if('sound' in d)toggle('sound');
-  else if(d.wel){S.asked=1;S.adv=d.wel==='play';if(!S.adv){S.intro='todo';introGo(0)}save();if(S.adv){drawMenu();scrollTo(0,0)}else location.hash='coach'}
+  else if(d.wel){S.asked=1;S.adv=d.wel==='play';if(!S.adv){S.intro='todo';introGo(0)}save();if(S.adv){drawMenu();scrollTo(0,0)}else goTo('coach')}
   else if(d.iv)introAct(d.iv);
   else if(d.in==='next')introNext();
   else if(d.in==='skip')introEnd();
@@ -869,7 +1076,7 @@ document.addEventListener('keydown',e=>{
   unlock();
   if($('sheet').open||$('cd').open)return;
   if(e.key==='Escape'&&view==='casino'&&Casino.esc())return;
-  if(e.key==='Escape'&&view!=='menu'){ui('back');location.hash=view==='progress'?origin:view==='chart'?'progress':'menu';return}
+  if(e.key==='Escape'&&view!=='menu'){ui('back');goTo(view==='progress'?origin:view==='chart'?'progress':'menu');return}
   if(e.repeat||e.metaKey||e.ctrlKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
   if(e.key.toLowerCase()==='m'){toggle('sound');return}
   if(view!=='coach')return;
@@ -934,7 +1141,7 @@ async function flip(ms=450){const c=B.dealer[1];c.down=false;c.nw=1;B.order.push
 async function land(c){
   cRender();
   const b=B,v=hl(c),was=b.rc,el=document.querySelector(`#cc [data-cid="${c.id}"]`),to=document.querySelector('#cc .count');
-  if(el&&to&&!matchMedia('(prefers-reduced-motion: reduce)').matches){await sendTag($('v-counting'),el,to,v,650);still(b)}
+  if(el&&to&&!GUISE.on&&!matchMedia('(prefers-reduced-motion: reduce)').matches){await sendTag($('v-counting'),el,to,v,650);still(b)}
   b.rc+=v;c.done=true;b.math=`${sg(was)} ${v<0?'\u2212':'+'} ${Math.abs(v)} = ${sg(b.rc)}`;b.bump=true;bell()}
 const nameOf=c=>({A:'an Ace',K:'a King',Q:'a Queen',J:'a Jack',8:'an 8'}[c.r]||'a '+c.r);
 const whyV=c=>hl(c)>0?`${cap(nameOf(c))} is low (2 to 6), so it's worth +1.`:hl(c)<0?`${cap(nameOf(c))} is high (10 to Ace), so it's worth −1.`:`${cap(nameOf(c))} is in the middle (7 to 9), so it's worth 0.`;
@@ -1048,7 +1255,7 @@ function tutHTML(){
   return`<main class="tbl tw" data-r="${b.r}">${cNav(RND[b.r])}<div class="steps" role="img" aria-label="Hand ${b.r+1} of 5">${RND.map((_,i)=>`<i class="${i<=b.r?'on':''}"></i>`).join('')}</div>
 <div class="pills"><span class="pl count${b.glow==='count'?' gl':''}">Count <b class="${bump?'bump':''}">${n}</b>${b.truec?`<i>true ${b.truec}</i>`:''}${b.math&&b.badge==='show'?`<em>${b.math}</em>`:''}</span><div class="rside"><span class="pl">${money(b.bank)}</span>${b.tray?`<div class="${b.glow==='tray'?'gl ':''}ttray" style="border-radius:12px">${trayBox(b.tray,'Tray')}</div>`:''}</div></div>
 <div class="stage"><div class="zone"><div class="lbl">${dl}</div><div class="cards" style="${fit(1,Math.max(2,b.dealer.length),{more:x,hands:b.seats.length,lbl:1})}">${b.dealer.map(tCard).join('')||ph}</div></div>
-<div class="mid"><div class="bub${b.bad?' bad':''}"><p>${b.say}</p></div></div>
+<div class="mid"><div class="bub${b.bad?' bad':''}"><p>${b.say}</p></div></div>${gzArc()}
 <div class="hands nw" style="${fit(b.seats.length,k,{nw:1,more:x,hands:b.seats.length,lbl:1})}">${b.seats.map(s=>`<div class="hand"><div class="lbl">${s.n==='You'?'<b>You</b>':s.n}</div><div class="cards">${s.cards.map(tCard).join('')||ph}</div><div class="meta" style="min-height:32px">${s.cards.length?`<span class="pl">${total(s.cards).t}</span>`:''}${s.bet?`<span class="pl">$${s.bet}</span>`:''}</div></div>`).join('')}</div></div>
 <div class="foot end rail">${railHTML()}</div></main>`}
 
@@ -1095,7 +1302,7 @@ function drillHTML(){
   else{const s=dScore(),good=s.n-s.ok<=1,nx=D.pass&&D.l<LV.length-1;
     mid=`<div class="big">${s.p}%</div><h1 class="verdict">${D.pass?'Level passed':good?'Good counting':'Keep practising'}</h1><p class="sub">${s.ok} of ${s.n} answers right.${good?D.pass?'':' Play at Normal pace to pass.':' You can miss one and still pass.'}${D.pass&&D.l===3&&!cpS().n&&cpOpen()?' Count plays are now open in Learn strategy.':''}</p>`;
     foot=row(nx?main('lv','Next level',`data-v="${D.l+1}"`):main('lv','Play again',`data-v="${D.l}"`))+row(nx?`<button class="b" data-k="lv" data-v="${D.l}">Play again</button>`:'<button class="b" data-k="lobby">All levels</button>')}
-  return`<main class="tbl" data-p="${P}">${cNav('Level '+(D.l+1))}<div class="bar1" role="progressbar" aria-label="Cards dealt" aria-valuemin="0" aria-valuemax="${lv.cards}" aria-valuenow="${D.i}"><i style="width:${D.i/lv.cards*100}%"></i></div><div class="dmid" style="--cw:${sideways()?D.shown.length>1?Math.min(100,innerHeight/4.3):Math.min(150,innerHeight/2.6):D.shown.length>1?Math.min(innerWidth<760?78:112,innerHeight/Z1/7):Math.min(150,innerHeight/Z1/5)}px">${mid}</div>${foot?`<div class="foot" style="min-height:${P==='done'?122:56}px">${foot}</div>`:''}</main>`}
+  return`<main class="tbl" data-p="${P}">${cNav('Level '+(D.l+1))}<div class="bar1" role="progressbar" aria-label="Cards dealt" aria-valuemin="0" aria-valuemax="${lv.cards}" aria-valuenow="${D.i}"><i style="width:${D.i/lv.cards*100}%"></i></div><div class="dmid" style="--cw:${GUISE.on?D.shown.length>1?innerHeight>innerWidth?128:150:210:sideways()?D.shown.length>1?Math.min(100,innerHeight/4.3):Math.min(150,innerHeight/2.6):D.shown.length>1?Math.min(innerWidth<760?78:112,innerHeight/Z1/7):Math.min(150,innerHeight/Z1/5)}px">${mid}</div>${foot?`<div class="foot" style="min-height:${P==='done'?122:56}px">${foot}</div>`:''}</main>`}
 
 const SUB=['Card values shown','A card every 2 seconds','Almost twice as fast','Read the discard tray','Groups of cards, fast'];
 const nextLv=()=>LV.findIndex((_,i)=>!C.rec[i]?.pass);
@@ -1145,7 +1352,16 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)dPause(true
 const Casino=(()=>{
 const svg=$('ct-sc'),NS='http://www.w3.org/2000/svg',SPKI=$('ct').querySelector('[data-spk]').innerHTML;
 const rnd=()=>Math.random(),rr=(a,b)=>a+rnd()*(b-a),pick=a=>a[rnd()*a.length|0];
-const el=(t,a={},p)=>{const e=document.createElementNS(NS,t);for(const k in a)k==='text'?e.textContent=a[k]:e.setAttribute(k,a[k]);p&&p.appendChild(e);return e};
+/* in Guise the whole scene is repainted in the theme's colors. Each piece remembers its first color, so a change of theme only repaints. */
+const gv=k=>GUISE.look.vars['--g-'+k]||'#888888';let gMap=null;
+function gMake(){const{mix}=GUISE,t=GUISE.look.theme,root=document.documentElement.style,red=root.getPropertyValue('--gz-red');gMap={'#1f8a5e':gv('art-far'),'#14694a':mix(gv('art-far'),gv('art-sky'),.5),'#0c4a33':gv('art-sky'),'#5a3420':mix(gv('art-near'),gv('trim'),.3),'#33190e':gv('art-near'),'#8a5a3c':gv('trim'),'#f3d58a':gv('art-light'),'#0a2c1f':gv('art-near'),'#16201c':gv('art-near'),'#2b3a34':mix(gv('art-near'),gv('art-far'),.45),
+  '#b0202f':gv('art-pop2'),'#93172a':mix(gv('art-pop2'),'#000000',.24),'#8e1523':mix(gv('art-pop2'),'#000000',.3),'#c23340':gv('art-pop2'),'#1f7a52':gv('art-pop'),'#1b1f1d':gv('art-near'),'#f4f6f3':gv('art-card'),'#d6ddd8':mix(gv('art-card'),gv('art-ink'),.14),'#17211d':gv('art-near'),'#fff':gv('art-card'),'#15201b':gv('art-ink'),'#d0202f':red,'#4a2a1a':mix(gv('art-near'),gv('trim'),.22),'#6d432c':mix(gv('art-near'),gv('trim'),.42),'#06281b':gv('art-sky'),'#2a3142':mix(gv('art-sky'),'#000000',.2),'#323a4e':mix(gv('art-sky'),gv('art-far'),.25),'#35594b':gv('art-far'),'#e9eeea':gv('art-card'),'#000':'#000'};gMap.k={minimal:.06,tome:.14,aether:.12,chess:.12,math:.05,night:.36,workshop:.78,watch:1}[t]??.12;gMap.t=t;gMap['#fefefe']=root.getPropertyValue('--gz-on-near');if(t==='watch'||t==='workshop')gMap['rgba(0,0,0,.18)']=mix(gv('art-card'),gv('art-ink'),.5)}
+function gTone(c){if(!GUISE.on||typeof c!=='string'||/^(none|url)/.test(c))return c;if(!gMap)gMake();if(gMap[c])return gMap[c];const{mix,lum,hex}=GUISE,t=gMap.t;
+ const ramp=(a,x)=>{const i=Math.min(a.length-2,x*(a.length-1)|0);return mix(a[i],a[i+1],x*(a.length-1)-i)},W_=['#080202','#30100c','#6e221a','#9c382d','#b8473b'],C_=[gv('art-near'),gv('art-far'),mix(gv('art-far'),gv('art-ink'),.55),gv('art-ink')];
+ if(c[0]!=='#'){const a=c.match(/[\d.]+/g)||[];if(+a[0]<9)return c;const b=t==='watch'?'#b8473b':t==='workshop'?gv('art-ink'):gv('art-card');return`rgba(${hex(b)},${a[3]??1})`}
+ const l=Math.sqrt(lum(c));return gMap[c]=t==='watch'?ramp(W_,l):t==='workshop'?mix(c,ramp(C_,l),gMap.k):mix(c,gv('art-far'),gMap.k)}
+const GC={fill:1,stroke:1};
+const el=(t,a={},p)=>{const e=document.createElementNS(NS,t);for(const k in a)if(k==='text')e.textContent=a[k];else if(GUISE.on&&GC[k]){(e._gc??={})[k]=a[k];e.setAttribute(k,gTone(a[k]))}else e.setAttribute(k,a[k]);p&&p.appendChild(e);return e};
 /* new pieces wait off the table until the next frame puts them in place */
 const OFF={transform:'translate(-999 -999)'};
 const set=(e,k,v)=>{if(e['_'+k]!==v){e['_'+k]=v;e.setAttribute(k,v)}};
@@ -1175,7 +1391,7 @@ async function makeRoom(){const R=32000,N=24,F=1,a=new OfflineAudioContext(2,R*(
  /* steady air, faded at both ends so the loop closes on itself */const air=a.createBufferSource(),lo=a.createBiquadFilter(),g=a.createGain(),c1=new Float32Array(33).map((_,i)=>Math.sin(i/32*Math.PI/2)*.011);air.buffer=nb(3,()=>1);air.loop=true;lo.type='lowpass';lo.frequency.value=520;g.gain.value=0;g.gain.setValueCurveAtTime(c1,0,F);g.gain.setValueCurveAtTime(c1.slice().reverse(),N,F);air.connect(lo).connect(g).connect(a.destination);air.start();
  const b=await a.startRendering(),L=new AudioBuffer({numberOfChannels:2,length:R*N,sampleRate:R});for(let c=0;c<2;c++){const x=b.getChannelData(c),y=L.getChannelData(c);y.set(x.subarray(0,R*N));for(let i=0;i<R*F;i++)y[i]+=x[R*N+i]}return L}
 /* background volume, 0 to 100; older saves only have on and off */
-const vol=()=>cz.bg===false?0:cz.vol??50,ROOMV=()=>2.8*(vol()/100)**2;
+const vol=()=>cz.bg===false?0:cz.vol??(GUISE.on?0:50),ROOMV=()=>2.8*(vol()/100)**2;
 const wantRoom=()=>S.sound&&vol()>0&&stage==='table'&&view==='casino'&&!document.hidden;
 async function amb(){const b=$('ct-amb');const on=S.sound&&vol()>0;b.classList.toggle('no',!on);b.setAttribute('aria-label',`Background volume, ${on?vol()+'%':'off'}`);if(stage!=='table'||view!=='casino')volOpen(false);
  if(!wantRoom()){if(room){const r=room,t=AC.currentTime;room=null;r.g.gain.cancelScheduledValues(t);r.g.gain.setTargetAtTime(0,t,.12);r.o.stop(t+.8)}return}
@@ -1194,8 +1410,8 @@ function clink(w=0){const a=au();if(!a)return;for(const[f,d]of[[2300,0],[3100,.0
 let LITE=false,CALM=false,act=new Set();
 let W,H,cx,top,rx,ry,wide,D,CS,PS,GAP,STILL=false,dealerH=[],TH=[17,49,90,131,163];
 function layout(){const w=innerWidth,h=innerHeight,r=w/h;wide=r>.95;
- if(wide){H=h<520?980:800;W=H*r;top=262;rx=Math.min(520,W/2-90);ry=H-top-Math.max(150,(h<520?132:150)*Z1*H/h)+10;D=1.42;CS=[1.15,1.75,1.4];PS=1.45;GAP=[0,140,118,96];TH=[17,48,90,132,163]}
- else{W=390;H=390/r;if(H<760){H=760;W=760*r}top=262;rx=Math.min(250,W/2-28);ry=Math.max(270,H-top-206*H/h);D=1.06;CS=[.8,1.25,.96];PS=1;GAP=[0,72,56,45];TH=[21,47,90,133,159]}
+ if(wide){H=h<520?980:800;W=H*r;top=262;rx=Math.min(520,W/2-90);ry=H-top-Math.max(150,(GUISE.on?174:h<520?132:150)*Z1*H/h)+10;D=1.42;CS=[1.15,1.75,1.4];PS=1.45;GAP=[0,140,118,96];TH=[17,48,90,132,163]}
+ else{W=390;H=390/r;if(H<760){H=760;W=760*r}top=262;rx=Math.min(250,W/2-28);ry=Math.max(270,H-top-(GUISE.on?236:206)*H/h);D=1.06;CS=[.8,1.25,.96];PS=1;GAP=[0,72,56,45];TH=[21,47,90,133,159]}
  cx=W/2;svg.setAttribute('viewBox',`0 0 ${W} ${H}`)}
 const at=(i,f)=>{const a=TH[i]*Math.PI/180;return{x:cx+rx*Math.cos(a)*f,y:top+ry*Math.sin(a)*f}};
 const tilt=i=>i===2?0:-(90-TH[i])*.3;
@@ -1203,7 +1419,7 @@ const SHOE=()=>({x:cx+(wide?235:128),y:top+(wide?42:30)}),TRAY=()=>({x:cx-(wide?
 /* ---------- clock and tweens */
 let now=0,idle=0,speed=1,settle=0,fr=1;const ez=k=>1-(1-k)**fr;const tw=new Set();
 const E={io:t=>t<.5?2*t*t:1-(-2*t+2)**2/2,out:t=>1-(1-t)**3,lin:t=>t,back:t=>1+2.2*(t-1)**3+1.2*(t-1)**2};
-function to(o,p,d,e='io',rt=0){if(STILL&&Object.keys(p).length)d=1;return new Promise(res=>{for(const t of tw)if(t.o===o)for(const k in p)delete t.p[k];const f={};for(const k in p)f[k]=o[k];tw.add({o,p:{...p},f,rt,s:rt?idle:now,d,e:E[e],res})})}
+function to(o,p,d,e='io',rt=0){if(STILL&&Object.keys(p).length)d=1;if(GUISE.on){const m=Object.keys(p).length;if(m)d=Math.min(d,900);if(m||!rt)run()}return new Promise(res=>{for(const t of tw)if(t.o===o)for(const k in p)delete t.p[k];const f={};for(const k in p)f[k]=o[k];tw.add({o,p:{...p},f,rt,s:rt?idle:now,d,e:E[e],res})})}
 const wait=d=>to({},{},d),rest_=d=>to({},{},d,'lin',1);
 function tick(dt){dt=Math.min(dt,60);fr=dt*.06;now+=dt*speed;idle+=dt;for(const t of[...tw]){const u=Math.min(1,((t.rt?idle:now)-t.s)/t.d),v=t.e(u);for(const k in t.p)t.o[k]=t.f[k]+(t.p[k]-t.f[k])*v;if(u>=1){tw.delete(t);t.res()}}if(settle&&now>settle){settle=0;for(const c of cards){let b=0;for(const t of tw)if(t.o===c)b=1;if(b)settle=now+300;else to(c,{...home(c),z:0},160)}}draw()}
 /* ---------- scene layers */
@@ -1213,16 +1429,18 @@ let L={};const DEF=`<radialGradient id="cz-gr" cx="50%" cy="30%" r="80%"><stop o
 <linearGradient id="cz-gw" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#5a3420"/><stop offset="1" stop-color="#33190e"/></linearGradient>
 <linearGradient id="cz-gs" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#0a1812" stop-opacity="0"/><stop offset=".55" stop-color="#0a1812" stop-opacity=".82"/></linearGradient>
 <pattern id="cz-pb" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#b0202f"/><rect width="3.500" height="7" fill="#93172a"/></pattern>`;
+const gDef=()=>GUISE.on?DEF.replace(/#[0-9a-f]{3,6}(?=")/g,gTone):DEF;
 function half(k,dy=0){const a=rx*k,b=ry*k;return`M${cx-a} ${top+dy}A${a} ${b} 0 0 0 ${cx+a} ${top+dy}Z`}
-function build(){svg.textContent='';el('defs',{},svg).innerHTML=DEF;const g=n=>L[n]=el('g',{},svg);
- el('rect',{width:W,height:H,fill:'url(#cz-gr)'},svg);
- for(const[x,y,s]of[[.1,.13,1],[.36,.09,.7],[.66,.1,.8],[.92,.14,1]])el('ellipse',{cx:W*x,cy:H*y,rx:80*s*D,ry:46*s*D,fill:'url(#cz-gl)'},svg);
+function build(){svg.textContent='';el('defs',{},svg).innerHTML=gDef();const g=n=>L[n]=el('g',{},svg);
+ if(!GUISE.on)el('rect',{width:W,height:H,fill:'url(#cz-gr)'},svg);
+ for(const[x,y,s]of GUISE.on?[]:[[.1,.13,1],[.36,.09,.7],[.66,.1,.8],[.92,.14,1]])el('ellipse',{cx:W*x,cy:H*y,rx:80*s*D,ry:46*s*D,fill:'url(#cz-gl)'},svg);
  el('rect',{x:0,y:0,width:W,height:top-3},el('clipPath',{id:'cz-cb'},svg));g('back');g('boss');L.back.setAttribute('clip-path','url(#cz-cb)');L.boss.setAttribute('clip-path','url(#cz-cb)');g('dealer');
  const t=g('table');const e=wide?24:15;
  el('path',{d:`M${cx-rx-e} ${top}A${rx+e} ${ry+e} 0 0 0 ${cx+rx+e} ${top}Z`,transform:'translate(0 12)',fill:'#000',opacity:.35},t);
  el('path',{d:`M${cx-rx-e} ${top-4}A${rx+e} ${ry+e+4} 0 0 0 ${cx+rx+e} ${top-4}Z`,fill:'url(#cz-gw)'},t);
  el('path',{d:`M${cx-rx-e+5} ${top}A${rx+e-5} ${ry+e-5} 0 0 0 ${cx+rx+e-5} ${top}`,fill:'none',stroke:'#8a5a3c','stroke-width':1.5,opacity:.7},t);
  el('path',{d:half(1),fill:'url(#cz-gf)'},t);el('path',{d:half(.985),fill:'none',stroke:'rgba(255,255,255,.14)','stroke-width':1.5},t);
+ if(GUISE.on){L.deco=[1,-1].map(d=>el('g',{transform:`translate(${cx-d*(rx-(wide?30:16))} ${top+(wide?10:6)}) scale(${d*(wide?1:.62)} ${wide?1:.62})`},t));gDeco()}
  const ay=wide?172:146,aw=wide?300:rx*.8;el('path',{id:'cz-arc',d:`M${cx-aw} ${top+ay-(wide?6:-4)}Q${cx} ${top+ay+(wide?92:74)} ${cx+aw} ${top+ay-(wide?6:-4)}`,fill:'none'},t);
  const tx=el('text',{fill:'#f3d58a',opacity:.75,'font-size':wide?21:14,'font-weight':600,'letter-spacing':1,'text-anchor':'middle'},t);el('textPath',{href:'#cz-arc',startOffset:'50%',text:'Blackjack pays 3 to 2'},tx);
  for(let i=0;i<5;i++){const p=at(i,.89),r=(i===2?21:16)*(wide?1.45:1);el('ellipse',{cx:p.x,cy:p.y,rx:r,ry:r*.8,fill:'none',stroke:'rgba(255,255,255,.4)','stroke-width':1.5},t)}
@@ -1230,7 +1448,9 @@ function build(){svg.textContent='';el('defs',{},svg).innerHTML=DEF;const g=n=>L
  ['#1b1f1d','#1b1f1d','#1f7a52','#1f7a52','#c23340','#c23340','#c23340'].forEach((c,i)=>{const x=-46+i*13.300;el('rect',{x,y:-8,width:12,height:16,rx:3,fill:c},k);for(let j=0;j<4;j++)el('rect',{x:x+3.500,y:-7+j*4,width:5,height:1.500,fill:'#fff',opacity:.75},k)});
  /* tray, shoe */const y=TRAY(),q=el('g',{transform:`translate(${y.x} ${y.y}) scale(${D})`},t);el('path',{d:'M-19 -24h38v40a5 5 0 0 1-5 5h-28a5 5 0 0 1-5-5z',fill:'rgba(0,0,0,.3)'},q);L.pile=el('g',{},q);el('path',{d:'M-19 -24v40a5 5 0 0 0 5 5h28a5 5 0 0 0 5-5v-40',fill:'none',stroke:'rgba(255,255,255,.6)','stroke-width':2.500},q);
  const s=SHOE(),z=el('g',{transform:`translate(${s.x} ${s.y}) scale(${D}) rotate(28)`},t);el('rect',{x:-19,y:-34,width:38,height:52,rx:5,fill:'#000',opacity:.25,transform:'translate(3 4)'},z);el('rect',{x:-19,y:-34,width:38,height:52,rx:5,fill:'#16201c'},z);el('rect',{x:-15,y:-30,width:30,height:30,rx:3,fill:'#2b3a34'},z);el('rect',{x:-14,y:4,width:28,height:16,rx:2,fill:'url(#cz-pb)',stroke:'#fff','stroke-width':2},z);
- g('bets');g('cards');g('stacks');g('tot');g('darm');g('parm');g('people');g('chairs');el('rect',{x:0,y:H-(wide?150:235),width:W,height:(wide?150:235)+20,fill:'url(#cz-gs)','pointer-events':'none'},svg);g('you');L.tot.remove();svg.appendChild(L.tot)}
+ g('bets');g('cards');g('stacks');g('tot');g('darm');g('parm');g('people');g('chairs');if(!GUISE.on)el('rect',{x:0,y:H-(wide?150:235),width:W,height:(wide?150:235)+20,fill:'url(#cz-gs)','pointer-events':'none'},svg);g('you');L.tot.remove();svg.appendChild(L.tot)}
+function gDeco(){L.deco?.forEach((g,k)=>g.innerHTML=GUISE.corner(GUISE.look.theme,gv,k))}
+addEventListener('guise-look',()=>{gMap=null;if(stage!=='table'||!L.table)return;svg.querySelector('defs').innerHTML=gDef();for(const e of svg.querySelectorAll('*'))if(e._gc)for(const k in e._gc)e.setAttribute(k,gTone(e._gc[k]));gDeco()});
 /* ---------- hands and arms */
 function mkHand(p,skin,flip){const g=el('g',{},p),h=el('g',{transform:`scale(${flip?-1:1} 1)`},g);const sh='rgba(0,0,0,.16)';
  el('path',{d:'M-7 6q-7 2-8 8q0 4 3 4q3-1 4-5l3-3z',fill:skin,stroke:sh,'stroke-width':.8},h);el('rect',{x:-9,y:-3,width:18,height:17,rx:7,fill:skin},h);
@@ -1335,14 +1555,14 @@ function mkBet(a,i,x,y){const g=el('g',OFF,L.bets),b={g,i,x,y,o:1,s:i===2?1.35*P
 const spot=i=>{const p=at(i,.89);return{x:p.x+rr(-2,2),y:p.y+rr(-1,1)}};
 const kill=(s,o)=>{o.g.remove();s.delete(o)};
 /* ---------- your bet, as a number beside the chips (on them when you hold several hands) */
-function mkTags(){L.lb=[0,1,2,3].map(()=>{const g=el('g',{opacity:'0.00',...OFF},L.tot);return{g,b:el('rect',{fill:'#04100b',opacity:.82},g),t:el('text',{fill:'#fff','font-weight':600,'text-anchor':'middle'},g),o:0}})}
+function mkTags(){L.lb=[0,1,2,3].map(()=>{const g=el('g',{opacity:'0.00',...OFF},L.tot);return{g,b:el('rect',{fill:'#04100b',opacity:.82},g),t:el('text',{fill:'#fefefe','font-weight':600,'text-anchor':'middle'},g),o:0}})}
 function betTags(){if(!L.lb||!Y)return;const n=Y.hands.length;L.lb.forEach((l,k)=>{const h=Y.hands[k],on=h&&!h.over;l.o+=((on?1:0)-l.o)*(STILL?1:ez(.2));set(l.g,'opacity',l.o.toFixed(2));if(!on)return;
  const t=money(h.bet),u=H/innerHeight*Z1,c=at(2,.89);let f=13.5*u,w=(t.length*.6+.9)*f;if(n>1&&w>GAP[n-1]-3){f*=(GAP[n-1]-3)/w;w=GAP[n-1]-3}const x=n>1?c.x+(k-(n-1)/2)*GAP[n-1]:c.x-17*PS-w/2,y=n>1?c.y+11*PS:c.y+5*PS;
  if(l.k!==t+w+n+k){l.k=t+w+n+k;l.t.textContent=t;for(const[e,a]of[[l.b,{x:-w/2,y:-f*.78,width:w,height:f*1.56,rx:f*.78}],[l.t,{y:f*.36,'font-size':f}]])for(const q in a)e.setAttribute(q,a[q])}set(l.g,'transform',`translate(${x.toFixed(1)} ${y.toFixed(1)})`)})}
 /* ---------- your hand */
 const me={x:0,y:0,a:0};
 /* ---------- draw */
-function draw(){const n=v=>v.toFixed(1),q=idle/1000;CALM=STILL||LITE;act.clear();for(const t of tw)act.add(t.o);bankTxt();betTags();placeSay();
+function draw(){const n=v=>v.toFixed(1),q=idle/1000;CALM=STILL||LITE||GUISE.on;act.clear();for(const t of tw)act.add(t.o);bankTxt();betTags();placeSay();
  const tx=((LH.x+RH.x)/2-cx)*.16,ty=Math.max(0,((LH.y+RH.y)/2-top-17*D)*.12);dl.lx+=(tx-dl.lx)*ez(.14);dl.ly+=(ty-dl.ly)*ez(.14);dl.look+=((dl.boss||dl.lkT)-dl.look)*ez(.1);const br=CALM?0:Math.sin(q*1.500)*.8;
  set(L.dg,'transform',`translate(${n(cx+dl.lx)} ${n(top+dl.ly+br)}) scale(${D})`);set(L.dh,'transform',`translate(${n(dl.look*2.500)} ${n(dl.ly*.25)}) rotate(${n(dl.look*3)} 0 -75)`);set(L.df,'transform',`translate(${n(dl.look*5)} ${n(Math.min(3,1+dl.ly*.2))})`);set(L.eyes,'transform',!CALM&&q%4.300<.13?'translate(0 -92) scale(1 .1)':'');
  const sx=36*D,sy=top+dl.ly+br-46*D;poseArm(L.aR,{x:cx+dl.lx-sx,y:sy},RH,56*D,54*D,1,D);poseArm(L.aL,{x:cx+dl.lx+sx,y:sy},LH,56*D,54*D,-1,D);
@@ -1415,7 +1635,12 @@ const cn=v=>v.slice(0,-1).replace('A','Ace').replace('K','King').replace('Q','Qu
 /* ---------- asking you something */
 function ask(cls,html,clk){speed=T.pace;showBank();ctl.className=cls;ctl.innerHTML=html;if(clk)clock(clk);const f=ctl.querySelector('[data-main]');if(f&&matchMedia('(pointer:fine)').matches)f.focus({preventScroll:true});
  return new Promise(r=>{answer=a=>{answer=null;ck++;$('ct-bar').hidden=true;ctl.innerHTML='';ctl.className='';r(a)}})}
-async function clock(auto){const my=++ck,bar=$('ct-bar');
+/* the same time to think, in five steps instead of a hundred, without waking the table */
+const gRest=async ms=>{while(ms>0){const d=Math.min(ms,1000);await new Promise(r=>setTimeout(r,d));if(!document.hidden&&view==='casino')ms-=d}};
+async function gClock(auto){const my=++ck,bar=$('ct-bar');if(!T.clock){await gRest(15000);if(my===ck)say('Dealer: \u201cTake your time.\u201d');return}
+ await gRest(2500);if(my!==ck)return;bar.hidden=false;for(let i=5;i>0;i--){bar.firstChild.style.width=i*20+'%';await gRest(T.clock*200);if(my!==ck)return}
+ bar.hidden=true;if(T.auto){Z.timed=true;answer&&answer(auto);return}say('Dealer: \u201cYour move?\u201d');if(!Y.slow){Y.slow=true;boss.heat=Math.min(1.2,boss.heat+.02)}}
+async function clock(auto){if(GUISE.on)return gClock(auto);const my=++ck,bar=$('ct-bar');
  if(!T.clock){await rest_(15000);if(my===ck)say('Dealer: \u201cTake your time.\u201d');return}
  await rest_(2500);if(my!==ck)return;bar.hidden=false;const n=T.clock*10;for(let i=n;i>0;i--){bar.firstChild.style.width=i/n*100+'%';await rest_(100);if(my!==ck)return}
  bar.hidden=true;if(T.auto){Z.timed=true;answer&&answer(auto);return}
@@ -1553,7 +1778,7 @@ function histHTML(){const a=cz.h||[];if(a.length<2)return'';const av=l=>Math.rou
 const hPick=e=>{const b=e.target.closest('.cz-hb');if(!b)return;for(const x of $('cf').querySelectorAll('.cz-hb'))x.setAttribute('aria-pressed',x===b);$('hi').innerHTML=hInfo(+b.dataset.hb)};
 for(const k of['click','pointerover','focusin'])$('cf').addEventListener(k,hPick);
 function floorHTML(){return`<main class="pg">${bk(backA)}<b>Casino floor</b><span></span></div><p class="mute" style="font-size:17px;margin-top:22px">Your bankroll</p><p class="big" style="font-size:min(76px,${(150/money(cz.bank).length).toFixed(1)}vw)">${money(cz.bank)}</p>
-<div class="tbs">${TB.map((t,i)=>{const wn=t.id==='high'&&!cntReady(),lo=cz.bank<(i?t.buy[0]:t.bets[0]),b=cz.best[t.id],off=lo;return`<button class="tb${off?' lk':''}" data-c="set" data-i="${i}" data-cu="go" ${off?'disabled':''}><span class="tbh"><b>${t.n}</b><span>${money(t.bets[0])} minimum</span></span><span class="tbf"><small>${lo?`You need at least ${money(t.buy[0])} to sit here.`:wn?`Best with a counting score of ${PASS} or more.<br>${cz.cnt==null?'You don\u2019t have one yet.':`Your best is ${cz.cnt}.`}`:t.d.join('<br>')}</small>${off?'':`<span class="go">${b?`Best ${b}`:'Sit down'}</span>`}</span></button>`}).join('')}</div>
+<div class="tbs">${TB.map((t,i)=>{const wn=t.id==='high'&&!cntReady(),lo=cz.bank<(i?t.buy[0]:t.bets[0]),b=cz.best[t.id],off=lo;return`<button class="tb${off?' lk':''}" data-c="set" data-i="${i}" data-cu="go" ${off?'disabled':''}><span class="tbh"><b>${t.n}</b><span>${money(t.bets[0])} minimum</span></span>${GUISE.on?gzPile(i+1):''}<span class="tbf"><small>${lo?`You need at least ${money(t.buy[0])} to sit here.`:wn?`Best with a counting score of ${PASS} or more.<br>${cz.cnt==null?'You don\u2019t have one yet.':`Your best is ${cz.cnt}.`}`:t.d.join('<br>')}</small>${off?'':`<span class="go">${b?`Best ${b}`:'Sit down'}</span>`}</span></button>`}).join('')}</div>
 ${histHTML()}${cz.n||cz.bank!==1000?'<p style="text-align:center;margin-top:18px"><button class="txt bad" data-c="fresh" data-cu="tick">Start fresh</button></p>':''}</main>`}
 let buy=0,ti=0;
 function setup(i){ti=i;const t=TB[i],o=t.buy.filter(v=>v<=cz.bank);if(!o.length)o.push(cz.bank);buy=o.includes(cz.buy[t.id])?cz.buy[t.id]:o[Math.min(1,o.length-1)];
@@ -1583,9 +1808,17 @@ ${o.map(m=>`<div class="grp pad mm">${m.cards.length?`<div class="cards" style="
 ${R.checks.length?`<div class="grp pad"><h2>Your count</h2>${R.checks.map((c,i)=>`<p style="margin-top:8px">${c.a===null?`You lost count. It was ${sg(c.rc)}.`:c.a===c.rc?`You said ${sg(c.a)}, and that was right.`:`You said ${sg(c.a)}. It was ${sg(c.rc)}.`}</p>`).join('')}</div>`:''}
 <div class="r"><button class="b g" data-c="floor" data-cu="go">Back to the floor</button></div></main>`}
 function show(){const t=stage==='table';$('ct').hidden=!t;$('cf').hidden=t;document.documentElement.classList.toggle('cz-on',t&&view==='casino');if(!t){put('cf',stage==='report'?reportHTML():stage==='mom'?momHTML():floorHTML());scrollTo(0,0)}else{refit();run();if(cd._must&&!cd.open)cd.showModal()}amb()}
-$('cf').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;if(c==='set')setup(+b.dataset.i);else if(c==='fresh')freshAsk();else if(c==='betting'){S.showCount=true;S.focus='any';save();location.hash='coach'}else{stage={floor:'floor',rep:'report',mom:'mom'}[c];show();$('cf').querySelector('button,a')?.focus({preventScroll:true})}});
+$('cf').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;if(c==='set')setup(+b.dataset.i);else if(c==='fresh')freshAsk();else if(c==='betting'){S.showCount=true;S.focus='any';save();goTo('coach')}else{stage={floor:'floor',rep:'report',mom:'mom'}[c];show();$('cf').querySelector('button,a')?.focus({preventScroll:true})}});
 /* ---------- running */
-let raf=0;function run(){if(raf)return;let l=performance.now(),last=l,slow=0,busy=0;const f=t=>{if(view!=='casino'||stage!=='table'){raf=0;return}raf=requestAnimationFrame(f);const gap=t-last;last=t;
+/* Guise: is anything on its way that has to be drawn or waited for? */
+const flowing=()=>{if(settle)return true;for(const t of tw){if(!t.rt)return true;for(const k in t.p)return true}return false};
+let gStop=0;
+function gRun(){let l=performance.now(),still=0;if(gStop){/* while the picture stood still, the room's own time went on */const gone=Math.min(60000,l-gStop);idle+=gone;gStop=0;bossMissed(gone)}
+ const f=t=>{if(view!=='casino'||stage!=='table'){raf=0;return}if((answer||cd.open)&&!flowing()){if(++still>12){raf=0;gStop=performance.now();return}}else still=0;raf=requestAnimationFrame(f);if(t-l<31)return;tick(Math.max(0,t-l));life();l=t};raf=requestAnimationFrame(f)}
+/* he keeps an eye on you while nothing is drawn: as many looks as he would have taken (measured, see README) */
+function bossMissed(ms){if(!Z||boss.stop)return;const n=ms/1000*(boss.sus<.3?LOOKS[0]:boss.sus<.58?LOOKS[1]:LOOKS[2]);for(let k=Math.floor(n)+(rnd()<n%1);k>0;k--)notice(.6)}
+const LOOKS=[.021,.124,.2];
+let raf=0;function run(){if(raf)return;if(GUISE.on){gRun();return}let l=performance.now(),last=l,slow=0,busy=0;const f=t=>{if(view!=='casino'||stage!=='table'){raf=0;return}raf=requestAnimationFrame(f);const gap=t-last;last=t;
  /* the table is waiting for you and only people are moving: half the frames look the same and save battery */
  const quiet=!!answer&&![...tw].some(x=>{if(x.o===me||x.o===LH||x.o===RH||x.o===bv||cards.has(x.o)||bets.has(x.o))for(const k in x.p)return true}); /* 40 frames in a row averaging under 26 a second: go light until the page is reopened */
  if(!LITE){if(gap>250)slow=busy=0;else{slow+=gap;if(++busy>=40){LITE=slow/busy>38;slow=busy=0}}}
@@ -1595,7 +1828,7 @@ function setScene(){sized=innerWidth+'x'+innerHeight;layout();build();mkTags();m
 let sized='';const refit=()=>{const z=innerWidth+'x'+innerHeight;if(stage!=='table'||view!=='casino'||z===sized)return;settle=now+500;const ps=seats.filter(p=>p&&!p.you);setScene();for(const p of ps)mkPlayer(p);passers.length=0;for(const c of cards){L.cards.appendChild(c.g);Object.assign(c,home(c))}for(const b of bets){L.bets.appendChild(b.g);Object.assign(b,b.i===2&&b.hi!=='ins'?spotY(b.hi||0):b.hi==='ins'?spotIns():at(b.i,.89))}pile();draw()};addEventListener('resize',refit);
 const spotIns=()=>{const p=at(2,.89);return{x:p.x-34*PS,y:p.y-14*PS}};
 document.addEventListener('keydown',e=>{if(view!=='casino'||stage!=='table'||cd.open||e.repeat||e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key.toLowerCase(),b=/BUTTON|^A$/.test(e.target.tagName),z={h:'H',s:'S',d:'D',p:'P',r:'R',y:'Y',n:'N'}[k];let q=z?ctl.querySelector(`[data-z=${z}]`):/^[1-4]$/.test(k)?ctl.querySelector(`[data-i="${k-1}"]`):k==='enter'&&!b?ctl.querySelector('[data-z=deal]'):null;if(q&&!q.disabled){e.preventDefault();q.click()}});
-return{show,esc(){if(cd.open)return true;if(!$('ct-vol').hidden){volOpen(false);$('ct-amb').focus();return true}if(stage==='report'||stage==='mom'){stage=stage==='mom'?'report':'floor';ui('back');show();return true}return false},amb,off(){amb();document.documentElement.classList.remove('cz-on');if(cd.open)cd.close()},sub:()=>stage==='table'?'Your seat is saved':cz.n?`Bankroll ${money(cz.bank)}`:'Put it all together'}
+return{show,esc(){if(cd.open)return true;if(!$('ct-vol').hidden){volOpen(false);$('ct-amb').focus();return true}if(stage==='report'||stage==='mom'){stage=stage==='mom'?'report':'floor';ui('back');show();return true}return false},amb,off(){amb();document.documentElement.classList.remove('cz-on');if(cd.open)cd.close()},humming:()=>!!room,sub:()=>stage==='table'?'Your seat is saved':cz.n?`Bankroll ${money(cz.bank)}`:'Put it all together'}
 })();
 /* ---------- count plays: close hands whose best move changes with the true count ---------- */
 /* lo is right below the switch, hi is right at it or above */
@@ -1709,20 +1942,23 @@ function introDraw(){
   $('msg').className='msg';$('msg').textContent='';$('tbl').classList.remove('cmp');$('foot').className='foot end';
   $('bank').hidden=end;$('bank').textContent=end?'':`${I.i+1} of ${INTRO.length}`;$('count').hidden=end;$('count').title='';$('count').innerHTML=end?'':'<button data-in="skip" class="cp-b">Skip</button>';squeeze();cardSounds()}
 const VIEWS={menu:'Blackjack Trainer',counting:'Learn to count',coach:'Learn strategy',progress:'Progress',chart:'Strategy chart',casino:'Casino floor'};
+/* in Guise, without adding to the history */
+const goTo=h=>{GUISE.on?GUISE.go(h):location.hash=h};
 let view='menu',origin='coach';try{origin=sessionStorage.getItem('bj-from')||origin}catch(e){}
 /* asked once, on a fresh start */
 const isNew=()=>!S.asked&&!S.adv&&!S.stats.n&&!S.stats.cp?.n&&!C.n&&!C.tdone&&!C.round&&Casino.sub()==='Put it all together';
+const gzPile=k=>`<span class="art" aria-hidden="true"><svg class="gz-chips" viewBox="0 0 210 150">${[[58,112,4,'var(--g-art-pop2)'],[150,112,3,'var(--g-art-pop)'],[104,126,6,'var(--g-art-near)']].slice(...[[1,2],[0,2],[0,3]][k-1]).map(([x,y,n,c])=>Array.from({length:n},(_,i)=>`<g transform="translate(${x} ${y-i*13})"><ellipse cy="5" rx="42" ry="17" style="fill:var(--g-art-near)"/><ellipse rx="42" ry="17" style="fill:${c};stroke:var(--g-art-card)" stroke-width="5" stroke-dasharray="15 13"/><ellipse rx="25" ry="9.500" style="fill:${c};stroke:var(--g-art-card)" stroke-width="2"/></g>`).join('')).join('')}</svg></span>`,gzChips=gzPile(3);
 function drawMenu(){
   if(isNew()){const a=(t,r)=>{const c=pc(t);return`<div class="card${isRed(c)?' red':''}" style="--a:${r}deg">${inner(c)}</div>`},m=(k,cards,h,t,g)=>`<button class="mode" data-wel="${k}"><span class="art" aria-hidden="true">${cards}</span><span class="cap"><span><b>${h}</b><small>${t}</small></span><span class="go">${g}</span></span></button>`;
     put('menu',`<div class="wel"><h2>New to blackjack?</h2></div>${m('new',a('A♠',-6)+a('J♦',6),'Yes, teach me','Start with the basics, one step at a time','Start')}${m('play',a('8♣',-6)+a('8♥',6),'I already play','Open everything, including advanced practice','Open')}<p class="mute wel">You can change this later in Learn strategy, under Settings.</p>`);return}
   const st=S.stats,nl=nextLv(),fr=!C.tdone&&!C.n,adv=S.adv&&!stratOK(),nx=nextStep(),on=nx==='plays'?'coach':nx;
   const cnt=C.round?`Tutorial, hand ${C.round+1} of 5`:fr?(adv?'Start with the tutorial, or pick a level':nx==='coach'?'Comes after strategy':'Next: start with the tutorial'):nl<0?'Every level passed':`Next up: level ${nl+1}`;
   const str=!st.n?adv?'A coach checks every move':'Start here':nx==='plays'&&cpOpen()?(cpS().n?`${cpN()} of ${CP1.length} count plays learned`:'New: count plays'):stepping()?`Step ${stepNo()} of 3: ${stepOf().n}`:`${Math.round(st.ok/st.n*100)}% of your moves are right`;
-  const cas=Casino.sub(),go=(k,t)=>`<span class="go${adv||k===on?'':' lt'}">${t}</span>`;
+  const cas=Casino.sub(),go=(k,t)=>`<span class="go${adv||k===on?'':' lt'}">${GUISE.on&&k===on&&!adv&&/^(Start|Play)$/.test(t)?GUISE.look?.words?.play||t:t}</span>`;
   const a=(t,r,y=0)=>{const c=pc(t);return`<div class="card${isRed(c)?' red':''}" style="--a:${r}deg;--y:${y}px">${inner(c)}</div>`};
   put('menu',`<a class="mode" href="#coach"><div class="art" aria-hidden="true">${a('A♠',-6)+a('J♦',6)}</div><div class="cap"><div><h2>Learn strategy</h2><small id="menu-live">${str}</small></div>${go('coach',st.n?'Continue':'Start')}</div></a>
 <a class="mode" href="#counting" ${C.round?'data-resume':''}><div class="art" aria-hidden="true">${a('5♥',-9,5)+a('K♠',0)+a('8♣',9,5)}</div><div class="cap"><div><h2>Learn to count</h2><small id="menu-count">${cnt}</small></div>${go('counting',fr&&!C.round?'Start':'Continue')}</div></a>
-<a class="mode cas" href="#casino"><div class="cap"><div><h2>Casino floor</h2><small id="menu-cas">${cas==='Put it all together'&&nx!=='casino'&&!adv?'Comes after the other two':cas}</small></div>${go('casino',cas==='Your seat is saved'?'Return':'Play')}</div></a>`)}
+<a class="mode cas" href="#casino">${GUISE.on?gzChips:''}<div class="cap"><div><h2>Casino floor</h2><small id="menu-cas">${cas==='Put it all together'&&nx!=='casino'&&!adv?'Comes after the other two':cas}</small></div>${go('casino',cas==='Your seat is saved'?'Return':'Play')}</div></a>`)}
 $('menu').addEventListener('click',e=>{if(e.target.closest('[data-resume]')&&!B)resume=true});
 let resume=false;
 function route(){
@@ -1736,7 +1972,7 @@ function route(){
   resume=false;
   if(view==='casino')Casino.show();else Casino.off();
   if(view==='menu')drawMenu();if(view==='progress')drawStats();if(view==='chart')drawChart();
-  scrollTo(0,0)}
+  scrollTo(0,0);if(GUISE.on)for(const p of document.querySelectorAll('.pg'))p.scrollTop=0}
 addEventListener('hashchange',route);
 let lastW=innerWidth;
 addEventListener('resize',()=>{if(innerWidth===lastW&&view==='counting')return;lastW=innerWidth;if(view==='coach')render();else if(view==='counting'&&!(cs==='drill'&&D.phase==='ask'))cRender()});

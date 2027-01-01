@@ -65,3 +65,13 @@ H hit, S stand, D double, P split, R surrender, ? hint, Y/N insurance, C show/hi
 ## Running it
 
 It's one self-contained file: open `index.html` in a browser. Stats are saved in your browser's local storage.
+
+## Guise SP
+
+Inside [Guise SP](https://github.com/kdbotabara/guise), a full-screen app on a Surface Pro 4, the game switches to a mode of its own. It is found by the theme Guise hands over (`GUISE` at the top of `index.html`), never by screen size, and nothing of it runs anywhere else. `?guise` on the address turns it on for testing.
+
+- **It wears the current theme**: felt, cards, chips, people and buttons use the colors, fonts and materials Guise hands over, and change along in the middle of a hand. Each theme has one small detail in the corners of the felt (`CORNER`)
+- **It draws nothing while it waits.** The casino's clock (`gRun`) stops when nothing is on its way and runs at 30 frames a second at most. The turn clock counts in five steps (`gClock`)
+- **The pit boss stays as strict.** While the picture rests, `bossMissed` gives him the looks he would have taken: 0.021, 0.124 or 0.2 a second, depending on how suspicious he is (`LOOKS`, measured in the normal game)
+- The background sound of the casino starts switched off
+- Everything for it in the styles is under `.guise`. After a change, check both: the game in `Guise test frame.html`, and that the normal game looks the same as before
