@@ -35,6 +35,7 @@ True counts are marked right if they round the exact figure up or down.
 - **Insurance and even money** whenever the dealer shows an Ace, graded by the count when it's showing (take it only at a true count of +3 or more), and by basic strategy when it's hidden
 - **Sound effects** (synthesized, no audio files): soft taps for cards, a bell for correct plays and a buzzer for mistakes, quiet notes for menus and buttons, and a speaker button beside Back on every screen to mute it all
 - **Strategy chart** with your last decision outlined
+- Everything grows with the window on big monitors. The casino draws fewer frames while it waits for you, and drops its background movement on devices that can't keep up
 - Works on phones (upright or sideways) and computers, in light and dark mode, and respects reduced motion
 
 ## Casino floor
