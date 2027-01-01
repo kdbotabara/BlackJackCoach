@@ -8,7 +8,10 @@
 /* One calm table: full-screen felt, white main buttons, one decision at a time.
    Everything else (why, settings, progress, chart) opens only when asked for.
    Text sizes: 32, 22, 17, 15, 13. Red means a mistake or a reset, apart from the cards themselves. */
-:root{color-scheme:light dark;--bg:light-dark(#f6f7f5,#0d1310);--card:light-dark(#fff,#19221d);--ink:light-dark(#12201a,#e9f0eb);--mute:light-dark(#56635c,#a3b1a9);--soft:light-dark(#eef1ee,#25302a);--line:light-dark(#e6eae7,#2b3731);--acc:light-dark(#0f6b47,#17805a);--acct:light-dark(#0f6b47,#62d3a3);--bad:light-dark(#b3202b,#ff8791);--cH:light-dark(#fff,#19221d);--cS:light-dark(#ffe0dc,#4b2529);--cD:light-dark(#d0eedb,#174a30);--cP:light-dark(#dbe6ff,#22305a);--cR:light-dark(#e6e6e1,#3b3b36);--ease:cubic-bezier(.2,.8,.2,1)}
+:root{color-scheme:light dark;--sg:#fff;--eb:#a9b5ae;--tk:#c9d3cd;--kn:#12201a;--bg:#f6f7f5;--card:#fff;--ink:#12201a;--mute:#56635c;--soft:#eef1ee;--line:#e6eae7;--acc:#0f6b47;--acct:#0f6b47;--bad:#b3202b;--cH:#fff;--cS:#ffe0dc;--cD:#d0eedb;--cP:#dbe6ff;--cR:#e6e6e1;--ease:cubic-bezier(.2,.8,.2,1)}
+/* plain colours, not light-dark(): phones that stop at iOS 16 do not know it */
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--sg:#4a5a51;--eb:#6d7b73;--tk:#4a5a51;--kn:#0b0f0d;--bg:#0d1310;--card:#19221d;--ink:#e9f0eb;--mute:#a3b1a9;--soft:#25302a;--line:#2b3731;--acc:#17805a;--acct:#62d3a3;--bad:#ff8791;--cH:#19221d;--cS:#4b2529;--cD:#174a30;--cP:#22305a;--cR:#3b3b36}}
+:root[data-theme=dark]{--sg:#4a5a51;--eb:#6d7b73;--tk:#4a5a51;--kn:#0b0f0d;--bg:#0d1310;--card:#19221d;--ink:#e9f0eb;--mute:#a3b1a9;--soft:#25302a;--line:#2b3731;--acc:#17805a;--acct:#62d3a3;--bad:#ff8791;--cH:#19221d;--cS:#4b2529;--cD:#174a30;--cP:#22305a;--cR:#3b3b36}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -228,10 +231,10 @@ dialog::backdrop{background:rgba(0,0,0,.42)}
 .seg{display:flex;gap:4px;background:var(--soft);border-radius:14px;padding:4px}
 .seg:has([data-f=fix],[data-f=cp]){flex-wrap:wrap}.seg [data-f=fix],.seg [data-f=cp]{flex:1 0 100%}.seg button:disabled{color:var(--mute)}
 .seg button{flex:1;min-height:44px;border-radius:11px;font-size:15px;font-weight:600}
-.seg button[aria-pressed=true]{background:light-dark(#fff,#4a5a51);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.seg button[aria-pressed=true]{background:var(--sg);box-shadow:0 1px 4px rgba(0,0,0,.12)}
 .ev{display:grid;grid-template-columns:78px 1fr 70px;gap:12px;align-items:center;font-size:15px;min-height:28px;font-variant-numeric:tabular-nums}
 .ev i{height:10px;border-radius:5px;background:var(--soft);position:relative}
-.ev u{position:absolute;top:0;height:10px;border-radius:5px;background:light-dark(#a9b5ae,#6d7b73)}
+.ev u{position:absolute;top:0;height:10px;border-radius:5px;background:var(--eb)}
 .ev s{position:absolute;top:-3px;width:2px;height:16px;background:var(--mute)}
 .ev span:last-child{text-align:right}
 .ev.top{font-weight:700}.ev.top u{background:var(--acc)}
@@ -249,7 +252,7 @@ td:has(.cp-d){padding:0}.cp-d{width:100%;height:100%;min-height:36px;font:inheri
 @media(max-height:620px){.mid .cp-c{font-size:20px;line-height:1.2}.mid:has(.cp-c){gap:4px}.mid:has(.cp-c) .bub{min-height:0;padding-block:2px;line-height:1.2;font-size:15px}}.cp-c{font-weight:500}.cp-c b{font-weight:700;margin-left:4px}.mid .sub{max-width:36ch;text-wrap:balance}
 .cp-b{color:inherit;font:inherit;position:relative}.cp-b::after{content:'';position:absolute;inset:-13px}
 .cp-r{display:flex;align-items:center;gap:12px}.cp-r>div{flex:1}.cp-r em{font-style:normal;font-size:15px;font-weight:600;color:var(--mute)}.cp-r em.ok{color:var(--acct)}
-.cp-l{padding:4px 14px 0}.cp-w{display:flex;font-size:15px}.cp-w b{text-align:center}.cp-t{position:relative;height:12px;margin-top:8px}.cp-t i{position:absolute;top:0;bottom:0;border-radius:6px;background:light-dark(#c9d3cd,#4a5a51)}.cp-t i.y{background:#0f6b47}.cp-t u{position:absolute;top:50%;width:22px;height:22px;margin:-11px;border-radius:50%;background:#fff;border:5px solid light-dark(#12201a,#0b0f0d);box-shadow:0 0 0 2px #fff}
+.cp-l{padding:4px 14px 0}.cp-w{display:flex;font-size:15px}.cp-w b{text-align:center}.cp-t{position:relative;height:12px;margin-top:8px}.cp-t i{position:absolute;top:0;bottom:0;border-radius:6px;background:var(--tk)}.cp-t i.y{background:#0f6b47}.cp-t u{position:absolute;top:50%;width:22px;height:22px;margin:-11px;border-radius:50%;background:#fff;border:5px solid var(--kn);box-shadow:0 0 0 2px #fff}
 .cp-k{position:relative;height:26px;margin-top:10px;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}.cp-k span{position:absolute;transform:translateX(-50%)}.cp-k .on{color:var(--ink);font-weight:700}
 td.hit{outline:3px solid var(--ink);outline-offset:-2px;font-weight:700}
 th.hit{color:var(--ink);font-weight:700}
@@ -1187,11 +1190,11 @@ const at=(i,f)=>{const a=TH[i]*Math.PI/180;return{x:cx+rx*Math.cos(a)*f,y:top+ry
 const tilt=i=>i===2?0:-(90-TH[i])*.3;
 const SHOE=()=>({x:cx+(wide?235:128),y:top+(wide?42:30)}),TRAY=()=>({x:cx-(wide?235:130),y:top+(wide?40:28)}),RACK=()=>({x:cx,y:top+16*D}),HAND=()=>({x:cx+44*D,y:top+44*D});
 /* ---------- clock and tweens */
-let now=0,idle=0,speed=1,settle=0;const tw=new Set();
+let now=0,idle=0,speed=1,settle=0,fr=1;const ez=k=>1-(1-k)**fr;const tw=new Set();
 const E={io:t=>t<.5?2*t*t:1-(-2*t+2)**2/2,out:t=>1-(1-t)**3,lin:t=>t,back:t=>1+2.2*(t-1)**3+1.2*(t-1)**2};
 function to(o,p,d,e='io',rt=0){if(STILL&&Object.keys(p).length)d=1;return new Promise(res=>{for(const t of tw)if(t.o===o)for(const k in p)delete t.p[k];const f={};for(const k in p)f[k]=o[k];tw.add({o,p:{...p},f,rt,s:rt?idle:now,d,e:E[e],res})})}
 const wait=d=>to({},{},d),rest_=d=>to({},{},d,'lin',1);
-function tick(dt){dt=Math.min(dt,60);now+=dt*speed;idle+=dt;for(const t of[...tw]){const u=Math.min(1,((t.rt?idle:now)-t.s)/t.d),v=t.e(u);for(const k in t.p)t.o[k]=t.f[k]+(t.p[k]-t.f[k])*v;if(u>=1){tw.delete(t);t.res()}}if(settle&&now>settle){settle=0;for(const c of cards){let b=0;for(const t of tw)if(t.o===c)b=1;if(b)settle=now+300;else to(c,{...home(c),z:0},160)}}draw()}
+function tick(dt){dt=Math.min(dt,60);fr=dt*.06;now+=dt*speed;idle+=dt;for(const t of[...tw]){const u=Math.min(1,((t.rt?idle:now)-t.s)/t.d),v=t.e(u);for(const k in t.p)t.o[k]=t.f[k]+(t.p[k]-t.f[k])*v;if(u>=1){tw.delete(t);t.res()}}if(settle&&now>settle){settle=0;for(const c of cards){let b=0;for(const t of tw)if(t.o===c)b=1;if(b)settle=now+300;else to(c,{...home(c),z:0},160)}}draw()}
 /* ---------- scene layers */
 let L={};const DEF=`<radialGradient id="cz-gr" cx="50%" cy="30%" r="80%"><stop offset="0" stop-color="#21443a"/><stop offset=".6" stop-color="#12291f"/><stop offset="1" stop-color="#0a1812"/></radialGradient>
 <radialGradient id="cz-gf" cx="50%" cy="30%" r="75%"><stop offset="0" stop-color="#1f8a5e"/><stop offset=".55" stop-color="#14694a"/><stop offset="1" stop-color="#0c4a33"/></radialGradient>
@@ -1329,14 +1332,14 @@ function betTags(){if(!L.lb||!Y)return;const n=Y.hands.length;L.lb.forEach((l,k)
 const me={x:0,y:0,a:0};
 /* ---------- draw */
 function draw(){const n=v=>v.toFixed(1),q=idle/1000;bankTxt();betTags();placeSay();
- const tx=((LH.x+RH.x)/2-cx)*.16,ty=Math.max(0,((LH.y+RH.y)/2-top-17*D)*.12);dl.lx+=(tx-dl.lx)*.14;dl.ly+=(ty-dl.ly)*.14;dl.look+=((dl.boss||dl.lkT)-dl.look)*.1;const br=STILL?0:Math.sin(q*1.500)*.8;
+ const tx=((LH.x+RH.x)/2-cx)*.16,ty=Math.max(0,((LH.y+RH.y)/2-top-17*D)*.12);dl.lx+=(tx-dl.lx)*ez(.14);dl.ly+=(ty-dl.ly)*ez(.14);dl.look+=((dl.boss||dl.lkT)-dl.look)*ez(.1);const br=STILL?0:Math.sin(q*1.500)*.8;
  set(L.dg,'transform',`translate(${n(cx+dl.lx)} ${n(top+dl.ly+br)}) scale(${D})`);set(L.dh,'transform',`translate(${n(dl.look*2.500)} ${n(dl.ly*.25)}) rotate(${n(dl.look*3)} 0 -75)`);set(L.df,'transform',`translate(${n(dl.look*5)} ${n(Math.min(3,1+dl.ly*.2))})`);set(L.eyes,'transform',!STILL&&q%4.300<.13?'translate(0 -92) scale(1 .1)':'');
  const sx=36*D,sy=top+dl.ly+br-46*D;poseArm(L.aR,{x:cx+dl.lx-sx,y:sy},RH,56*D,54*D,1,D);poseArm(L.aL,{x:cx+dl.lx+sx,y:sy},LH,56*D,54*D,-1,D);
  {const b=boss,stp=b.walk&&!STILL?Math.abs(Math.sin(q*5.500))*-2.600:0,s=b.s*D;set(L.bg,'transform',`translate(${n(b.x)} ${n(top-20*D+stp+(STILL?0:Math.sin(q*1.200)*.5))}) rotate(${n(b.tilt+(b.walk&&!STILL?Math.sin(q*5.500)*1.300:0))} 0 60) scale(${s.toFixed(3)})`);set(L.bh,'transform',`translate(${n(b.gx*2)} ${n(b.gy*1.500)}) rotate(${n(b.gx*2.500)} 0 -60)`);set(L.bf,'transform',`translate(${n(b.gx*6)} ${n(b.gy*2.500)})`);set(L.bhair,'transform',`translate(${n(-b.gx*1.500)} ${n(b.gy*1)})`);set(L.bp,'transform',`translate(${n(b.gx*1.700)} ${n(b.gy*1.300)})`);const bl=!STILL&&(q+1.700)%5.100<.13||b.gy>1.300;set(L.lid,'opacity',bl?(b.gy>1.300?.75:1):0);set(L.b1,'transform',`rotate(${n(b.brow*16)} -3 -85) translate(0 ${n(b.brow*2)})`);set(L.b2,'transform',`rotate(${n(-b.brow*16)} 3 -85) translate(0 ${n(b.brow*2)})`);set(L.bm,'d',`M-4-${n(68-b.brow)}Q0-${n(68+b.brow*2.500)} 4-${n(68-b.brow)}`);
  const wr=b.pose==='board'&&b.gy>1&&!STILL?Math.sin(q*13)*1.600:0,sw=b.walk&&!STILL?Math.sin(q*5.500)*5:0;poseP(L.bL,{x:-31,y:-34},{x:b.lx,y:b.ly+sw},36,34,1,1);poseP(L.bR,{x:31,y:-34},{x:b.rx+wr,y:b.ry-sw+wr*.4},36,34,Math.max(-1,Math.min(1,(-35-b.ry)/18)),1);set(L.board,'display',b.pose==='board'?'':'none');set(L.phone,'display',b.pose==='phone'&&b.ry<-60?'':'none')}
  for(const c of L.ch){const p=seats[c.i],oc=p&&p.out<.25;c.k+=((oc?1:0)-c.k)*(STILL?1:.08);const h=l2w({i:c.i},0,(1-c.k)*-9);set(c.g,'transform',`translate(${n(h.x)} ${n(h.y)}) rotate(${rot(c.i)}) scale(${PSZ(c.i)})`)}
- for(const w of[...passers]){w.x+=w.v;set(w.g,'transform',`translate(${n(w.x)} ${n(top-60+Math.abs(Math.sin(w.x*.08))*-3)}) scale(${.6*D})`);if(w.x<-60||w.x>W+60){w.g.remove();passers.splice(passers.indexOf(w),1)}}
- for(const p of seats)if(p&&!p.you){p.look+=(p.lkT-p.look)*.07;const s=PSZ(p.i),h=homeP(p),a=rot(p.i)*Math.PI/180,o=p.out,wk=o>0&&o<1&&!STILL,ox=p.s*o*(p.i%4?(wide?420:150):(wide?230:120)),oy=o*(p.i%4?(wide?90:130):40)+(wk?Math.abs(Math.sin(o*16))*-4:0);
+ for(const w of[...passers]){w.x+=w.v*fr;set(w.g,'transform',`translate(${n(w.x)} ${n(top-60+Math.abs(Math.sin(w.x*.08))*-3)}) scale(${.6*D})`);if(w.x<-60||w.x>W+60){w.g.remove();passers.splice(passers.indexOf(w),1)}}
+ for(const p of seats)if(p&&!p.you){p.look+=(p.lkT-p.look)*ez(.07);const s=PSZ(p.i),h=homeP(p),a=rot(p.i)*Math.PI/180,o=p.out,wk=o>0&&o<1&&!STILL,ox=p.s*o*(p.i%4?(wide?420:150):(wide?230:120)),oy=o*(p.i%4?(wide?90:130):40)+(wk?Math.abs(Math.sin(o*16))*-4:0);
   /* lean in when a hand is reaching further than the arm allows */const br=STILL?0:Math.sin(q*1.300+p.ph),sw=STILL?0:Math.sin(q*.45+p.ph*2);let ex=0;for(const k of['L','R']){const S=k==='L'?-31:31;ex=Math.max(ex,Math.hypot(p[k].x-S,p[k].y+2)-49)}ex=Math.min(18,ex);p.bl=(p.bl||0)+(ex-(p.bl||0))*.16;const lx=sw*1.600,ly=br*.5-p.bl-p.lean*7,sc=s*(1+p.up*.05);
   const bx=h.x+ox+(lx*Math.cos(a)-ly*Math.sin(a))*s,by=h.y+oy+(lx*Math.sin(a)+ly*Math.cos(a))*s;set(p.g,'transform',`translate(${n(bx)} ${n(by)}) rotate(${n(rot(p.i)+sw*.8)}) scale(${sc.toFixed(3)})`);set(p.h,'transform',`translate(${n(p.look*2)} ${n(p.mood*4-Math.max(0,p.bl)*.12)}) rotate(${n(p.look*22+(STILL?0:Math.sin(q*.6+p.ph)*2))} 0 -20)`);set(p.nose,'cx',n(p.look*9));set(p.nose,'cy',n(-45+Math.abs(p.look)*3));set(p.hair,'transform',`translate(${n(-p.look*1.500)} 1.500)`);
   const loc=(x,y)=>({x:bx+(x*Math.cos(a)-y*Math.sin(a))*s,y:by+(x*Math.sin(a)+y*Math.cos(a))*s}),wl=(x,y)=>{const w=l2w(p,x,y);return{x:w.x+ox,y:w.y+oy}};let TL=wl(p.L.x,p.L.y),TR=wl(p.R.x,p.R.y);poseP(p.aL,loc(-31,-2),TL,25*s,28*s,-1,s*.98);poseP(p.aR,loc(31,-2),TR,25*s,28*s,1,s*.98);
@@ -1371,7 +1374,7 @@ async function idleP(p){p.busy=true;const st=w2l(p,stackP(p)),k=rnd(),h=p.k;
 /* people come and go when they feel like it */
 let nextArr=0;function traffic(){const ps=[0,1,3,4].map(i=>seats[i]).filter(Boolean),em=[0,1,3,4].filter(i=>!seats[i]);if(!em.length||ps.length>=T.max)nextArr=0;else{if(!nextArr)nextArr=idle+rr(12000,110000);if(idle>nextArr&&bench.length){nextArr=0;const c=bench.splice(rnd()*bench.length|0,1)[0];arrive(pick(em),c)}}
  const st=ps.filter(p=>p.ready&&!p.going);for(const p of st)if(idle>p.leaveAt&&!p.in&&!p.busy&&st.length>1){leave(p.i);break}}
-function life(){traffic();if(STILL)return;for(const p of seats)if(p&&!p.you&&!p.busy&&p.ready&&!p.going&&!p.turn&&idle>p.next)idleP(p);if(!passers.length&&rnd()<.0035){const v=pick([-1,1]),g=el('g',{opacity:.32,...OFF},L.back);el('path',{d:'M-34 90V-20c0-20 14-28 34-28s34 8 34 28V90z',fill:pick(['#4a6358','#5c5648','#46566a'])},g);el('ellipse',{cx:0,cy:-70,rx:16,ry:19,fill:'#6e7f74'},g);passers.push({g,x:v>0?-50:W+50,v:v*rr(.5,.9)})}}
+function life(){traffic();if(STILL)return;for(const p of seats)if(p&&!p.you&&!p.busy&&p.ready&&!p.going&&!p.turn&&idle>p.next)idleP(p);if(!passers.length&&rnd()<.0035*fr){const v=pick([-1,1]),g=el('g',{opacity:.32,...OFF},L.back);el('path',{d:'M-34 90V-20c0-20 14-28 34-28s34 8 34 28V90z',fill:pick(['#4a6358','#5c5648','#46566a'])},g);el('ellipse',{cx:0,cy:-70,rx:16,ry:19,fill:'#6e7f74'},g);passers.push({g,x:v>0?-50:W+50,v:v*rr(.5,.9)})}}
 async function arrive(i,ci,quick){const p=sit(i,ci),q=RT.rest;if(quick){p.out=0;Object.assign(p.L,{x:q[0][0],y:q[0][1]});Object.assign(p.R,{x:q[1][0],y:q[1][1]});p.ready=true;settle_(p,1);return p}log('+'+p.n);p.busy=true;p.carry=1;p.up=1;p[p.k]={x:p.s*-16,y:-34};dl.lkT=p.s*.8;await to(p,{out:0},rr(1900,2800),'out');p.lkT=pick([-.8,.8]);to(p,{up:0},600);await wait(500);const st=w2l(p,stackP(p));await hnd(p,p.k,st.x,st.y+6,420);p.carry=0;clink();p.lkT=0;await settle_(p,480);p.busy=false;p.ready=true;return p}
 async function leave(i){const p=seats[i];p.going=true;p.busy=true;log('-'+p.n);const st=w2l(p,stackP(p));if(rnd()<.6){p.lkT=pick([-.8,.8]);await wait(700)}await hnd(p,p.k,st.x,st.y+6,380);p.carry=1;hnd(p,other(p),p.s*24,-6,420);await hnd(p,p.k,p.s*-14,-32,420);await to(p,{up:1,lean:-1},480);p.lkT=p.s;await to(p,{out:1},rr(2000,2900));clear(p);bench.push(p.ci);seats[i]=null}
 /* ---------- the table you sit at ---------- */
