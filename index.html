@@ -1555,7 +1555,7 @@ function mkBet(a,i,x,y){const g=el('g',OFF,L.bets),b={g,i,x,y,o:1,s:i===2?1.35*P
 const spot=i=>{const p=at(i,.89);return{x:p.x+rr(-2,2),y:p.y+rr(-1,1)}};
 const kill=(s,o)=>{o.g.remove();s.delete(o)};
 /* ---------- your bet, as a number beside the chips (on them when you hold several hands) */
-function mkTags(){L.lb=[0,1,2,3].map(()=>{const g=el('g',{opacity:'0.00',...OFF},L.tot);return{g,b:el('rect',{fill:'#04100b',opacity:.82},g),t:el('text',{fill:'#fefefe','font-weight':600,'text-anchor':'middle'},g),o:0}})}
+function mkTags(){L.lb=[0,1,2,3].map(()=>{const g=el('g',{opacity:'0.00',...OFF},L.tot);return{g,b:el('rect',{fill:'#04100b',opacity:.82},g),t:el('text',{fill:GUISE.on?'#fefefe':'#fff','font-weight':600,'text-anchor':'middle'},g),o:0}})}
 function betTags(){if(!L.lb||!Y)return;const n=Y.hands.length;L.lb.forEach((l,k)=>{const h=Y.hands[k],on=h&&!h.over;l.o+=((on?1:0)-l.o)*(STILL?1:ez(.2));set(l.g,'opacity',l.o.toFixed(2));if(!on)return;
  const t=money(h.bet),u=H/innerHeight*Z1,c=at(2,.89);let f=13.5*u,w=(t.length*.6+.9)*f;if(n>1&&w>GAP[n-1]-3){f*=(GAP[n-1]-3)/w;w=GAP[n-1]-3}const x=n>1?c.x+(k-(n-1)/2)*GAP[n-1]:c.x-17*PS-w/2,y=n>1?c.y+11*PS:c.y+5*PS;
  if(l.k!==t+w+n+k){l.k=t+w+n+k;l.t.textContent=t;for(const[e,a]of[[l.b,{x:-w/2,y:-f*.78,width:w,height:f*1.56,rx:f*.78}],[l.t,{y:f*.36,'font-size':f}]])for(const q in a)e.setAttribute(q,a[q])}set(l.g,'transform',`translate(${x.toFixed(1)} ${y.toFixed(1)})`)})}
