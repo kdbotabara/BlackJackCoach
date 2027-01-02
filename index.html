@@ -844,7 +844,8 @@ function act(a){
   advance();save();render();
 }
 function advance(){while(S.active<S.hands.length&&S.hands[S.active].done)S.active++;if(S.active>=S.hands.length)dealerPlay()}
-const wait=ms=>new Promise(r=>setTimeout(r,matchMedia('(prefers-reduced-motion: reduce)').matches?60:ms));
+/* Windows passes "Show animations: off" on as a wish for less motion, which makes the dealer race. Guise mode is calm already, so there the pace stays natural. */
+const wait=ms=>new Promise(r=>setTimeout(r,!GUISE.on&&matchMedia('(prefers-reduced-motion: reduce)').matches?60:ms));
 async function dealerPlay(){
   S.phase='dealer';reveal();render();
   if(S.hands.some(h=>!h.res))while(total(S.dealer).t<17){await wait(520);S.dealer.push(draw());render()}
@@ -1448,7 +1449,7 @@ function build(){svg.textContent='';el('defs',{},svg).innerHTML=gDef();const g=n
  ['#1b1f1d','#1b1f1d','#1f7a52','#1f7a52','#c23340','#c23340','#c23340'].forEach((c,i)=>{const x=-46+i*13.300;el('rect',{x,y:-8,width:12,height:16,rx:3,fill:c},k);for(let j=0;j<4;j++)el('rect',{x:x+3.500,y:-7+j*4,width:5,height:1.500,fill:'#fff',opacity:.75},k)});
  /* tray, shoe */const y=TRAY(),q=el('g',{transform:`translate(${y.x} ${y.y}) scale(${D})`},t);el('path',{d:'M-19 -24h38v40a5 5 0 0 1-5 5h-28a5 5 0 0 1-5-5z',fill:'rgba(0,0,0,.3)'},q);L.pile=el('g',{},q);el('path',{d:'M-19 -24v40a5 5 0 0 0 5 5h28a5 5 0 0 0 5-5v-40',fill:'none',stroke:'rgba(255,255,255,.6)','stroke-width':2.500},q);
  const s=SHOE(),z=el('g',{transform:`translate(${s.x} ${s.y}) scale(${D}) rotate(28)`},t);el('rect',{x:-19,y:-34,width:38,height:52,rx:5,fill:'#000',opacity:.25,transform:'translate(3 4)'},z);el('rect',{x:-19,y:-34,width:38,height:52,rx:5,fill:'#16201c'},z);el('rect',{x:-15,y:-30,width:30,height:30,rx:3,fill:'#2b3a34'},z);el('rect',{x:-14,y:4,width:28,height:16,rx:2,fill:'url(#cz-pb)',stroke:'#fff','stroke-width':2},z);
- g('bets');g('cards');g('stacks');g('tot');g('darm');g('parm');g('people');g('chairs');if(!GUISE.on)el('rect',{x:0,y:H-(wide?150:235),width:W,height:(wide?150:235)+20,fill:'url(#cz-gs)','pointer-events':'none'},svg);g('you');L.tot.remove();svg.appendChild(L.tot)}
+ if(GUISE.on)t.dataset.felt=1;g('bets');g('cards');g('stacks');if(GUISE.on)for(const k of['bets','cards'])L[k].dataset.felt=1;g('tot');g('darm');g('parm');g('people');g('chairs');if(!GUISE.on)el('rect',{x:0,y:H-(wide?150:235),width:W,height:(wide?150:235)+20,fill:'url(#cz-gs)','pointer-events':'none'},svg);g('you');L.tot.remove();svg.appendChild(L.tot)}
 function gDeco(){L.deco?.forEach((g,k)=>g.innerHTML=GUISE.corner(GUISE.look.theme,gv,k))}
 addEventListener('guise-look',()=>{gMap=null;if(stage!=='table'||!L.table)return;svg.querySelector('defs').innerHTML=gDef();for(const e of svg.querySelectorAll('*'))if(e._gc)for(const k in e._gc)e.setAttribute(k,gTone(e._gc[k]));gDeco()});
 /* ---------- hands and arms */
@@ -1647,7 +1648,7 @@ async function clock(auto){if(GUISE.on)return gClock(auto);const my=++ck,bar=$('
  say('Dealer: \u201cYour move?\u201d');if(!Y.slow){Y.slow=true;boss.heat=Math.min(1.2,boss.heat+.02)}}
 ctl.addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(!b||b.disabled||!answer)return;const z=b.dataset.z;
  if(z==='chip'){bet=+b.dataset.v;for(const c of ctl.querySelectorAll('.ct-ch'))c.setAttribute('aria-pressed',c===b);const s=ctl.querySelector('[data-z=deal]');if(s)s.disabled=false;return}answer(z)});
-$('ct-sc').addEventListener('pointerdown',()=>{if(answer)return;speed=3.5;if((cz.tap||0)<3){cz.tap=3;czSave()}if(ctl.className==='tip'){ctl.className='';ctl.innerHTML=''}});
+$('ct-sc').addEventListener('pointerdown',e=>{if(answer)return;/* a thumb resting beside the table is not a tap on it */if(GUISE.on&&!e.target.closest('[data-felt]'))return;speed=3.5;if((cz.tap||0)<3){cz.tap=3;czSave()}if(ctl.className==='tip'){ctl.className='';ctl.innerHTML=''}});
 $('ct-leave').addEventListener('click',()=>{if(ctl.className==='bet'&&answer){answer('leave');return}Z.leaving=!Z.leaving;$('ct-leave').textContent=Z.leaving?'Stay':'Leave';say(Z.leaving?'You\u2019ll leave after this hand':'')});
 /* ---------- dialogs */
 const cd=$('cd');cd.addEventListener('close',()=>{if(cd._must&&view==='casino')cd.showModal()});cd.addEventListener('cancel',e=>{if(cd._must)e.preventDefault()});cd.addEventListener('click',e=>{if(e.target===cd&&!cd._must)cd.close()});
@@ -1755,7 +1756,7 @@ async function round(){Y.hands=[];Y.ins=0;Y.sur=Y.slow=false;if(Z.leaving)return
  if(shoe.length<80||early){say('The dealer shuffles');await wait(400);await check('The dealer is shuffling');await shuffle();say('Fresh shoe. The count starts at 0.');rest_(2600).then(()=>/^Fresh/.test($('ct-msg').textContent)&&say(''))}
  dl.lkT=0;await wait(150)}
 /* ---------- sitting down and leaving */
-function sitDown(t,buy){T=t;bet=T.bets[0];reserve=cz.bank-buy;bank=buy;cz.buy[T.id]=buy;stage='table';STILL=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function sitDown(t,buy){T=t;bet=T.bets[0];reserve=cz.bank-buy;bank=buy;cz.buy[T.id]=buy;stage='table';STILL=!GUISE.on&&matchMedia('(prefers-reduced-motion:reduce)').matches;
  $('ct-leave').textContent='Leave';$('ct-leave').hidden=false;$('ct-say').hidden=true;Z={leaving:false,hands:0,buy,exp:0,cost:0,pn:0,pok:0,cat:{},bw:0,bs:0,checks:[],sus:[],mom:[],since:0,prev:0,big:0,run:{}};tw.clear();cards.clear();bets.clear();passers.length=0;nextArr=0;dealerH=[];answer=null;ck++;
  Object.assign(boss,{heat:0,sus:0,why:'',wd:0,hush:0,alert:0,stop:0,brow:0,tilt:0,walk:0,off:1,near:0,pose:'behind',lx:-33,ly:30,rx:33,ry:30,s:.88});Object.assign(dl,{lx:0,ly:0,look:0,lkT:0,boss:0});
  Y={you:true,hands:[],ins:0};seats=[null,null,Y,null,null];show();setScene();newDeck();pile();
