@@ -40,7 +40,7 @@ True counts are marked right if they round the exact figure up or down.
 
 ## Casino floor
 
-- **Three tables**: Corner table ($10), Main floor ($25) and High limit ($100). High limit is open to anyone who can afford it, with a warning if your best counting score over 20 hands is below 80. Harder tables deal faster, put a clock on your turn and have a stricter pit boss
+- **Three tables**: Corner table ($10), Main floor ($25) and High limit ($100). High limit is open to anyone who can afford it, with a warning if your best counting score over 20 hands is below 80. Each has its own room, felt and outfits, from a brick back room to a velvet VIP suite. Harder tables deal faster, put a clock on your turn and have a stricter pit boss
 - **A living table**: the dealer deals by hand, and other players join and leave at random, even mid-hand
 - **No help**: no count, totals, hints or coach. The dealer asks for your count at each shuffle, and you see the answer in the report
 - **The pit boss** reacts to how your bets change, most of all when they follow the count. Watch what he does: he can have you asked to leave
@@ -72,6 +72,7 @@ Inside [Guise SP](https://github.com/kdbotabara/guise), a full-screen app on a S
 
 - **It wears the current theme**: felt, cards, chips, people and buttons use the colors, fonts and materials Guise hands over, and change along in the middle of a hand. Each theme has one small detail in the corners of the felt (`CORNER`)
 - **Each theme is a place of its own** (`GZART`): card backs, dealer, pit boss, guests, the edge and the emblem of the table, and the room behind it. These are still drawings, made once. A theme without an entry there keeps the plain table in its colors
+- **The three tables climb**: `GZART.tiers` holds the corner table (0) and high limit (2) of each theme; the main floor (1) is the theme itself. `base` is the normal game's own three
 - **It draws nothing while it waits.** The casino's clock (`gRun`) stops when nothing is on its way and runs at 30 frames a second at most. The turn clock counts in five steps (`gClock`)
 - **The pit boss stays as strict.** While the picture rests, `bossMissed` gives him the looks he would have taken: 0.021, 0.124 or 0.2 a second, depending on how suspicious he is (`LOOKS`, measured in the normal game)
 - The dealer keeps his natural pace even when Windows' "Show animations" is off, and only a tap on the table itself deals faster
