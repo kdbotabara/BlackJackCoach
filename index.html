@@ -393,7 +393,8 @@ th.hit{color:var(--ink);font-weight:700}
 .tb.t2:not(.lk){background:radial-gradient(ellipse at 50% 30%,#8c1f38 0,#64132a 55%,#3f0a1a 100%);box-shadow:inset 0 0 0 2px #d9b25f,inset 0 0 0 6px #3f0a1a,inset 0 0 0 7px #d9b25f}.tb.t2:not(.lk) b{color:#f3dc9a}.tb.t2:not(.lk) small{color:#f1dfe2}.tb.t2:not(.lk) .go{background:linear-gradient(#f3dc9a,#d9b25f);color:#3a1a10}
 /* ==================== Guise SP ====================
    Everything from here on only applies inside Guise, Kyle's own full-screen app on a Surface Pro 4 (see README). Nothing here is used on any other device.
-   Two rules shape it: it wears the theme Guise hands over, and it draws nothing while it waits. */
+   Two rules shape it: it wears the theme Guise hands over, and it draws nothing while it waits,
+   except the small movements in the casino rooms, which the owner asked to keep running. */
 .guise{color-scheme:normal;background:transparent;--gz-gap:12px}
 .guise body{background:transparent;color:var(--g-page-ink,#f1e6cc);font-family:var(--g-body,sans-serif);font-size:19px;overflow:hidden;--ink:var(--g-page-ink);--mute:color-mix(in srgb,var(--g-page-ink) 78%,transparent);--soft:color-mix(in srgb,var(--g-page-ink) 12%,transparent);--line:color-mix(in srgb,var(--g-page-ink) 20%,transparent);--acc:var(--g-trim);--acct:var(--g-page-ink);--bad:var(--gz-bad-page);--bg:var(--g-page);--card:transparent}
 .guise *,.guise *::before,.guise *::after,.guise dialog[open]{transition:none!important;animation:none!important;letter-spacing:normal}
@@ -1626,7 +1627,7 @@ const gDef=()=>{const a=gA();if(!GUISE.on)return DEF.replace(/#[0-9a-f]{3,6}(?="
 /* light catching the edge of a sleeve: the garment's own color, lighter (darker in the bright theme) */
 const rimOf=c=>!GUISE.on?GUISE.mix(c,'#ffe9c4',.3):GUISE.mix(c,GUISE.look.theme==='minimal'?'#101a3a':gv('art-light'),GUISE.look.theme==='watch'?.5:.45),rimArm=(m,c,w)=>{const e=m.sh;e.setAttribute('stroke',rimOf(c));e.setAttribute('opacity',1);e.setAttribute('stroke-width',w);e.removeAttribute('transform');e._gc=null},rimBody=(e,c)=>{e.setAttribute('stroke',rimOf(c));e.setAttribute('stroke-width',2);e.setAttribute('stroke-linejoin','round')};
 /* AMB: the small movements in the room behind the table. Each is a [data-m] group in the art; its numbers are in the order used here. Everything rests at its drawn place.
-   In Guise the room only stirs while the table itself is moving, so waiting for the player still draws nothing. Elsewhere it stops for slow devices and for people who asked for less motion. */
+   In Guise they run at half pace, and on their own while the table waits (amRest). They stop for slow devices and for people who asked for less motion. */
 let amT=0,amW=0;const TAU=Math.PI*2,AMB={
  sway:(t,x,y,a,p,h=0)=>({r:[a*Math.sin(TAU*t/p+h),x,y]}),
  drift:(t,x,y,p,h=0)=>{const k=Math.sin(TAU*t/p+h);return{m:[x*k,y*k]}},
@@ -1646,8 +1647,6 @@ let amT=0,amW=0;const TAU=Math.PI*2,AMB={
  along:(t,p,h,P)=>{const u=(t+h)%p/p,i=u*(P.length-1)|0,k=u*(P.length-1)-i,a=P[i],b=P[i+1]||a;return{m:[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k],o:Math.min(1,u*9,(1-u)*9)}}};
 function amFind(){L.amb=[...svg.querySelectorAll('[data-m]')].map(e=>{const[k,...a]=e.dataset.m.split(','),v=a.map(Number);if(e.dataset.p){const q=el('path',{d:e.dataset.p}),n=q.getTotalLength();v.push(Array.from({length:61},(_,i)=>{const c=q.getPointAtLength(n*i/60);return[c.x,c.y]}))}return{e,f:AMB[k],v,o:e.getAttribute('opacity')}})}
 function amMove(dt){if(STILL||!L.amb)return;if(LITE){/* too much for this device: everything back to its drawn place */for(const{e,o}of L.amb){e.removeAttribute('transform');o===null?e.removeAttribute('opacity'):e.setAttribute('opacity',o)}L.amb=null;return}amT+=dt/1000;/* half pace in Guise, to spare the Surface */if(GUISE.on&&(amW+=dt)<62)return;amW=0;const n=x=>+x.toFixed(1);for(const{e,f,v}of L.amb){const q=f(amT,...v);let s='';if(q.m)s+=`translate(${n(q.m[0])} ${n(q.m[1])})`;if(q.r)s+=`rotate(${n(q.r[0])} ${q.r[1]} ${q.r[2]})`;if(q.b){const k=Math.tan(q.b[0]*Math.PI/180);s+=`matrix(1 0 ${k.toFixed(3)} 1 ${n(-k*q.b[1])} 0)`}if(q.y)s+=`translate(0 ${q.y[0]}) scale(1 ${q.y[1].toFixed(2)}) translate(0 ${-q.y[0]})`;if(s)set(e,'transform',s);if(q.o!==undefined)set(e,'opacity',(Math.round(q.o*20)/20).toFixed(2))}}
-/* don't let the picture come to rest on a cat with its eyes shut */
-const amShut=()=>L.amb?.some(({e})=>e.dataset.m.startsWith('blink')&&/ 0\.12\)/.test(e.getAttribute('transform')||''));
 const put_=(p,html,before)=>{const e=el('g',{});e.innerHTML=html;before?p.insertBefore(e,before):p.appendChild(e);return e};
 /* the edge of the table: one small thing, repeated */
 /* the wall behind everything, in the normal game */
@@ -2042,9 +2041,12 @@ $('cf').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)
 /* ---------- running */
 /* Guise: is anything on its way that has to be drawn or waited for? */
 const flowing=()=>{if(settle)return true;for(const t of tw){if(!t.rt)return true;for(const k in t.p)return true}return false};
-let gStop=0;
+let gStop=0,amTm=0;
+/* while the table waits for the player, only the room's small pieces move: 15 steps a second, and nothing else is redrawn */
+function amRest(){clearTimeout(amTm);if(!gStop||raf||document.hidden||view!=='casino'||stage!=='table'||!L.amb)return;amMove(66);amTm=setTimeout(amRest,66)}
+document.addEventListener('visibilitychange',amRest);
 function gRun(){let l=performance.now(),still=0;if(gStop){/* while the picture stood still, the room's own time went on */const gone=Math.min(60000,l-gStop);idle+=gone;gStop=0;bossMissed(gone)}
- const f=t=>{if(view!=='casino'||stage!=='table'){raf=0;return}if((answer||cd.open)&&!flowing()&&!amShut()){if(++still>12){raf=0;gStop=performance.now();return}}else still=0;raf=requestAnimationFrame(f);if(t-l<31)return;tick(Math.max(0,t-l));life();l=t};raf=requestAnimationFrame(f)}
+ const f=t=>{if(view!=='casino'||stage!=='table'){raf=0;return}if((answer||cd.open)&&!flowing()){if(++still>12){raf=0;gStop=performance.now();amRest();return}}else still=0;raf=requestAnimationFrame(f);if(t-l<31)return;tick(Math.max(0,t-l));life();l=t};raf=requestAnimationFrame(f)}
 /* he keeps an eye on you while nothing is drawn: as many looks as he would have taken (measured, see README) */
 function bossMissed(ms){if(!Z||boss.stop)return;const n=ms/1000*(boss.sus<.3?LOOKS[0]:boss.sus<.58?LOOKS[1]:LOOKS[2]);for(let k=Math.floor(n)+(rnd()<n%1);k>0;k--)notice(.6)}
 const LOOKS=[.021,.124,.2];
